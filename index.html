@@ -204,6 +204,19 @@ body.admin .toast{bottom:90px}
 .savebar .btn.g{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
 .faqed{display:grid;gap:10px}
 .faqed .ed{margin:0}
+.ostats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ostats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ostats b{display:block;font-family:"Readex Pro",sans-serif;font-size:24px;color:var(--sea);white-space:nowrap}
+.ostats span{color:var(--mute);font-size:14px}
+.olist{display:grid;gap:12px}
+.ocard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px}
+.ocard.onew{border-color:var(--cyan);box-shadow:inset 4px 0 0 var(--cyan)}
+.ohead{display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap}
+.ohead select{width:auto;min-width:150px;font-weight:600}
+.obody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+.oitems{white-space:pre-wrap;margin:0;font:15px/1.7 "IBM Plex Sans Arabic",sans-serif;background:var(--soft);border-radius:10px;padding:10px}
+.ototal{margin-top:6px}
+@media(max-width:600px){.ostats{grid-template-columns:repeat(2,minmax(0,1fr))}.obody{grid-template-columns:minmax(0,1fr)}}
 .denied{max-width:560px;margin:60px auto;text-align:center;padding:0 16px}
 @media(max-width:600px){.prow{grid-template-columns:auto 48px minmax(0,1fr)}.prow img{width:48px;height:48px}.prow .acts{grid-column:1/-1;justify-content:stretch}.prow .acts .btn{flex:1}.prow>.price{display:none}.ed .row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
@@ -260,7 +273,7 @@ body.admin .toast{bottom:90px}
     <div class="row2"><label>نوع القطعة<select id="c_type"><option>ساعة حائط</option><option>لوحة اسم أو شعار</option><option>ميدالية</option><option>مقلمة أو منظم مكتب</option><option>توزيعات مناسبة</option><option>مجسم أو لعبة</option><option>شي ثاني</option></select></label><label>الكمية<input id="c_qty" type="number" min="1" value="1"></label></div>
     <label>وصف الفكرة<textarea id="c_desc" placeholder="مثلاً: ساعة حائط بشعار نادي ريال مدريد، قطر ٣٠ سم، أبيض ووردي"></textarea></label>
     <div class="err" id="c_err" hidden></div>
-    <button class="btn p" type="submit">جهّز الطلب</button>
+    <button class="btn p" type="submit">أرسل الطلب</button>
     <div id="c_ok"></div>
   </form>
 </div></section>
@@ -393,17 +406,18 @@ function renderDrawer(){
      <div class="err" id="f_err" hidden></div></form>`;
     sm.innerHTML=totals+`<div class="row2"><button class="btn g" id="back">رجوع</button><button class="btn p" id="confirm">تأكيد الطلب</button></div>`;
   }else{
-    $("#dTitle").textContent="الطلب جاهز";const wa=String(S().whatsapp||"").replace(/\D/g,"");
-    body.innerHTML=`<div class="ok"><b>ممتاز ${esc(form.name)}! طلبك جاهز للإرسال.</b><p class="note" style="margin:0">انسخ الطلب وأرسله إلنا بالدايركت حتى نأكده وياك ونبلش بالطباعة.</p><pre>${esc(orderText())}</pre>
+    const wa=String(S().whatsapp||"").replace(/\D/g,"");
+    $("#dTitle").textContent=lastOrder?"وصلنا طلبك ✓":"الطلب جاهز";
+    body.innerHTML=`<div class="ok">${lastOrder?`<b>شكراً ${esc(form.name)}! وصلنا طلبك.</b><p style="margin:0">رقم طلبك: <b dir="ltr" style="font-size:20px">${esc(lastOrder)}</b></p><p class="note" style="margin:0">راح نتواصل وياك على رقمك حتى نأكد الطلب. وإذا تحب تكدر ترسلنا التفاصيل بالدايركت أيضاً.</p>`:`<b>ممتاز ${esc(form.name)}! طلبك جاهز للإرسال.</b><p class="note" style="margin:0">انسخ الطلب وأرسله إلنا بالدايركت حتى نأكده وياك ونبلش بالطباعة.</p>`}<pre>${esc(orderText())}</pre>
      <button class="btn c" id="copyMsg">نسخ الطلب</button>
      <a class="btn p" href="${esc($("#dmLink").href)}" target="_blank" rel="noopener">فتح الدايركت بالإنستغرام</a>
      ${wa?`<a class="btn g" href="https://wa.me/${wa}?text=${encodeURIComponent(orderText())}" target="_blank" rel="noopener">إرسال عبر واتساب</a>`:""}
      <p class="note" style="margin:0">الطلب يتأكد بعد ما نرد عليك. الدفع عند الاستلام.</p></div>`;
-    sm.innerHTML=`<button class="btn g" id="newOrder">تم الإرسال، أفرغ السلة</button>`;
+    sm.innerHTML=`<button class="btn g" id="newOrder">${lastOrder?"رجوع للمتجر":"تم الإرسال، أفرغ السلة"}</button>`;
   }
 }
 function orderText(){
-  const lines=cart.map(l=>{const p=byId(l.id);const info=lineInfo(l);return `• ${p.name} ×${l.qty}${info?" ("+info+")":""} = ${money(p.price*l.qty)}`});
+  const lines=(lastOrder?["رقم الطلب: "+lastOrder]:[]).concat(cart.map(l=>{const p=byId(l.id);const info=lineInfo(l);return `• ${p.name} ×${l.qty}${info?" ("+info+")":""} = ${money(p.price*l.qty)}`}));
   return `طلب جديد من متجر سندباد ثري دي\n\n${lines.join("\n")}\n\nالمجموع: ${money(sub())}\nالتوصيل: ${fee()?money(fee()):"مجاني"}\nالإجمالي: ${money(sub()+fee())}\n\nالاسم: ${form.name}\nالهاتف: ${form.phone}\nالمحافظة: ${gov()}\nالعنوان: ${form.addr}${form.note?"\nملاحظات: "+form.note:""}`;
 }
 function readForm(){form={name:$("#f_name").value.trim(),phone:$("#f_phone").value.trim(),gov:$("#f_gov").value,addr:$("#f_addr").value.trim(),note:$("#f_note").value.trim()};save()}
@@ -413,7 +427,10 @@ const phoneOk=v=>/^(\+?964|0)7\d{9}$/.test(String(v).replace(/[\s-]/g,""));
 /* ================= ADMIN ================= */
 const GH=(()=>{const h=location.hostname;const m=h.match(/^([\w-]+)\.github\.io$/i);return {owner:m?m[1]:"__OWNER__",repo:m?h:"__REPO__",branch:"main"}})();
 let token="";try{token=localStorage.getItem("sb3d-gh")||""}catch(e){}
-let isOwner=false,tab="products",editId=null;
+const ORDERS_URL="https://script.google.com/macros/s/AKfycbwtslgpK-X-aaaChq5YGG8M_U5IZn3EBzMY5j_gd7IRaCq8hH7MTlb8ymo7KfRsp5JN6g/exec";
+async function api(body){const r=await fetch(ORDERS_URL,{method:"POST",body:JSON.stringify(body)});return r.json()}
+let lastOrder=null,sending=false;
+let isOwner=false,tab="orders",editId=null;
 async function gh(path,opt={}){const r=await fetch("https://api.github.com/repos/"+GH.owner+"/"+GH.repo+path,{...opt,headers:{"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",...(opt.body?{"Content-Type":"application/json"}:{})}});if(!r.ok){const e=new Error("gh "+r.status);e.status=r.status;throw e}return r.status===204?null:r.json()}
 async function checkToken(){if(!token){isOwner=false;return false}try{const r=await gh("");isOwner=!!(r.permissions&&r.permissions.push)}catch(e){isOwner=false}document.body.classList.toggle("owner",isOwner);return isOwner}
 const b64=async blob=>{const buf=new Uint8Array(await blob.arrayBuffer());let s="";for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)};
@@ -431,10 +448,10 @@ function renderAdmin(){
   const v=$("#adminView");
   if(!D){v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;return}
   if(!isOwner){v.innerHTML=`<div class="denied"><h1 style="font-size:30px">دخول صاحب المتجر</h1><p class="note">هاي الصفحة لصاحب المتجر فقط. الصق مفتاح الدخول (GitHub token) حتى تكدر تعدّل المتجر. المفتاح ينحفظ بهذا المتصفح بس.</p><form class="form" id="loginForm" style="text-align:start;margin-top:16px"><label>مفتاح الدخول<input id="tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></label><div class="err" id="tokErr" hidden></div><button class="btn p" type="submit">دخول</button></form><p><a class="btn g" href="#top" style="margin-top:12px">ارجع للمتجر</a></p></div>`;return}
-  const T=[["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
+  const T=[["orders","الطلبات"],["notify","الإشعارات"],["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
   v.innerHTML=`<div class="adm"><div class="admtop"><div><h1>لوحة إدارة المتجر</h1><p class="note" style="margin:4px 0 0">تشوفها انت بس. التعديلات تظهر للزبائن خلال دقيقة بعد «حفظ ونشر».</p></div><div class="inl"><a class="btn g" href="#top">عرض المتجر</a><button class="btn g" data-a="logout">تسجيل خروج</button></div></div>
    <div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div><div id="tabBody"></div></div>`;
-  ({products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
+  ({orders:tOrders,notify:tNotify,products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
 }
 function tProducts(){
   const b=$("#tabBody");const p=editId&&(editId==="new"?null:byId(editId));
@@ -443,6 +460,40 @@ function tProducts(){
   <div class="plist">${D.products.map((p,i)=>`<div class="prow${p.hidden?" hid":""}"><div class="mv"><button data-a="up" data-i="${i}" aria-label="لفوق">▲</button><button data-a="down" data-i="${i}" aria-label="لجوه">▼</button></div><img src="${esc(src(p))}" alt=""><div><b>${esc(p.name)}</b><small>${esc(p.cat)}${p.hidden?'<span class="pill">مخفي</span>':""}${p.inStock?"":'<span class="pill r">نفدت</span>'}${p.featured?'<span class="pill">بالواجهة</span>':""}</small></div><span class="price">${money(p.price)}</span>
   <div class="acts"><button class="btn g" data-a="edit" data-id="${esc(p.id)}">تعديل</button><button class="btn g" data-a="toggleHide" data-id="${esc(p.id)}">${p.hidden?"إظهار":"إخفاء"}</button><button class="btn g" data-a="del" data-id="${esc(p.id)}" style="color:#c0283b">حذف</button></div></div>`).join("")}</div>`;
   if(editId)$("#ed")?.scrollIntoView({block:"start"});
+}
+const STAT=["جديد","مؤكد","قيد الطباعة","تم الشحن","تم التسليم","ملغي"];
+let orders=null,ordFilter="الكل",ordQ="",ordErr="",sheetUrl="",tgOn=null;
+async function loadOrders(){ordErr="";try{const r=await api({action:"list",token});if(r.ok)orders=r.orders;else ordErr=r.error==="auth"?"المفتاح ما عنده صلاحية":"ما كدرت أجيب الطلبات"}catch(e){ordErr="ما كدرت أوصل لخادم الطلبات، تأكد من الإنترنت"}
+  if(tab==="orders"&&document.body.classList.contains("admin"))tOrders();
+  if(!sheetUrl)api({action:"info",token}).then(r=>{if(r.ok){sheetUrl=r.sheetUrl;tgOn=r.telegram;if(tab==="orders")tOrders();if(tab==="notify")tNotify()}}).catch(()=>{})}
+const waNum=p=>{let d=String(p).replace(/\D/g,"");if(d.startsWith("0"))d="964"+d.slice(1);return d};
+function tOrders(){
+  const b=$("#tabBody");if(!b)return;
+  if(!orders){b.innerHTML=`<div class="empty">${ordErr?esc(ordErr)+` <br><button class="btn g" data-a="reloadOrders" style="margin-top:10px">حاول مرة ثانية</button>`:"جاري تحميل الطلبات…"}</div>`;if(!ordErr)loadOrders();return}
+  const cnt=s=>orders.filter(o=>o.status===s).length;
+  const delivered=orders.filter(o=>o.status==="تم التسليم").reduce((a,o)=>a+(+String(o.total).replace(/\D/g,"")||0),0);
+  const qq=ordQ.trim();
+  const list=orders.filter(o=>(ordFilter==="الكل"||o.status===ordFilter)&&(!qq||(o.id+" "+o.name+" "+o.phone).includes(qq)));
+  b.innerHTML=`<div class="ostats"><div><b>${cnt("جديد")}</b><span>طلبات جديدة</span></div><div><b>${cnt("مؤكد")+cnt("قيد الطباعة")}</b><span>قيد التنفيذ</span></div><div><b>${cnt("تم الشحن")}</b><span>بالطريق</span></div><div><b>${money(delivered)}</b><span>مبيعات مسلّمة</span></div></div>
+  <div class="bar" style="margin:14px 0"><div class="chips">${["الكل",...STAT].map(s=>`<button class="chip" data-of="${s}" aria-pressed="${s===ordFilter}">${s}${s==="الكل"?"":" ("+cnt(s)+")"}</button>`).join("")}</div>
+  <div class="inl"><input id="ordQ" type="search" placeholder="بحث بالاسم أو الرقم أو رقم الطلب" value="${esc(ordQ)}" style="min-width:220px"><button class="btn g" data-a="reloadOrders">تحديث</button>${sheetUrl&&/^https:\/\//.test(sheetUrl)?`<a class="btn g" href="${esc(sheetUrl)}" target="_blank" rel="noopener">فتح الجدول</a>`:""}</div></div>
+  ${tgOn===false?`<p class="note">إشعارات التلكرام مو مربوطة بعد. <a href="#admin" data-a="goNotify">اربطها من هنا</a>.</p>`:""}
+  <div class="olist">${list.length?list.map(o=>`<article class="ocard${o.status==="جديد"?" onew":""}">
+   <div class="ohead"><div><b dir="ltr">${esc(o.id)}</b> <span class="pill">${esc(o.kind)}</span><br><small class="note">${esc(o.date)}</small></div>
+   <select data-st="${esc(o.id)}" aria-label="حالة الطلب">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
+   <div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
+   <div><pre class="oitems">${esc(o.items)}</pre>${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:""}</div></div>
+   <div class="inl"><input data-in="${esc(o.id)}" value="${esc(o.internal)}" placeholder="ملاحظة داخلية (تشوفها انت بس)"><button class="btn g" data-a="saveNote" data-id="${esc(o.id)}" style="height:46px">حفظ الملاحظة</button></div></article>`).join(""):`<div class="empty">${orders.length?"ماكو طلبات بهذا الفلتر.":"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>`;
+}
+function tNotify(){
+  const b=$("#tabBody");if(!b)return;
+  if(tgOn===null)api({action:"info",token}).then(r=>{if(r.ok){tgOn=r.telegram;sheetUrl=r.sheetUrl;if(tab==="notify")tNotify()}}).catch(()=>{});
+  b.innerHTML=`<div class="ed"><h2 style="font-size:22px">إشعارات التلكرام ${tgOn?'<span class="pill" style="background:#d9f5e3;color:#16683a">مربوطة ✓</span>':tgOn===false?'<span class="pill r">غير مربوطة</span>':""}</h2>
+  <p style="margin:0">كل طلب جديد يوصلك برسالة على التلكرام بيها اسم الزبون ورقمه والمنتجات والمبلغ.</p>
+  <ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px"><li>افتح <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> بالتلكرام، ودز له <b dir="ltr">/newbot</b>، واختار اسم للبوت ومعرّف ينتهي بـ bot.</li><li>BotFather يدزلك مفتاح البوت (يشبه <span dir="ltr">123456:ABC…</span>). انسخه والصقه هنا.</li><li>افتح البوت الجديد مالك واضغط <b>Start</b>.</li><li>ارجع هنا واضغط «ربط».</li></ol>
+  <label>مفتاح البوت<input id="tgTok" type="password" autocomplete="off" dir="ltr" placeholder="${tgOn?"محفوظ. اتركه فارغ أو الصق مفتاح جديد":"123456789:AA…"}"></label>
+  <div class="err" id="tgErr" hidden></div>
+  <div class="inl"><button class="btn p" data-a="tgSave">ربط</button>${tgOn?`<button class="btn g" data-a="tgTest">إرسال رسالة تجربة</button><button class="btn g" data-a="tgOff" style="color:#c0283b">إيقاف الإشعارات</button>`:""}</div></div>`;
 }
 let draft=null;
 function newProduct(){return {id:"p"+Date.now().toString(36),name:"",cat:D.cats[0]||"",price:0,oldPrice:0,img:"img/mark.png",tag:"",desc:"",colors:[],options:[],customLabel:"",featured:false,hidden:false,inStock:true,added:Date.now()}}
@@ -516,11 +567,18 @@ async function saveAll(){
     $("#saveMsg").textContent=e.status===401||e.status===403?"مفتاح الدخول غير صالح أو منتهي، سجّل خروج وادخل بمفتاح جديد":e.status===409?"صار تعارض، حاول مرة ثانية":"صار خطأ بالحفظ، تأكد من الإنترنت وحاول مرة ثانية";
   }finally{btn.disabled=false}
 }
+async function submitOrder(){
+  if(sending)return;sending=true;const b=$("#confirm");if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
+  const items=cart.map(l=>{const p=byId(l.id);return {name:p.name,qty:l.qty,price:p.price,info:lineInfo(l)}});
+  try{const r=await api({action:"order",order:{kind:"shop",name:form.name,phone:form.phone,gov:gov(),addr:form.addr,note:form.note,items,sub:sub(),fee:fee(),total:sub()+fee()}});lastOrder=r&&r.ok?r.id:null}catch(e){lastOrder=null}
+  sending=false;step="done";renderDrawer();
+}
 /* ================= EVENTS ================= */
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t||!D)return;const a=t.dataset.a;
   if(a){adminAction(a,t);return}
   if(t.dataset.tab){tab=t.dataset.tab;editId=null;renderAdmin();return}
+  if(t.dataset.of){ordFilter=t.dataset.of;tOrders();return}
   if(t.dataset.view)openProduct(t.dataset.view);
   else if(t.dataset.cat){cat=t.dataset.cat;renderGrid()}
   else if(t.dataset.quick){const p=byId(t.dataset.quick);if(p.customLabel||(p.options||[]).length||(p.colors||[]).length>1)openProduct(p.id);else addToCart({id:p.id,color:(p.colors||[])[0]||"",opt:"",text:"",qty:1})}
@@ -535,9 +593,9 @@ document.addEventListener("click",e=>{
   else if(t.id==="back"){readForm();step="cart";renderDrawer()}
   else if(t.id==="confirm"){readForm();const er=$("#f_err");
     const miss=!form.name?"اكتب اسمك":!phoneOk(form.phone)?"رقم الهاتف لازم يكون عراقي مثل 07701234567":!form.addr?"اكتب العنوان":"";
-    if(miss){er.textContent=miss;er.hidden=false;return}step="done";renderDrawer()}
+    if(miss){er.textContent=miss;er.hidden=false;return}submitOrder()}
   else if(t.id==="copyMsg")copy(orderText());
-  else if(t.id==="newOrder"){cart=[];step="cart";save();renderCount();closeAll();toast("شكراً لطلبك من سندباد ثري دي")}
+  else if(t.id==="newOrder"){cart=[];lastOrder=null;step="cart";save();renderCount();closeAll();toast("شكراً لطلبك من سندباد ثري دي")}
   else if(t.id==="copyCustom")copy($("#c_msg").textContent);
   else if(t.id==="saveAll")saveAll();
   else if(t.id==="discard"){D=clone(saved);blobs={};editId=null;markDirty();renderAdmin();toast("رجعت آخر نسخة محفوظة")}
@@ -545,6 +603,14 @@ document.addEventListener("click",e=>{
 function adminAction(a,t){
   const i=+t.dataset.i,id=t.dataset.id,P=D.products;
   if(a==="logout"){token="";try{localStorage.removeItem("sb3d-gh")}catch(x){}isOwner=false;document.body.classList.remove("owner");renderAdmin();return}
+  if(a==="reloadOrders"){orders=null;ordErr="";tOrders();return}
+  if(a==="goNotify"){tab="notify";renderAdmin();return}
+  if(a==="saveNote"){const id2=t.dataset.id,v=document.querySelector(`[data-in="${CSS.escape(id2)}"]`).value;t.disabled=true;api({action:"update",token,id:id2,internal:v}).then(r=>{t.disabled=false;if(r.ok){const o=orders.find(x=>x.id===id2);if(o)o.internal=v;toast("انحفظت الملاحظة ✓")}else toast("ما انحفظت، حاول مرة ثانية")}).catch(()=>{t.disabled=false;toast("ما انحفظت، حاول مرة ثانية")});return}
+  if(a==="tgSave"||a==="tgTest"||a==="tgOff"){const er=$("#tgErr");er.hidden=true;t.disabled=true;
+    api(a==="tgSave"?{action:"tgSave",token,tgToken:$("#tgTok").value.trim()}:{action:a,token}).then(r=>{t.disabled=false;
+      if(a==="tgSave"){if(r.ok){tgOn=true;toast("انربطت الإشعارات ✓ شوف التلكرام");tNotify()}else{er.textContent=r.error==="need_start"?`افتح البوت @${r.bot} بالتلكرام واضغط Start، وبعدها اضغط «ربط» مرة ثانية.`:"مفتاح البوت غير صحيح";er.hidden=false}}
+      else if(a==="tgTest")toast(r.ok?"انرسلت رسالة التجربة ✓":"ما انرسلت، تأكد من الربط");
+      else{tgOn=false;tNotify();toast("توقفت الإشعارات")}}).catch(()=>{t.disabled=false;er.textContent="ما كدرت أوصل للخادم";er.hidden=false});return}
   if(a==="newProd"){editId="new";renderAdmin();return}
   if(a==="edit"){editId=id;renderAdmin();return}
   if(a==="cancelEdit"){editId=null;renderAdmin();return}
@@ -567,6 +633,7 @@ function adminAction(a,t){
 }
 document.addEventListener("input",e=>{
   const t=e.target;if(!D||!isOwner)return;
+  if(t.id==="ordQ"){ordQ=t.value;const pos=t.selectionStart;tOrders();const n=$("#ordQ");n.focus();n.setSelectionRange(pos,pos);return}
   if(t.dataset.set){const k=t.dataset.set;S()[k]=t.type==="checkbox"?t.checked:k==="facts"?t.value.split("\n").map(s=>s.trim()).filter(Boolean):k==="freeOver"?Math.max(0,+t.value||0):t.value.trim();markDirty()}
   else if(t.dataset.fee){D.fees[t.dataset.fee]=Math.max(0,+t.value||0);markDirty()}
   else if(t.dataset.faq){D.faq[+t.dataset.faq][t.dataset.k]=t.value;markDirty()}
@@ -574,19 +641,24 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   if(e.target.id==="f_gov"){readForm();renderDrawer()}
   if(e.target.id==="e_img")pickImage(e.target.files[0]);
+  if(e.target.dataset.st){const id2=e.target.dataset.st,v=e.target.value,o=orders.find(x=>x.id===id2),old=o.status;o.status=v;
+    api({action:"update",token,id:id2,status:v}).then(r=>{if(r.ok){toast("الحالة: "+v);tOrders()}else{o.status=old;tOrders();toast("ما تغيّرت، حاول مرة ثانية")}}).catch(()=>{o.status=old;tOrders();toast("ما تغيّرت، حاول مرة ثانية")})}
 });
 shade.addEventListener("click",closeAll);
 modal.addEventListener("click",e=>{if(e.target===modal)closeAll()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 $("#q").addEventListener("input",e=>{q=e.target.value;renderGrid();if(q&&scrollY<200)document.getElementById("shop").scrollIntoView()});
 $("#sort").addEventListener("change",e=>{sort=e.target.value;renderGrid()});
-$("#customForm").addEventListener("submit",e=>{
+$("#customForm").addEventListener("submit",async e=>{
   e.preventDefault();const n=$("#c_name").value.trim(),ph=$("#c_phone").value.trim(),d=$("#c_desc").value.trim(),er=$("#c_err");
   const miss=!n?"اكتب اسمك":!phoneOk(ph)?"رقم الهاتف لازم يكون عراقي مثل 07701234567":!d?"اكتب وصف الفكرة":"";
   if(miss){er.textContent=miss;er.hidden=false;return}er.hidden=true;
-  const msg=`طلب تصميم خاص – سندباد ثري دي\n\nالاسم: ${n}\nالهاتف: ${ph}\nنوع القطعة: ${$("#c_type").value}\nالكمية: ${$("#c_qty").value||1}\nالفكرة: ${d}`;
+  const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="جاري الإرسال…";
+  let id=null;try{const r=await api({action:"order",order:{kind:"custom",name:n,phone:ph,type:$("#c_type").value,qty:+$("#c_qty").value||1,desc:d}});id=r&&r.ok?r.id:null}catch(x){}
+  btn.disabled=false;btn.textContent="أرسل الطلب";
+  const msg=`طلب تصميم خاص – سندباد ثري دي${id?"\nرقم الطلب: "+id:""}\n\nالاسم: ${n}\nالهاتف: ${ph}\nنوع القطعة: ${$("#c_type").value}\nالكمية: ${$("#c_qty").value||1}\nالفكرة: ${d}`;
   const wa=String(S().whatsapp||"").replace(/\D/g,"");
-  $("#c_ok").innerHTML=`<div class="ok"><b>طلبك جاهز، أرسله إلنا ونرجعلك بالسعر.</b><pre id="c_msg">${esc(msg)}</pre><div class="row2"><button type="button" class="btn c" id="copyCustom">نسخ الطلب</button><a class="btn p" href="${esc($("#dmLink").href)}" target="_blank" rel="noopener">الدايركت</a></div>${wa?`<a class="btn g" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">إرسال عبر واتساب</a>`:""}</div>`;
+  $("#c_ok").innerHTML=`<div class="ok">${id?`<b>وصلنا طلبك ✓ رقمه <span dir="ltr">${esc(id)}</span></b><p class="note" style="margin:0">راح نتواصل وياك بالسعر ووقت التنفيذ. تكدر ترسل صورة الفكرة بالدايركت.</p>`:`<b>طلبك جاهز، أرسله إلنا ونرجعلك بالسعر.</b>`}<pre id="c_msg">${esc(msg)}</pre><div class="row2"><button type="button" class="btn c" id="copyCustom">نسخ الطلب</button><a class="btn p" href="${esc($("#dmLink").href)}" target="_blank" rel="noopener">الدايركت</a></div>${wa?`<a class="btn g" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">إرسال عبر واتساب</a>`:""}</div>`;
 });
 window.addEventListener("hashchange",route);
 window.addEventListener("beforeunload",e=>{if(isOwner&&D&&dirty()){e.preventDefault();e.returnValue=""}});
