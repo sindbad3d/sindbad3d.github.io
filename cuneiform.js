@@ -404,17 +404,21 @@ function stl(parts) {
   return new Uint8Array(b);
 }
 function threemf(parts, title) {
-  const objs = [], comps = [];
+  // 3MF in the Bambu/Orca layout (also read by Creality Print): one object made of parts, and
+  // Metadata/model_settings.config gives each part its own filament (extruder 1, 2, …)
+  const objs = [], comps = [], cfg = [], asm = parts.length + 2;
   parts.forEach((p, idx) => {
     const map = new Map(), vs = [], ts = [], a = p.t;
     const vid = i => { const k = a[i].toFixed(4) + " " + a[i + 1].toFixed(4) + " " + a[i + 2].toFixed(4); let id = map.get(k); if (id === undefined) { id = vs.length; map.set(k, id); vs.push(`<vertex x="${a[i].toFixed(4)}" y="${a[i + 1].toFixed(4)}" z="${a[i + 2].toFixed(4)}"/>`); } return id; };
     for (let i = 0; i < a.length; i += 9) { const x = vid(i), y = vid(i + 3), z = vid(i + 6); if (x !== y && y !== z && x !== z) ts.push(`<triangle v1="${x}" v2="${y}" v3="${z}"/>`); }
     objs.push(`<object id="${idx + 2}" name="${xesc(p.name)}" type="model" pid="1" pindex="${idx}"><mesh><vertices>${vs.join("")}</vertices><triangles>${ts.join("")}</triangles></mesh></object>`);
-    comps.push(`<component objectid="${idx + 2}"/>`);
+    comps.push(`<component objectid="${idx + 2}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>`);
+    cfg.push(`<part id="${idx + 2}" subtype="normal_part"><metadata key="name" value="${xesc(p.name)}"/><metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/><metadata key="extruder" value="${idx + 1}"/></part>`);
   });
-  const asm = parts.length + 2, mats = parts.map(p => `<base name="${xesc(p.name)}" displaycolor="${p.color.toUpperCase()}FF"/>`).join("");
-  const mdl = `<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">${xesc(title)}</metadata><metadata name="Designer">Sindbad3D</metadata><resources><basematerials id="1">${mats}</basematerials>${objs.join("")}<object id="${asm}" name="${xesc(title)}" type="model"><components>${comps.join("")}</components></object></resources><build><item objectid="${asm}" transform="1 0 0 0 1 0 0 0 1 128 128 0"/></build></model>`;
-  return zip([["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'], ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'], ["3D/3dmodel.model", mdl]]);
+  const mats = parts.map(p => `<base name="${xesc(p.name)}" displaycolor="${p.color.toUpperCase()}FF"/>`).join("");
+  const mdl = `<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"><metadata name="Application">BambuStudio-01.09.00.00</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><metadata name="Title">${xesc(title)}</metadata><metadata name="Designer">Sindbad3D</metadata><resources><basematerials id="1">${mats}</basematerials>${objs.join("")}<object id="${asm}" name="${xesc(title)}" type="model"><components>${comps.join("")}</components></object></resources><build><item objectid="${asm}" transform="1 0 0 0 1 0 0 0 1 128 128 0" printable="1"/></build></model>`;
+  const conf = `<?xml version="1.0" encoding="UTF-8"?><config><object id="${asm}"><metadata key="name" value="${xesc(title)}"/><metadata key="extruder" value="1"/>${cfg.join("")}</object></config>`;
+  return zip([["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>'], ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'], ["3D/3dmodel.model", mdl], ["Metadata/model_settings.config", conf]]);
 }
 // design code: everything needed to rebuild a customer's plate exactly
 const DEF = { text: "", reading: "", det: "Man \u{12079}", layout: "Desk stand", under: "Name", font: "Lalezar", csize: 16, bold: 1, nsize: 9, pad: 9, angle: 65, thick: 4, relief: 1.2, border: true, holes: false };
@@ -433,7 +437,7 @@ async function files(o) {
   const r = cuneify(p), safe = (r.reading.replace(/^[ᵐᶠ]/, "") || "name").normalize("NFKD").replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "name", base = "cuneiform_" + safe, s = m.size;
   const out = [[base + ".3mf", threemf(m.parts, "Sindbad3D cuneiform " + safe)], [base + "_all-parts.stl", stl(m.parts)]];
   m.parts.forEach(q => out.push([`${base}_${q.name.toLowerCase()}.stl`, stl([q])]));
-  out.push(["README.txt", `Sindbad3D — cuneiform name plate\nName: ${p.text}\nReading: ${r.reading}\nSigns: ${r.glyphs}\nLayout: ${p.layout} · sign height ${p.csize} mm · name under: ${p.under}\nColours: Tablet ${o.n1 || ""} ${cols[0]} · Signs ${o.n2 || ""} ${cols[1]}\nSize: ${s.map(v => v.toFixed(1)).join(" x ")} mm\n\n${base}.3mf has two parts (Tablet, Signs): map one filament to each in Creality Print / Orca.\nDesign code: ${toCode(o)}\n`]);
+  out.push(["README.txt", `Sindbad3D — cuneiform name plate\nName: ${p.text}\nReading: ${r.reading}\nSigns: ${r.glyphs}\nLayout: ${p.layout} · sign height ${p.csize} mm · name under: ${p.under}\nColours: Tablet ${o.n1 || ""} ${cols[0]} · Signs ${o.n2 || ""} ${cols[1]}\nSize: ${s.map(v => v.toFixed(1)).join(" x ")} mm\n\n${base}.3mf: Tablet is set to filament 1 and Signs to filament 2 (Creality Print / Orca / Bambu).\nLoad ${o.n1 || "the tablet colour"} in slot 1 and ${o.n2 || "the signs colour"} in slot 2, or change the part's filament in the slicer.\nDesign code: ${toCode(o)}\n`]);
   return { name: base + ".zip", data: zip(out), size: s };
 }
 const api = { cuneify, fonts, stats, draw: drawModel, toCode, fromCode, params, files, build: (p, colors) => { const m = runBuild(ITEM, p); m.parts.forEach((q, i) => q.color = colors[i] || q.color); return m; },
