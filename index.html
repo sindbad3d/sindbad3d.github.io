@@ -323,7 +323,7 @@ body.admin .toast{bottom:90px}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="cuneiform.js?v=2"></script>
+<script src="cuneiform.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -451,8 +451,7 @@ function czClick(t){
     if(!cz.model||cz.busy&&$("#czp").textContent==="…")return;er.hidden=true;
     const th=document.createElement("canvas");th.width=th.height=200;const g=th.getContext("2d");g.fillStyle="#1b1e22";g.fillRect(0,0,200,200);Cune.draw(th,cz.model,{yaw:-0.45,pitch:0.45,zoom:1.2},{});
     let thumb="";try{thumb=th.toDataURL("image/jpeg",0.7)}catch(e){}
-    const code=Cune.toCode({text:cz.prm.text.trim(),reading:cz.prm.reading,det:cz.prm.det,layout:cz.prm.layout,csize:cz.prm.csize,under:cz.prm.under,c1:hex(D.colors[cz.c1]),c2:hex(D.colors[cz.c2]),n1:cz.c1,n2:cz.c2});
-    const s=cz.size,info=[`القراءة: ${cz.reading.replace(/^[ᵐᶠ]/,"")}`,`العلامة: ${czLab(CZ_DET,cz.prm.det)}`,`الحجم: ${czLab(CZ_SIZE,cz.prm.csize)}`,`الاسم تحته: ${czLab(CZ_UNDER,cz.prm.under)}`,`المقاس ${s[0].toFixed(0)}×${s[1].toFixed(0)}×${s[2].toFixed(0)} ملم`,`الوزن ≈ ${Math.round(cz.g)} غ`,`رمز التصميم: ${code}`].join(" · ");
+    const s=cz.size,info=[`القراءة: ${cz.reading.replace(/^[ᵐᶠ]/,"")}`,`العلامة: ${czLab(CZ_DET,cz.prm.det)}`,`الحجم: ${czLab(CZ_SIZE,cz.prm.csize)}`,`الاسم تحته: ${czLab(CZ_UNDER,cz.prm.under)}`,`الوزن ≈ ${Math.round(cz.g)} غ`,`المقاس ${s[0].toFixed(0)}×${s[1].toFixed(0)}×${s[2].toFixed(0)} ملم`].join(" · ");
     addToCart({id:cz.p.id,color:`اللوحة: ${cz.c1} · الكتابة: ${cz.c2}`,opt:czLab(CZ_LAY,cz.prm.layout),text:cz.prm.text.trim(),qty:cz.qty,price:cz.price,thumb,info});closeAll();
   }
 }
@@ -562,13 +561,22 @@ async function loadOrders(){ordErr="";try{const r=await api({action:"list",token
   if(tab==="orders"&&document.body.classList.contains("admin"))tOrders();
   if(!sheetUrl)api({action:"info",token}).then(r=>{if(r.ok){sheetUrl=r.sheetUrl;tgOn=r.telegram;if(tab==="orders")tOrders();if(tab==="notify")tNotify()}}).catch(()=>{})}
 const waNum=p=>{let d=String(p).replace(/\D/g,"");if(d.startsWith("0"))d="964"+d.slice(1);return d};
-const czCodes=t=>[...new Set(String(t||"").match(/CZ1:[A-Za-z0-9_-]+/g)||[])];
-function czBtns(t){const c=czCodes(t);return c.length&&window.Cune?`<div class="inl" style="margin-top:8px">${c.map((x,i)=>`<button class="btn c" data-a="czFile" data-code="${esc(x)}">⬇ ملف طباعة اللوحة${c.length>1?" "+(i+1):""}</button>`).join("")}</div>`:""}
-async function czDownload(code,btn){
+// rebuild a customer's cuneiform plate from the order line (same engine & settings as the shop page)
+function czParse(line){
+  line=String(line||"");if(!/القراءة:/.test(line)||!/الحجم:/.test(line))return null;
+  const g=k=>{const m=line.match(new RegExp(k+":\\s*([^·()\\n]+)"));return m?m[1].trim():""};
+  const det=g("العلامة"),n1=g("اللوحة"),n2=g("الكتابة");
+  return {text:g("الاسم"),reading:g("القراءة").replace(/^[ᵐᶠ]/,""),det:/امرأة/.test(det)?"Woman \u{122A9}":/رجل/.test(det)?"Man \u{12079}":"None",layout:/لوحة تعليق/.test(line)?"Plaque":"Desk stand",
+    csize:{"صغير":12,"وسط":16,"كبير":22}[g("الحجم")]||16,under:g("الاسم تحته")==="لا"?"None":"Name",n1,n2,c1:hex(D.colors[n1]||"#222222"),c2:hex(D.colors[n2]||"#f5d21c")};
+}
+const czLines=t=>String(t||"").split("\n").filter(czParse);
+function czBtns(t){const c=czLines(t);return c.length&&window.Cune?`<div class="inl" style="margin-top:8px">${c.map((x,i)=>`<button class="btn c" data-a="czFile" data-code="${esc(x)}">⬇ ملف طباعة اللوحة${c.length>1?" "+(i+1):""}</button>`).join("")}</div>`:""}
+async function czDownload(line,btn){
   if(!window.Cune){toast("ما تحمّل محرك اللوحة، حدّث الصفحة");return}
+  const o=czParse(line);if(!o||!o.text){toast("هذا مو سطر لوحة مسمارية من الطلب");return}
   const old=btn.textContent;btn.disabled=true;btn.textContent="جاري التجهيز…";
-  try{const f=await Cune.files(Cune.fromCode(code));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f.data],{type:"application/zip"}));a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast("نزل الملف: "+f.name)}
-  catch(e){toast("الرمز غير صحيح أو ناقص")}
+  try{const f=await Cune.files(o);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f.data],{type:"application/zip"}));a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast("نزل الملف: "+f.name)}
+  catch(e){toast("ما كدرت أجهز الملف")}
   btn.disabled=false;btn.textContent=old;
 }
 function tOrders(){
@@ -581,7 +589,7 @@ function tOrders(){
   b.innerHTML=`<div class="ostats"><div><b>${cnt("جديد")}</b><span>طلبات جديدة</span></div><div><b>${cnt("مؤكد")+cnt("قيد الطباعة")}</b><span>قيد التنفيذ</span></div><div><b>${cnt("تم الشحن")}</b><span>بالطريق</span></div><div><b>${money(delivered)}</b><span>مبيعات مسلّمة</span></div></div>
   <div class="bar" style="margin:14px 0"><div class="chips">${["الكل",...STAT].map(s=>`<button class="chip" data-of="${s}" aria-pressed="${s===ordFilter}">${s}${s==="الكل"?"":" ("+cnt(s)+")"}</button>`).join("")}</div>
   <div class="inl"><input id="ordQ" type="search" placeholder="بحث بالاسم أو الرقم أو رقم الطلب" value="${esc(ordQ)}" style="min-width:220px"><button class="btn g" data-a="reloadOrders">تحديث</button>${sheetUrl&&/^https:\/\//.test(sheetUrl)?`<a class="btn g" href="${esc(sheetUrl)}" target="_blank" rel="noopener">فتح الجدول</a>`:""}</div></div>
-  <div class="inl" style="margin:0 0 12px"><input id="czCode" dir="ltr" placeholder="لوحة مسمارية: الصق رمز التصميم CZ1:… من رسالة الطلب" style="min-width:260px"><button class="btn g" data-a="czPaste">تنزيل ملف الطباعة</button></div>
+  <div class="inl" style="margin:0 0 12px"><input id="czCode" dir="ltr" placeholder="لوحة مسمارية: الصق سطر اللوحة من رسالة الطلب (التلكرام أو الإنستغرام)" style="min-width:260px"><button class="btn g" data-a="czPaste">تنزيل ملف الطباعة</button></div>
   ${tgOn===false?`<p class="note">إشعارات التلكرام مو مربوطة بعد. <a href="#admin" data-a="goNotify">اربطها من هنا</a>.</p>`:""}
   <div class="olist">${list.length?list.map(o=>`<article class="ocard${o.status==="جديد"?" onew":""}">
    <div class="ohead"><div><b dir="ltr">${esc(o.id)}</b> <span class="pill">${esc(o.kind)}</span><br><small class="note">${esc(o.date)}</small></div>
@@ -720,7 +728,7 @@ function adminAction(a,t){
       else if(a==="tgTest")toast(r.ok?"انرسلت رسالة التجربة ✓":"ما انرسلت، تأكد من الربط");
       else{tgOn=false;tNotify();toast("توقفت الإشعارات")}}).catch(()=>{t.disabled=false;er.textContent="ما كدرت أوصل للخادم";er.hidden=false});return}
   if(a==="czFile"){czDownload(t.dataset.code,t);return}
-  if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق رمز التصميم أولاً");return}czDownload(v,t);return}
+  if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
   if(a==="newProd"){editId="new";renderAdmin();return}
   if(a==="edit"){editId=id;renderAdmin();return}
   if(a==="cancelEdit"){editId=null;renderAdmin();return}
