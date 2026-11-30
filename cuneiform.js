@@ -380,7 +380,63 @@ async function fonts(p) {
   if (typeof document === "undefined" || !document.fonts) return;
   try { await Promise.all([document.fonts.load(`400 40px "${CUNE_FONT}"`, cuneify(p).glyphs || "\u{12000}"), document.fonts.load(`400 40px "Lalezar"`, String(p.text || "") + "ابت")]); } catch (e) { }
 }
-const api = { cuneify, fonts, stats, draw: drawModel, build: (p, colors) => { const m = runBuild(ITEM, p); m.parts.forEach((q, i) => q.color = colors[i] || q.color); return m; },
+// ---------- print files (same as Sindbad3D Studio export) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const xesc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
+function zip(files) {
+  const te = new TextEncoder(), chunks = [], cen = []; let off = 0;
+  for (const [name, raw] of files) {
+    const d = typeof raw === "string" ? te.encode(raw) : raw, nm = te.encode(name), c = crc32(d), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, c, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
+    chunks.push(new Uint8Array(h.buffer), nm, d);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint32(16, c, true); ch.setUint32(20, d.length, true); ch.setUint32(24, d.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), nm); off += 30 + nm.length + d.length;
+  }
+  const cs = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  const allc = [...chunks, ...cen, new Uint8Array(e.buffer)], out = new Uint8Array(allc.reduce((a, b) => a + b.length, 0)); let p = 0; for (const c of allc) { out.set(c, p); p += c.length; } return out;
+}
+function stl(parts) {
+  const n = parts.reduce((a, p) => a + p.t.length / 9, 0), b = new ArrayBuffer(84 + 50 * n), v = new DataView(b); let o = 84;
+  new TextEncoder().encodeInto("Sindbad3D", new Uint8Array(b, 0, 80)); v.setUint32(80, n, true);
+  for (const p of parts) { const a = p.t; for (let i = 0; i < a.length; i += 9) { const ux = a[i + 3] - a[i], uy = a[i + 4] - a[i + 1], uz = a[i + 5] - a[i + 2], vx = a[i + 6] - a[i], vy = a[i + 7] - a[i + 1], vz = a[i + 8] - a[i + 2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; v.setFloat32(o, nx / l, true); v.setFloat32(o + 4, ny / l, true); v.setFloat32(o + 8, nz / l, true); o += 12; for (let k = 0; k < 9; k++) { v.setFloat32(o, a[i + k], true); o += 4; } o += 2; } }
+  return new Uint8Array(b);
+}
+function threemf(parts, title) {
+  const objs = [], comps = [];
+  parts.forEach((p, idx) => {
+    const map = new Map(), vs = [], ts = [], a = p.t;
+    const vid = i => { const k = a[i].toFixed(4) + " " + a[i + 1].toFixed(4) + " " + a[i + 2].toFixed(4); let id = map.get(k); if (id === undefined) { id = vs.length; map.set(k, id); vs.push(`<vertex x="${a[i].toFixed(4)}" y="${a[i + 1].toFixed(4)}" z="${a[i + 2].toFixed(4)}"/>`); } return id; };
+    for (let i = 0; i < a.length; i += 9) { const x = vid(i), y = vid(i + 3), z = vid(i + 6); if (x !== y && y !== z && x !== z) ts.push(`<triangle v1="${x}" v2="${y}" v3="${z}"/>`); }
+    objs.push(`<object id="${idx + 2}" name="${xesc(p.name)}" type="model" pid="1" pindex="${idx}"><mesh><vertices>${vs.join("")}</vertices><triangles>${ts.join("")}</triangles></mesh></object>`);
+    comps.push(`<component objectid="${idx + 2}"/>`);
+  });
+  const asm = parts.length + 2, mats = parts.map(p => `<base name="${xesc(p.name)}" displaycolor="${p.color.toUpperCase()}FF"/>`).join("");
+  const mdl = `<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">${xesc(title)}</metadata><metadata name="Designer">Sindbad3D</metadata><resources><basematerials id="1">${mats}</basematerials>${objs.join("")}<object id="${asm}" name="${xesc(title)}" type="model"><components>${comps.join("")}</components></object></resources><build><item objectid="${asm}" transform="1 0 0 0 1 0 0 0 1 128 128 0"/></build></model>`;
+  return zip([["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'], ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'], ["3D/3dmodel.model", mdl]]);
+}
+// design code: everything needed to rebuild a customer's plate exactly
+const DEF = { text: "", reading: "", det: "Man \u{12079}", layout: "Desk stand", under: "Name", font: "Lalezar", csize: 16, bold: 1, nsize: 9, pad: 9, angle: 65, thick: 4, relief: 1.2, border: true, holes: false };
+const b64u = u8 => { let s = ""; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+function toCode(o) { return "CZ1:" + b64u(new TextEncoder().encode(JSON.stringify(o))); }
+function fromCode(code) {
+  const m = String(code).match(/CZ1:([A-Za-z0-9_-]+)/); if (!m) throw new Error("bad code");
+  const b = m[1].replace(/-/g, "+").replace(/_/g, "/"), bin = atob(b + "===".slice((b.length + 3) % 4));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+}
+function params(o) { const cs = +o.csize || 16; return { ...DEF, text: String(o.text || ""), reading: String(o.reading || ""), det: o.det || DEF.det, layout: o.layout || DEF.layout, under: o.under || DEF.under, csize: cs, nsize: cs * 0.56, bold: cs >= 16 ? 1 : 0 }; }
+async function files(o) {
+  const p = params(o); await fonts(p);
+  const m = runBuild(ITEM, p), cols = [o.c1 || "#222222", o.c2 || "#f5d21c"];
+  m.parts.forEach((q, i) => { q.color = /^#[0-9a-f]{6}$/i.test(cols[i]) ? cols[i] : q.color; q.name = (i ? "Signs" : "Tablet"); });
+  const r = cuneify(p), safe = (r.reading.replace(/^[ᵐᶠ]/, "") || "name").normalize("NFKD").replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "name", base = "cuneiform_" + safe, s = m.size;
+  const out = [[base + ".3mf", threemf(m.parts, "Sindbad3D cuneiform " + safe)], [base + "_all-parts.stl", stl(m.parts)]];
+  m.parts.forEach(q => out.push([`${base}_${q.name.toLowerCase()}.stl`, stl([q])]));
+  out.push(["README.txt", `Sindbad3D — cuneiform name plate\nName: ${p.text}\nReading: ${r.reading}\nSigns: ${r.glyphs}\nLayout: ${p.layout} · sign height ${p.csize} mm · name under: ${p.under}\nColours: Tablet ${o.n1 || ""} ${cols[0]} · Signs ${o.n2 || ""} ${cols[1]}\nSize: ${s.map(v => v.toFixed(1)).join(" x ")} mm\n\n${base}.3mf has two parts (Tablet, Signs): map one filament to each in Creality Print / Orca.\nDesign code: ${toCode(o)}\n`]);
+  return { name: base + ".zip", data: zip(out), size: s };
+}
+const api = { cuneify, fonts, stats, draw: drawModel, toCode, fromCode, params, files, build: (p, colors) => { const m = runBuild(ITEM, p); m.parts.forEach((q, i) => q.color = colors[i] || q.color); return m; },
   defaults: { text: "", reading: "", det: "Man \u{12079}", layout: "Desk stand", under: "Name", font: "Lalezar", csize: 16, bold: 1, nsize: 9, pad: 9, angle: 65, thick: 4, relief: 1.2, border: true, holes: false } };
 if (typeof window !== "undefined") window.Cune = api;
 if (typeof module !== "undefined") module.exports = api;
