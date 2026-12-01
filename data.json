@@ -58,7 +58,7 @@
    "special": "cuneiform",
    "name": "اسمك بالخط المسماري",
    "cat": "هدايا ومناسبات",
-   "price": 1500,
+   "price": 5000,
    "oldPrice": 0,
    "img": "img/cuneiform.jpg",
    "tag": "جديد",
@@ -81,7 +81,7 @@
    "hidden": false,
    "inStock": true,
    "added": 1796076520400,
-   "perGram": 250,
+   "perGram": 400,
    "infill": 15
   },
   {
