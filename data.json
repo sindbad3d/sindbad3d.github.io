@@ -54,6 +54,39 @@
  },
  "products": [
   {
+   "id": "brain-keychain",
+   "name": "ميدالية دماغ – USE IT",
+   "cat": "هدايا ومناسبات",
+   "price": 3000,
+   "oldPrice": 0,
+   "img": "img/brain-1.jpg",
+   "gallery": [
+    "img/brain-1.jpg",
+    "img/brain-2.jpg",
+    "img/brain-3.jpg",
+    "img/brain-4.jpg",
+    "img/brain-5.jpg",
+    "img/brain-6.jpg",
+    "img/brain-7.jpg",
+    "img/brain-8.jpg"
+   ],
+   "tag": "جديد",
+   "desc": "ميدالية مفاتيح بشكل دماغ بتلافيف واقعية، ومن الخلف مكتوب عليها «USE IT» يعني استخدم عقلك 😄. تعلّگها بالمفاتيح أو بالجنطة، وهدية حلوة للطلاب والأطباء وكل واحد يحب النكتة الذكية. القياس: ٤٫٥ × ٣٫٦ × ٢٫٣ سم، خفيفة (حوالي ١١ غرام)، وتجي ويا حلگة وسلسلة معدنية. مطبوعة عدنا بطابعة ثري دي بخامة PLA. اللون بالصور وردي، وتكدر تختار لون ثاني.",
+   "colors": [
+    "وردي",
+    "أحمر",
+    "بنفسجي",
+    "سماوي",
+    "أبيض"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": true,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796318400000
+  },
+  {
    "id": "cuneiform-name",
    "special": "cuneiform",
    "name": "اسمك بالخط المسماري",

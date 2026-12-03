@@ -135,6 +135,19 @@ footer a:hover{text-decoration:underline}
 .modal.on{opacity:1;pointer-events:auto}
 .mbox{background:var(--bg);border-radius:20px;width:min(860px,100%);max-height:calc(100% - 24px);overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative}
 .mbox>img{width:100%;height:100%;object-fit:cover;aspect-ratio:1}
+.gal{position:relative;background:var(--soft);display:flex;flex-direction:column;min-width:0;align-self:start}
+.gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5;overscroll-behavior-x:contain}
+.gtrack::-webkit-scrollbar{display:none}
+.gtrack img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;min-width:0}
+.gnav{position:absolute;top:calc(50% - 50px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#1f2a33;font-size:24px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center}
+.gprev{right:10px}.gnext{left:10px}
+.gcnt{position:absolute;top:10px;right:10px;background:rgba(20,30,40,.7);color:#fff;font-size:13px;padding:2px 10px;border-radius:12px}
+.gthumbs{display:flex;gap:6px;padding:8px;overflow-x:auto;scrollbar-width:thin}
+.gthumbs button{flex:none;width:54px;height:54px;padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:none;opacity:.7}
+.gthumbs button[aria-current=true]{border-color:var(--sea);opacity:1}
+.gthumbs img{width:100%;height:100%;object-fit:cover}
+.pcount{position:absolute;bottom:10px;left:10px;background:rgba(20,30,40,.72);color:#fff;font-size:12px;padding:2px 9px;border-radius:11px}
+@media(max-width:720px){.gtrack{aspect-ratio:auto;height:min(105vw,440px)}}
 .mbox.cz{width:min(980px,100%);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .czv{position:sticky;top:0;align-self:start;aspect-ratio:1;background:radial-gradient(120% 90% at 50% 20%,#2b2f35,#121417);touch-action:none;cursor:grab;border-radius:20px 0 0 20px;overflow:hidden}
 .czv canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -372,7 +385,7 @@ function renderGrid(){
   if(sort==="high")list.sort((a,b)=>b.price-a.price);
   if(sort==="new")list.sort((a,b)=>(b.added||0)-(a.added||0));
   $("#grid").innerHTML=list.length?list.map(p=>`<article class="card${p.inStock?"":" out"}">
-    <button class="ph" data-view="${esc(p.id)}" aria-label="تفاصيل ${esc(p.name)}"><img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy">${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${p.inStock?"":`<span class="soldout">نفدت الكمية</span>`}</button>
+    <button class="ph" data-view="${esc(p.id)}" aria-label="تفاصيل ${esc(p.name)}"><img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy">${(p.gallery||[]).length>1?`<span class="pcount">${p.gallery.length} صور</span>`:""}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${p.inStock?"":`<span class="soldout">نفدت الكمية</span>`}</button>
     <div class="bd"><span class="cat">${esc(p.cat)}</span><h3>${esc(p.name)}</h3>
     <div class="ft"><span><span class="price">${p.special?'<small style="font-weight:400;font-size:12px">يبدأ من </small>':""}${money(p.price)}</span>${p.oldPrice>p.price?`<span class="old">${money(p.oldPrice)}</span>`:""}</span>${p.inStock?`<button class="add" data-quick="${esc(p.id)}" aria-label="أضف ${esc(p.name)} للسلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>`:""}</div></div></article>`).join("")
   :`<div class="empty">ما لكينا منتج بهذا الاسم. جرّب كلمة ثانية${S().customOn?` أو <a href="#custom">اطلبه تصميم خاص</a>`:""}.</div>`;
@@ -383,7 +396,9 @@ let sel={};
 function openProduct(id){
   const p=byId(id);if(!p)return;$("#mbox").classList.remove("cz");cz=null;if(p.special==="cuneiform"&&window.Cune){openCune(p);return}const cols=(p.colors||[]).filter(c=>D.colors[c]);
   sel={id,color:cols[0]||"",opt:(p.options||[])[0]||"",qty:1,text:""};
-  $("#mbox").innerHTML=`<img src="${esc(src(p))}" alt="${esc(p.name)}"><div class="mbody">
+  const pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.map(imgOk):[src(p)]);
+  const media=pics.length>1?`<div class="gal"><div class="gtrack" id="gtrack">${pics.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.name)} - صورة ${i+1}" data-gidx="${i}"${i?' loading="lazy"':""}>`).join("")}</div><span class="gcnt" id="gcnt">1 / ${pics.length}</span><button class="gnav gprev" data-g="-1" aria-label="الصورة السابقة">‹</button><button class="gnav gnext" data-g="1" aria-label="الصورة التالية">›</button><div class="gthumbs">${pics.map((u,i)=>`<button data-gi="${i}" aria-label="صورة ${i+1}" aria-current="${!i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div></div>`:`<img src="${esc(pics[0])}" alt="${esc(p.name)}">`;
+  $("#mbox").innerHTML=`${media}<div class="mbody">
    <button class="x" data-close aria-label="إغلاق">×</button>
    <span class="cat note">${esc(p.cat)}</span><h2 style="font-size:26px">${esc(p.name)}</h2>
    <span><span class="price" style="font-size:22px">${money(p.price)}</span>${p.oldPrice>p.price?`<span class="old">${money(p.oldPrice)}</span>`:""}</span><p>${esc(p.desc)}</p>
@@ -392,7 +407,12 @@ function openProduct(id){
    ${p.customLabel?`<label>${esc(p.customLabel)}<input id="m_text" maxlength="40"></label>`:""}
    ${p.inStock?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="qty" style="margin:0"><button data-mq="1" aria-label="زيادة">+</button><span id="m_q">1</span><button data-mq="-1" aria-label="نقصان">−</button></div><button class="btn p" id="m_add" style="flex:1">أضف للسلة</button></div>`:`<p class="err">نفدت الكمية حالياً. راسلنا بالدايركت حتى نبلغك أول ما يتوفر.</p>`}</div>`;
   modal.classList.add("on");shade.classList.add("on");setTimeout(()=>$("#m_add")?.focus(),50);
+  gIdx=0;if(pics.length>1)galWatch();
 }
+let gIdx=0,gObs=null;
+function galShow(i){const tr=$("#gtrack");if(!tr)return;const ims=tr.querySelectorAll("img");i=(i+ims.length)%ims.length;tr.scrollTo({left:ims[i].offsetLeft-tr.offsetLeft,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});galMark(i)}
+function galMark(i){gIdx=i;const c=$("#gcnt"),ims=document.querySelectorAll("#gtrack img");if(c)c.textContent=(i+1)+" / "+ims.length;document.querySelectorAll(".gthumbs button").forEach((b,k)=>{b.setAttribute("aria-current",k===i);if(k===i)b.scrollIntoView({block:"nearest",inline:"nearest"})})}
+function galWatch(){if(gObs)gObs.disconnect();const tr=$("#gtrack");gObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6)galMark(+en.target.dataset.gidx)})},{root:tr,threshold:[.6]});tr.querySelectorAll("img").forEach(im=>gObs.observe(im))}
 /* ===== cuneiform name plate customiser ===== */
 let cz=null;
 const CZ_DET=[["Man \u{12079}","رجل 𒁹"],["Woman \u{122A9}","امرأة 𒊩"],["None","بدون علامة"]];
@@ -724,6 +744,8 @@ document.addEventListener("click",e=>{
   if(cz&&(t.dataset.cz||t.dataset.czc||t.dataset.czq||t.id==="cz_add")){czClick(t);return}
   if(t.dataset.tab){tab=t.dataset.tab;editId=null;renderAdmin();return}
   if(t.dataset.of){ordFilter=t.dataset.of;tOrders();return}
+  if(t.dataset.g){galShow(gIdx+ +t.dataset.g);return}
+  if(t.dataset.gi){galShow(+t.dataset.gi);return}
   if(t.dataset.view)openProduct(t.dataset.view);
   else if(t.dataset.cat){cat=t.dataset.cat;renderGrid()}
   else if(t.dataset.quick){const p=byId(t.dataset.quick);if(p.special||p.customLabel||(p.options||[]).length||(p.colors||[]).length>1)openProduct(p.id);else addToCart({id:p.id,color:(p.colors||[])[0]||"",opt:"",text:"",qty:1})}
@@ -800,7 +822,7 @@ document.addEventListener("change",e=>{
 });
 shade.addEventListener("click",closeAll);
 modal.addEventListener("click",e=>{if(e.target===modal)closeAll()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();if(modal.classList.contains("on")&&$("#gtrack")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")){if(e.key==="ArrowLeft"){galShow(gIdx+1);e.preventDefault()}if(e.key==="ArrowRight"){galShow(gIdx-1);e.preventDefault()}}});
 $("#q").addEventListener("input",e=>{q=e.target.value;renderGrid();if(q&&scrollY<200)document.getElementById("shop").scrollIntoView()});
 $("#sort").addEventListener("change",e=>{sort=e.target.value;renderGrid()});
 $("#customForm").addEventListener("submit",async e=>{
