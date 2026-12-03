@@ -228,6 +228,12 @@ body.admin .toast{bottom:90px}
 .obody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
 .oitems{white-space:pre-wrap;margin:0;font:15px/1.7 "IBM Plex Sans Arabic",sans-serif;background:var(--soft);border-radius:10px;padding:10px}
 .ototal{margin-top:6px}
+.owa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:color-mix(in srgb,#25d366 10%,var(--bg));border:1px solid color-mix(in srgb,#25d366 45%,var(--line));border-radius:12px;padding:8px}
+.owa select{width:auto;flex:1 1 180px}
+.owa.ask{box-shadow:0 0 0 3px color-mix(in srgb,#25d366 40%,transparent)}
+.btn.wa{background:#1fa855;color:#fff;height:46px}
+.wasent{font-size:13px;color:#16683a;font-weight:600}
+.tpl{display:grid;gap:6px}.tpl textarea{min-height:130px;font:14px/1.6 "IBM Plex Sans Arabic",sans-serif}
 @media(max-width:600px){.ostats{grid-template-columns:repeat(2,minmax(0,1fr))}.obody{grid-template-columns:minmax(0,1fr)}}
 .denied{max-width:560px;margin:60px auto;text-align:center;padding:0 16px}
 @media(max-width:600px){.prow{grid-template-columns:auto 48px minmax(0,1fr)}.prow img{width:48px;height:48px}.prow .acts{grid-column:1/-1;justify-content:stretch}.prow .acts .btn{flex:1}.prow>.price{display:none}.ed .row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -560,7 +566,25 @@ let orders=null,ordFilter="الكل",ordQ="",ordErr="",sheetUrl="",tgOn=null;
 async function loadOrders(){ordErr="";try{const r=await api({action:"list",token});if(r.ok)orders=r.orders;else ordErr=r.error==="auth"?"المفتاح ما عنده صلاحية":"ما كدرت أجيب الطلبات"}catch(e){ordErr="ما كدرت أوصل لخادم الطلبات، تأكد من الإنترنت"}
   if(tab==="orders"&&document.body.classList.contains("admin"))tOrders();
   if(!sheetUrl)api({action:"info",token}).then(r=>{if(r.ok){sheetUrl=r.sheetUrl;tgOn=r.telegram;if(tab==="orders")tOrders();if(tab==="notify")tNotify()}}).catch(()=>{})}
-const waNum=p=>{let d=String(p).replace(/\D/g,"");if(d.startsWith("0"))d="964"+d.slice(1);return d};
+const waNum=p=>{let d=String(p).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="964"+d.slice(1);else if(d.startsWith("7")&&d.length===10)d="964"+d;return d};
+/* ===== WhatsApp customer messages (sent from the owner's phone via wa.me, one tap each) ===== */
+const WA_DEF={
+"جديد":"هلا {الاسم} 🌊\nوياك متجر سندباد ثري دي. وصلنا طلبك رقم {رقم_الطلب}:\n\n{المنتجات}\n\nالمجموع مع التوصيل: {الإجمالي} د.ع (التوصيل {التوصيل})\nالعنوان: {المحافظة} - {العنوان}\n\nحتى نأكد الطلب ونبدي بالطباعة، رد على هاي الرسالة بكلمة «تأكيد» 🙏\nوإذا تريد تغيّر أي شي كلي هسه.",
+"مؤكد":"تم تأكيد طلبك رقم {رقم_الطلب} ✅\nشكراً {الاسم}، راح نبدي بتجهيزه ونبلغك بكل مرحلة لحد ما يوصلك.",
+"قيد الطباعة":"خبر حلو {الاسم} 🖨️\nطلبك رقم {رقم_الطلب} هسه على الطابعة، طبقة فوق طبقة. نبلغك أول ما يطلع للتوصيل.",
+"تم الشحن":"طلبك رقم {رقم_الطلب} طلع ويه المندوب 🚚\nراح يتصل بيك على رقمك قبل لا يوصل لـ {المحافظة}.\nالمبلغ عند الاستلام: {الإجمالي} د.ع",
+"تم التسليم":"إن شاء الله وصلك طلبك رقم {رقم_الطلب} سالم 🎉\nشكراً لثقتك بسندباد ثري دي يا {الاسم}. إذا عجبك صوّره وتاگنا على الإنستغرام @{الإنستغرام} 💙",
+"ملغي":"هلا {الاسم}، تم إلغاء طلبك رقم {رقم_الطلب}.\nإذا صار الإلغاء بالغلط أو تريد تطلب من جديد، رد علينا هنا وبكل سرور 🌊"};
+const waTpl=st=>{const t=(S().waTpl||{})[st];return typeof t==="string"&&t.trim()?t:WA_DEF[st]||""};
+function waFill(t,o){const total=String(o.total||"").replace(/\D/g,"");const m={"الاسم":o.name,"رقم_الطلب":o.id,"المنتجات":o.items,"الإجمالي":total?(+total).toLocaleString("en"):o.total,"التوصيل":o.fee,"المحافظة":o.gov,"العنوان":o.addr,"الإنستغرام":S().insta||"sindbad3d","الحالة":o.status};
+  return t.replace(/\{([^{}]+)\}/g,(x,k)=>k in m?String(m[k]??"").trim():x)}
+let waSent={};try{waSent=JSON.parse(localStorage.getItem("sb3d-wa")||"{}")}catch(x){}
+const waKey=(id,st)=>id+"|"+st;
+function waMark(id,st){waSent[waKey(id,st)]=Date.now();try{localStorage.setItem("sb3d-wa",JSON.stringify(waSent))}catch(x){}}
+let waAsk=null; // order id whose status just changed -> highlight its send box
+function waBox(o){const st=(waSel[o.id])||o.status,sent=waSent[waKey(o.id,st)];
+  return `<div class="owa${waAsk===o.id?" ask":""}"><b style="font-size:14px">📲 رسالة للزبون:</b><select data-wasel="${esc(o.id)}" aria-label="نوع الرسالة">${STAT.map(s=>`<option value="${s}"${s===st?" selected":""}>${s==="جديد"?"تأكيد الطلب (جديد)":s}</option>`).join("")}</select><button class="btn wa" data-a="waSend" data-id="${esc(o.id)}">إرسال واتساب</button>${sent?`<span class="wasent">✓ انرسلت ${new Date(sent).toLocaleDateString("ar-IQ",{day:"numeric",month:"short"})}</span>`:""}</div>`}
+const waSel={};
 // rebuild a customer's cuneiform plate from the order line (same engine & settings as the shop page)
 function czParse(line){
   line=String(line||"");if(!/القراءة:/.test(line)||!/الحجم:/.test(line))return null;
@@ -594,8 +618,9 @@ function tOrders(){
   <div class="olist">${list.length?list.map(o=>`<article class="ocard${o.status==="جديد"?" onew":""}">
    <div class="ohead"><div><b dir="ltr">${esc(o.id)}</b> <span class="pill">${esc(o.kind)}</span><br><small class="note">${esc(o.date)}</small></div>
    <select data-st="${esc(o.id)}" aria-label="حالة الطلب">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
-   <div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
+   <div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">محادثة واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
    <div><pre class="oitems">${esc(o.items)}</pre>${czBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:""}</div></div>
+   ${waBox(o)}
    <div class="inl"><input data-in="${esc(o.id)}" value="${esc(o.internal)}" placeholder="ملاحظة داخلية (تشوفها انت بس)"><button class="btn g" data-a="saveNote" data-id="${esc(o.id)}" style="height:46px">حفظ الملاحظة</button></div></article>`).join(""):`<div class="empty">${orders.length?"ماكو طلبات بهذا الفلتر.":"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>`;
 }
 function tNotify(){
@@ -606,7 +631,11 @@ function tNotify(){
   <ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px"><li>افتح <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> بالتلكرام، ودز له <b dir="ltr">/newbot</b>، واختار اسم للبوت ومعرّف ينتهي بـ bot.</li><li>BotFather يدزلك مفتاح البوت (يشبه <span dir="ltr">123456:ABC…</span>). انسخه والصقه هنا.</li><li>افتح البوت الجديد مالك واضغط <b>Start</b>.</li><li>ارجع هنا واضغط «ربط».</li></ol>
   <label>مفتاح البوت<input id="tgTok" type="password" autocomplete="off" dir="ltr" placeholder="${tgOn?"محفوظ. اتركه فارغ أو الصق مفتاح جديد":"123456789:AA…"}"></label>
   <div class="err" id="tgErr" hidden></div>
-  <div class="inl"><button class="btn p" data-a="tgSave">ربط</button>${tgOn?`<button class="btn g" data-a="tgTest">إرسال رسالة تجربة</button><button class="btn g" data-a="tgOff" style="color:#c0283b">إيقاف الإشعارات</button>`:""}</div></div>`;
+  <div class="inl"><button class="btn p" data-a="tgSave">ربط</button>${tgOn?`<button class="btn g" data-a="tgTest">إرسال رسالة تجربة</button><button class="btn g" data-a="tgOff" style="color:#c0283b">إيقاف الإشعارات</button>`:""}</div></div>
+  <div class="ed"><h2 style="font-size:22px">رسائل الواتساب للزبائن</h2>
+  <p style="margin:0">من تبدّل حالة الطلب، يطلع زر «إرسال واتساب» بكارت الطلب. تدوسه، ينفتح الواتساب على رقم الزبون والرسالة جاهزة، وانت بس تدوس إرسال. إذا عندك واتساب عادي وواتساب بزنس بنفس التلفون، اختار <b>WhatsApp Business</b> حتى تطلع الرسالة من رقم سندباد.</p>
+  <p class="note" style="margin:0">تكدر تستخدم هاي الكلمات داخل الرسالة وتتبدل تلقائياً: <span dir="rtl">{الاسم} {رقم_الطلب} {المنتجات} {الإجمالي} {التوصيل} {المحافظة} {العنوان} {الإنستغرام}</span>. بعد التعديل اضغط «حفظ ونشر».</p>
+  ${STAT.map(st=>`<label class="tpl"><b>${st==="جديد"?"تأكيد الطلب (طلب جديد)":st}</b><textarea data-watpl="${st}">${esc(waTpl(st))}</textarea>${S().waTpl&&S().waTpl[st]?`<button class="btn g" data-a="waReset" data-st="${st}" style="justify-self:start;height:38px">رجّع النص الأصلي</button>`:""}</label>`).join("")}</div>`;
 }
 let draft=null;
 function newProduct(){return {id:"p"+Date.now().toString(36),name:"",cat:D.cats[0]||"",price:0,oldPrice:0,img:"img/mark.png",tag:"",desc:"",colors:[],options:[],customLabel:"",featured:false,hidden:false,inStock:true,added:Date.now()}}
@@ -727,6 +756,11 @@ function adminAction(a,t){
       if(a==="tgSave"){if(r.ok){tgOn=true;toast("انربطت الإشعارات ✓ شوف التلكرام");tNotify()}else{er.textContent=r.error==="need_start"?`افتح البوت @${r.bot} بالتلكرام واضغط Start، وبعدها اضغط «ربط» مرة ثانية.`:"مفتاح البوت غير صحيح";er.hidden=false}}
       else if(a==="tgTest")toast(r.ok?"انرسلت رسالة التجربة ✓":"ما انرسلت، تأكد من الربط");
       else{tgOn=false;tNotify();toast("توقفت الإشعارات")}}).catch(()=>{t.disabled=false;er.textContent="ما كدرت أوصل للخادم";er.hidden=false});return}
+  if(a==="waSend"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;const st=waSel[id]||o.status,num=waNum(o.phone);
+    if(num.length<10){toast("رقم الزبون مو صحيح");return}
+    window.open("https://wa.me/"+num+"?text="+encodeURIComponent(waFill(waTpl(st),o)),"_blank","noopener");
+    waMark(id,st);if(waAsk===id)waAsk=null;tOrders();return}
+  if(a==="waReset"){const st=t.dataset.st;if(S().waTpl)delete S().waTpl[st];markDirty();tNotify();return}
   if(a==="czFile"){czDownload(t.dataset.code,t);return}
   if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
   if(a==="newProd"){editId="new";renderAdmin();return}
@@ -754,13 +788,15 @@ document.addEventListener("input",e=>{
   if(t.id==="ordQ"){ordQ=t.value;const pos=t.selectionStart;tOrders();const n=$("#ordQ");n.focus();n.setSelectionRange(pos,pos);return}
   if(t.dataset.set){const k=t.dataset.set;S()[k]=t.type==="checkbox"?t.checked:k==="facts"?t.value.split("\n").map(s=>s.trim()).filter(Boolean):k==="freeOver"?Math.max(0,+t.value||0):t.value.trim();markDirty()}
   else if(t.dataset.fee){D.fees[t.dataset.fee]=Math.max(0,+t.value||0);markDirty()}
+  else if(t.dataset.watpl){const st=t.dataset.watpl;S().waTpl=S().waTpl||{};S().waTpl[st]=t.value;markDirty()}
   else if(t.dataset.faq){D.faq[+t.dataset.faq][t.dataset.k]=t.value;markDirty()}
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="f_gov"){readForm();renderDrawer()}
   if(e.target.id==="e_img")pickImage(e.target.files[0]);
+  if(e.target.dataset.wasel){waSel[e.target.dataset.wasel]=e.target.value;tOrders();return}
   if(e.target.dataset.st){const id2=e.target.dataset.st,v=e.target.value,o=orders.find(x=>x.id===id2),old=o.status;o.status=v;
-    api({action:"update",token,id:id2,status:v}).then(r=>{if(r.ok){toast("الحالة: "+v);tOrders()}else{o.status=old;tOrders();toast("ما تغيّرت، حاول مرة ثانية")}}).catch(()=>{o.status=old;tOrders();toast("ما تغيّرت، حاول مرة ثانية")})}
+    api({action:"update",token,id:id2,status:v}).then(r=>{if(r.ok){waSel[id2]=v;waAsk=id2;toast("الحالة: "+v+" — دوس «إرسال واتساب» حتى تبلّغ الزبون");tOrders()}else{o.status=old;tOrders();toast("ما تغيّرت، حاول مرة ثانية")}}).catch(()=>{o.status=old;tOrders();toast("ما تغيّرت، حاول مرة ثانية")})}
 });
 shade.addEventListener("click",closeAll);
 modal.addEventListener("click",e=>{if(e.target===modal)closeAll()});
