@@ -135,6 +135,29 @@ footer a:hover{text-decoration:underline}
 .modal.on{opacity:1;pointer-events:auto}
 .mbox{background:var(--bg);border-radius:20px;width:min(860px,100%);max-height:calc(100% - 24px);overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative}
 .mbox>img{width:100%;height:100%;object-fit:cover;aspect-ratio:1}
+#pview{display:none}
+body.pview #pview{display:block}
+body.pview #top,body.pview #shop,body.pview #custom,body.pview #how,body.pview #faq{display:none}
+body.admin #pview{display:none!important}
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin-bottom:18px}
+.crumbs a{color:var(--sea);text-decoration:none;font-weight:500}
+.pvgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start}
+.pvgal{border-radius:18px;overflow:hidden;border:1px solid var(--line);position:sticky;top:84px;background:var(--soft)}
+.pvgal>img{width:100%;aspect-ratio:1;object-fit:cover}
+.pvgal .gal{align-self:stretch}
+.pvgal .gtrack{aspect-ratio:auto;height:min(68vh,620px)}
+.savebar:not(.on){visibility:hidden}
+.pvinfo{display:grid;gap:14px;align-content:start}
+.pvinfo h1{font-size:clamp(28px,3.4vw,40px)}
+.pvinfo>p{margin:0;font-size:17px}
+.share{display:flex;flex-wrap:wrap;gap:8px;padding-top:16px;border-top:1px solid var(--line)}
+.share b{width:100%}
+.share .btn{height:44px;font-size:15px}
+.related{margin-top:clamp(32px,4vw,56px)}
+.card a.ph{display:block;position:relative}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{color:var(--sea)}
+@media(max-width:720px){.pvgrid{grid-template-columns:minmax(0,1fr)}.pvgal{position:static}}
 .gal{position:relative;background:var(--soft);display:flex;flex-direction:column;min-width:0;align-self:start}
 .gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5;overscroll-behavior-x:contain}
 .gtrack::-webkit-scrollbar{display:none}
@@ -272,6 +295,7 @@ body.admin .toast{bottom:90px}
   <button class="cartbtn store" id="openCart" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg><em style="font-style:normal">السلة</em><i id="count">0</i></button>
 </div></header>
 
+<section class="band" id="pview" aria-live="polite"></section>
 <section class="hero band store" id="top">
   <div class="wrap">
     <div>
@@ -382,7 +406,7 @@ function renderStatic(){
   $("#igLink").href="https://www.instagram.com/"+ig+"/";$("#igName").textContent="@"+ig;$("#dmLink").href="https://ig.me/m/"+ig;
   const wa=String(s.whatsapp||"").replace(/\D/g,"");const w=$("#waLink");w.hidden=!wa;w.href="https://wa.me/"+wa;
   document.querySelectorAll(".customNav").forEach(a=>a.hidden=!s.customOn);$("#custom").hidden=!s.customOn;
-  $("#show").innerHTML=visible().filter(p=>p.featured).slice(0,6).map(p=>`<button data-view="${esc(p.id)}" aria-label="${esc(p.name)}"><img src="${esc(src(p))}" alt=""></button>`).join("");
+  $("#show").innerHTML=visible().filter(p=>p.featured).slice(0,6).map(p=>`<button data-nav="${esc(p.id)}" aria-label="${esc(p.name)}"><img src="${esc(src(p))}" alt=""></button>`).join("");
   $("#chips").innerHTML=["الكل",...D.cats].map(c=>`<button class="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
   $("#faqList").innerHTML=D.faq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
   if(cat!=="الكل"&&!D.cats.includes(cat))cat="الكل";
@@ -394,13 +418,14 @@ function renderGrid(){
   if(sort==="low")list.sort((a,b)=>a.price-b.price);
   if(sort==="high")list.sort((a,b)=>b.price-a.price);
   if(sort==="new")list.sort((a,b)=>(b.added||0)-(a.added||0));
-  $("#grid").innerHTML=list.length?list.map(p=>`<article class="card${p.inStock?"":" out"}">
-    <button class="ph" data-view="${esc(p.id)}" aria-label="تفاصيل ${esc(p.name)}"><img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy">${(p.gallery||[]).length>1?`<span class="pcount">${p.gallery.length} صور</span>`:""}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${p.inStock?"":`<span class="soldout">نفدت الكمية</span>`}</button>
-    <div class="bd"><span class="cat">${esc(p.cat)}</span><h3>${esc(p.name)}</h3>
-    <div class="ft"><span><span class="price">${p.special?'<small style="font-weight:400;font-size:12px">يبدأ من </small>':""}${money(p.price)}</span>${p.oldPrice>p.price?`<span class="old">${money(p.oldPrice)}</span>`:""}</span>${p.inStock?`<button class="add" data-quick="${esc(p.id)}" aria-label="أضف ${esc(p.name)} للسلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>`:""}</div></div></article>`).join("")
+  $("#grid").innerHTML=list.length?list.map(cardHTML).join("")
   :`<div class="empty">ما لكينا منتج بهذا الاسم. جرّب كلمة ثانية${S().customOn?` أو <a href="#custom">اطلبه تصميم خاص</a>`:""}.</div>`;
   document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cat===cat));
 }
+const cardHTML=p=>`<article class="card${p.inStock?"":" out"}">
+    <a class="ph" href="?p=${encodeURIComponent(p.id)}" data-nav="${esc(p.id)}" aria-label="تفاصيل ${esc(p.name)}"><img src="${esc(src(p))}" alt="${esc(p.name)}" loading="lazy">${(p.gallery||[]).length>1?`<span class="pcount">${p.gallery.length} صور</span>`:""}${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${p.inStock?"":`<span class="soldout">نفدت الكمية</span>`}</a>
+    <div class="bd"><span class="cat">${esc(p.cat)}</span><h3><a href="?p=${encodeURIComponent(p.id)}" data-nav="${esc(p.id)}">${esc(p.name)}</a></h3>
+    <div class="ft"><span><span class="price">${p.special?'<small style="font-weight:400;font-size:12px">يبدأ من </small>':""}${money(p.price)}</span>${p.oldPrice>p.price?`<span class="old">${money(p.oldPrice)}</span>`:""}</span>${p.inStock?`<button class="add" data-quick="${esc(p.id)}" aria-label="أضف ${esc(p.name)} للسلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>`:""}</div></div></article>`;
 const modal=$("#modal"),shade=$("#shade"),drawer=$("#drawer");
 let sel={};
 function openProduct(id){
@@ -420,6 +445,59 @@ function openProduct(id){
   gIdx=0;if(pics.length>1)galWatch();
 }
 let gIdx=0,gObs=null;
+const galHTML=(pics,name)=>`<div class="gal"><div class="gtrack" id="gtrack">${pics.map((u,i)=>`<img src="${esc(u)}" alt="${esc(name)} - صورة ${i+1}" data-gidx="${i}"${i?' loading="lazy"':""}>`).join("")}</div><span class="gcnt" id="gcnt">1 / ${pics.length}</span><button class="gnav gprev" data-g="-1" aria-label="الصورة السابقة">‹</button><button class="gnav gnext" data-g="1" aria-label="الصورة التالية">›</button><div class="gthumbs">${pics.map((u,i)=>`<button data-gi="${i}" aria-label="صورة ${i+1}" aria-current="${!i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div></div>`;
+/* ===== product pages: /?p=<id>, share links /p/<id> ===== */
+const SITE="https://sindbad3d.github.io",baseTitle=document.title;
+const pid=()=>new URLSearchParams(location.search).get("p");
+const shareUrl=id=>SITE+"/p/"+encodeURIComponent(id);
+function pRoute(){const id=pid(),on=!!id&&!!D;document.body.classList.toggle("pview",on);if(on)renderPV(id);else document.title=baseTitle}
+function navTo(id){closeAll();history.pushState({p:id},"","?p="+encodeURIComponent(id));pRoute();window.scrollTo(0,0)}
+function goHome(hash){history.pushState({},"",location.pathname+(hash||""));pRoute();const el=hash&&document.querySelector(hash);if(el)el.scrollIntoView();else window.scrollTo(0,0)}
+function renderPV(id){
+  const p=byId(id),v=$("#pview");
+  if(!p||p.hidden){v.innerHTML=`<div class="wrap"><div class="empty" style="margin:30px 0">هذا المنتج مو متوفر حالياً.<br><a class="btn p" href="./" data-home style="margin-top:14px">تصفّح كل المنتجات</a></div></div>`;document.title=baseTitle;return}
+  const cols=(p.colors||[]).filter(c=>D.colors[c]);
+  sel={id:p.id,color:cols[0]||"",opt:(p.options||[])[0]||"",qty:1,text:""};
+  const pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.map(u=>previews[u]||imgOk(u)):[src(p)]);
+  const cune=p.special==="cuneiform";
+  const rel=visible().filter(x=>x.id!==p.id&&x.cat===p.cat).concat(visible().filter(x=>x.id!==p.id&&x.cat!==p.cat&&x.featured)).slice(0,4);
+  v.innerHTML=`<div class="wrap"><nav class="crumbs" aria-label="المسار"><a href="./" data-home>المتجر</a><span aria-hidden="true">‹</span><a href="./#shop" data-gocat="${esc(p.cat)}">${esc(p.cat)}</a></nav>
+  <div class="pvgrid"><div class="pvgal">${pics.length>1?galHTML(pics,p.name):`<img src="${esc(pics[0])}" alt="${esc(p.name)}">`}</div>
+  <div class="pvinfo">${p.tag?`<span class="tag" style="position:static;justify-self:start">${esc(p.tag)}</span>`:""}
+   <h1>${esc(p.name)}</h1>
+   <span><span class="price" style="font-size:26px">${p.special?'<small style="font-weight:400;font-size:14px">يبدأ من </small>':""}${money(p.price)}</span>${p.oldPrice>p.price?`<span class="old">${money(p.oldPrice)}</span>`:""}</span>
+   <p>${esc(p.desc)}</p>
+   ${cune?`<button class="btn p" data-cune="${esc(p.id)}">صمّم لوحتك وشوفها قبل الطلب</button>`:`
+   ${cols.length?`<div><b style="display:block;margin-bottom:6px">اللون</b><div class="swatches">${cols.map(c=>`<button class="sw" data-color="${esc(c)}" aria-pressed="${c===sel.color}"><i style="background:${hex(D.colors[c])}"></i>${esc(c)}</button>`).join("")}</div></div>`:`<p class="note" style="margin:0">الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.</p>`}
+   ${(p.options||[]).length?`<label>النوع<select id="m_opt">${p.options.map(o=>`<option>${esc(o)}</option>`).join("")}</select></label>`:""}
+   ${p.customLabel?`<label>${esc(p.customLabel)}<input id="m_text" maxlength="40"></label>`:""}
+   ${p.inStock?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="qty" style="margin:0"><button data-mq="1" aria-label="زيادة">+</button><span id="m_q">1</span><button data-mq="-1" aria-label="نقصان">−</button></div><button class="btn p" id="m_add" style="flex:1">أضف للسلة</button></div>`:`<p class="err">نفدت الكمية حالياً. راسلنا بالدايركت حتى نبلغك أول ما يتوفر.</p>`}`}
+   <div class="share"><b>شارك المنتج ويا صديق أو زبون</b><button class="btn g" data-share="copy">نسخ الرابط</button><a class="btn g" href="https://wa.me/?text=${encodeURIComponent(p.name+"\n"+shareUrl(p.id))}" target="_blank" rel="noopener">واتساب</a>${navigator.share?`<button class="btn g" data-share="native">مشاركة…</button>`:""}</div>
+  </div></div>
+  ${rel.length?`<div class="related"><h2>ممكن يعجبك أيضاً</h2><div class="grid" style="margin-top:16px">${rel.map(cardHTML).join("")}</div></div>`:""}</div>`;
+  document.title=p.name+" | سندباد ثري دي";
+  gIdx=0;if(pics.length>1)galWatch();
+}
+function stubFor(p){
+  const id=p.id,link="../?p="+encodeURIComponent(id),d=String(p.desc||"").replace(/\s+/g," ").trim().slice(0,180);
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(p.name)} | سندباد ثري دي</title>
+<meta name="description" content="${esc(d)}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="سندباد ثري دي">
+<meta property="og:locale" content="ar_IQ">
+<meta property="og:title" content="${esc(p.name)} – ${esc(money(p.price))}">
+<meta property="og:description" content="${esc(d)}">
+<meta property="og:image" content="${esc(SITE+"/"+imgOk(p.img))}">
+<meta property="og:url" content="${esc(shareUrl(id))}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${esc(SITE+"/?p="+encodeURIComponent(id))}">
+<link rel="icon" href="../img/mark.png">
+<script>location.replace(${JSON.stringify(link).replace(/</g,"\\u003c")})<\/script>
+</head><body style="font-family:sans-serif;text-align:center;padding:40px"><p><a href="${esc(link)}">${esc(p.name)} – سندباد ثري دي</a></p></body></html>
+`}
 function galShow(i){const tr=$("#gtrack");if(!tr)return;const ims=tr.querySelectorAll("img");i=(i+ims.length)%ims.length;tr.scrollTo({left:ims[i].offsetLeft-tr.offsetLeft,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});galMark(i)}
 function galMark(i){gIdx=i;const c=$("#gcnt"),ims=document.querySelectorAll("#gtrack img");if(c)c.textContent=(i+1)+" / "+ims.length;document.querySelectorAll(".gthumbs button").forEach((b,k)=>{b.setAttribute("aria-current",k===i);if(k===i)b.scrollIntoView({block:"nearest",inline:"nearest"})})}
 function galWatch(){if(gObs)gObs.disconnect();const tr=$("#gtrack");gObs=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6)galMark(+en.target.dataset.gidx)})},{root:tr,threshold:[.6]});tr.querySelectorAll("img").forEach(im=>gObs.observe(im))}
@@ -754,7 +832,10 @@ async function saveAll(){
     for(const [p,blob] of imgs){$("#saveMsg").textContent="رفع الصور… "+(++n)+"/"+imgs.length;await putFile(p,await b64(blob),"صورة منتج جديدة")}
     $("#saveMsg").textContent="جاري الحفظ…";
     await putFile("data.json",await b64txt(JSON.stringify(D,null,1)),"تحديث بيانات المتجر");
-    saved=clone(D);blobs={};$("#savebar").classList.remove("on");toast("تم الحفظ ✓ التعديلات تظهر للزبائن خلال دقيقة تقريباً");
+    const old=Object.fromEntries((saved.products||[]).map(x=>[x.id,x]));
+    const pages=D.products.filter(p=>/^[\w-]+$/.test(p.id)&&(!old[p.id]||stubFor(old[p.id])!==stubFor(p)));let k=0,pf=0;
+    for(const p of pages){$("#saveMsg").textContent="تحديث روابط المنتجات… "+(++k)+"/"+pages.length;try{await putFile("p/"+p.id+".html",await b64txt(stubFor(p)),"رابط منتج: "+p.name)}catch(x){pf++}}
+    saved=clone(D);blobs={};$("#savebar").classList.remove("on");toast(pf?"انحفظ المتجر، بس "+pf+" رابط منتج ما تحدّث. احفظ مرة ثانية":"تم الحفظ ✓ التعديلات تظهر للزبائن خلال دقيقة تقريباً");
   }catch(e){
     $("#saveMsg").textContent=e.status===401||e.status===403?"مفتاح الدخول غير صالح أو منتهي، سجّل خروج وادخل بمفتاح جديد":e.status===409?"صار تعارض، حاول مرة ثانية":"صار خطأ بالحفظ، تأكد من الإنترنت وحاول مرة ثانية";
   }finally{btn.disabled=false}
@@ -772,6 +853,12 @@ document.addEventListener("click",e=>{
   if(cz&&(t.dataset.cz||t.dataset.czc||t.dataset.czq||t.id==="cz_add")){czClick(t);return}
   if(t.dataset.tab){tab=t.dataset.tab;editId=null;renderAdmin();return}
   if(t.dataset.of){ordFilter=t.dataset.of;tOrders();return}
+  if(t.dataset.nav!=null){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();navTo(t.dataset.nav);return}
+  if(t.hasAttribute("data-home")){e.preventDefault();goHome();return}
+  if(t.dataset.gocat){e.preventDefault();cat=t.dataset.gocat;renderGrid();goHome("#shop");return}
+  if(t.dataset.cune){openProduct(t.dataset.cune);return}
+  if(t.dataset.share){const u=shareUrl(pid()||"");if(t.dataset.share==="copy")copy(u);else navigator.share({title:document.title,url:u}).catch(()=>{});return}
+  if(document.body.classList.contains("pview")&&t.tagName==="A"&&/^#(top|shop|custom|how|faq)$/.test(t.getAttribute("href")||"")){e.preventDefault();goHome(t.getAttribute("href"));return}
   if(t.dataset.g){galShow(gIdx+ +t.dataset.g);return}
   if(t.dataset.gi){galShow(+t.dataset.gi);return}
   if(t.dataset.view)openProduct(t.dataset.view);
@@ -855,8 +942,8 @@ document.addEventListener("change",e=>{
 });
 shade.addEventListener("click",closeAll);
 modal.addEventListener("click",e=>{if(e.target===modal)closeAll()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();if(modal.classList.contains("on")&&$("#gtrack")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")){if(e.key==="ArrowLeft"){galShow(gIdx+1);e.preventDefault()}if(e.key==="ArrowRight"){galShow(gIdx-1);e.preventDefault()}}});
-$("#q").addEventListener("input",e=>{q=e.target.value;renderGrid();if(q&&scrollY<200)document.getElementById("shop").scrollIntoView()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();if((modal.classList.contains("on")||document.body.classList.contains("pview"))&&$("#gtrack")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"")){if(e.key==="ArrowLeft"){galShow(gIdx+1);e.preventDefault()}if(e.key==="ArrowRight"){galShow(gIdx-1);e.preventDefault()}}});
+$("#q").addEventListener("input",e=>{q=e.target.value;renderGrid();if(q&&document.body.classList.contains("pview")){goHome("#shop");return}if(q&&scrollY<200)document.getElementById("shop").scrollIntoView()});
 $("#sort").addEventListener("change",e=>{sort=e.target.value;renderGrid()});
 $("#customForm").addEventListener("submit",async e=>{
   e.preventDefault();const n=$("#c_name").value.trim(),ph=$("#c_phone").value.trim(),d=$("#c_desc").value.trim(),er=$("#c_err");
@@ -870,11 +957,12 @@ $("#customForm").addEventListener("submit",async e=>{
   $("#c_ok").innerHTML=`<div class="ok">${id?`<b>وصلنا طلبك ✓ رقمه <span dir="ltr">${esc(id)}</span></b><p class="note" style="margin:0">راح نتواصل وياك بالسعر ووقت التنفيذ. تكدر ترسل صورة الفكرة بالدايركت.</p>`:`<b>طلبك جاهز، أرسله إلنا ونرجعلك بالسعر.</b>`}<pre id="c_msg">${esc(msg)}</pre><div class="row2"><button type="button" class="btn c" id="copyCustom">نسخ الطلب</button><a class="btn p" href="${esc($("#dmLink").href)}" target="_blank" rel="noopener">الدايركت</a></div>${wa?`<a class="btn g" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">إرسال عبر واتساب</a>`:""}</div>`;
 });
 window.addEventListener("hashchange",route);
+window.addEventListener("popstate",()=>{if(D)pRoute()});
 window.addEventListener("beforeunload",e=>{if(isOwner&&D&&dirty()){e.preventDefault();e.returnValue=""}});
 $("#yr").textContent=new Date().getFullYear();
 
 fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  D=d;saved=clone(d);renderStatic();renderGrid();renderCount();route();
+  D=d;saved=clone(d);renderStatic();renderGrid();renderCount();route();pRoute();
   cuneThumb();
 }).catch(()=>{$("#grid").innerHTML=`<div class="empty">ما كدرنا نحمّل المنتجات. حدّث الصفحة.</div>`});
 
