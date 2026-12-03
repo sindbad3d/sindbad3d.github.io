@@ -210,6 +210,16 @@ body.admin .toast{bottom:90px}
 .ed{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px;margin-bottom:18px}
 .ed .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .imgpick{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pic{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--soft)}
+.pic.main{border:2px solid var(--sea)}
+.pic img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pnum{position:absolute;top:6px;right:6px;background:rgba(20,30,40,.75);color:#fff;font-size:12px;padding:1px 8px;border-radius:10px}
+.pic.main .pnum{background:var(--sea)}
+.pbtns{display:flex;justify-content:space-between;gap:2px;padding:4px}
+.pbtns button,.pbtns label{flex:1;height:34px;min-height:0;border:0;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-size:15px;cursor:pointer;color:var(--ink);padding:0}
+.pbtns button:disabled{opacity:.3;cursor:default}
+.pbtns .pdel{color:#c0283b}
 .imgpick img{width:110px;height:110px;border-radius:14px;object-fit:cover;border:1px solid var(--line);background:var(--soft)}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .ck{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:0 12px;height:40px;font-weight:500;background:var(--bg);cursor:pointer}
@@ -396,7 +406,7 @@ let sel={};
 function openProduct(id){
   const p=byId(id);if(!p)return;$("#mbox").classList.remove("cz");cz=null;if(p.special==="cuneiform"&&window.Cune){openCune(p);return}const cols=(p.colors||[]).filter(c=>D.colors[c]);
   sel={id,color:cols[0]||"",opt:(p.options||[])[0]||"",qty:1,text:""};
-  const pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.map(imgOk):[src(p)]);
+  const pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.map(u=>previews[u]||imgOk(u)):[src(p)]);
   const media=pics.length>1?`<div class="gal"><div class="gtrack" id="gtrack">${pics.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.name)} - صورة ${i+1}" data-gidx="${i}"${i?' loading="lazy"':""}>`).join("")}</div><span class="gcnt" id="gcnt">1 / ${pics.length}</span><button class="gnav gprev" data-g="-1" aria-label="الصورة السابقة">‹</button><button class="gnav gnext" data-g="1" aria-label="الصورة التالية">›</button><div class="gthumbs">${pics.map((u,i)=>`<button data-gi="${i}" aria-label="صورة ${i+1}" aria-current="${!i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div></div>`:`<img src="${esc(pics[0])}" alt="${esc(p.name)}">`;
   $("#mbox").innerHTML=`${media}<div class="mbody">
    <button class="x" data-close aria-label="إغلاق">×</button>
@@ -660,9 +670,12 @@ function tNotify(){
 let draft=null;
 function newProduct(){return {id:"p"+Date.now().toString(36),name:"",cat:D.cats[0]||"",price:0,oldPrice:0,img:"img/mark.png",tag:"",desc:"",colors:[],options:[],customLabel:"",featured:false,hidden:false,inStock:true,added:Date.now()}}
 function productForm(p){
-  draft=clone(p);
+  draft=clone(p);pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.slice():[p.img]).filter(Boolean);if(!pics.length)pics=["img/mark.png"];
+  setTimeout(renderPics,0);
   return `<div class="ed" id="ed"><h2 style="font-size:24px">${editId==="new"?"منتج جديد":"تعديل المنتج"}</h2>
-  <div class="imgpick"><img id="e_prev" src="${esc(src(p))}" alt=""><label class="btn g" style="cursor:pointer">تغيير الصورة<input id="e_img" type="file" accept="image/*" hidden></label><span class="note">تنضغط الصورة تلقائياً وتنقص لحجم مناسب.</span></div>
+  <div><b style="display:block;margin-bottom:4px">صور المنتج</b><p class="note" style="margin:0 0 8px">أول صورة هي الرئيسية وتطلع بالكارت. رتّب الصور بالأسهم، وكل الصور تطلع للزبون بصفحة المنتج.</p>
+  <div class="pics" id="e_pics"></div>
+  <div class="inl" style="margin-top:10px"><label class="btn g" style="cursor:pointer">+ إضافة صور<input id="e_imgs" type="file" accept="image/*" multiple hidden></label><span class="note" style="align-self:center">تكدر تختار أكثر من صورة مرة وحدة. الصور تنضغط تلقائياً.</span></div></div>
   <label>اسم المنتج<input id="e_name" value="${esc(p.name)}"></label>
   <div class="row3"><label>السعر (د.ع)<input id="e_price" type="number" min="0" step="250" value="${+p.price||0}"></label><label>السعر قبل الخصم (اختياري)<input id="e_old" type="number" min="0" step="250" value="${+p.oldPrice||""}"></label><label>القسم<select id="e_cat">${D.cats.map(c=>`<option${c===p.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></label></div>
   ${p.special==="cuneiform"?`<div class="row3"><label>سعر الغرام (د.ع)<input id="e_pg" type="number" min="0" step="10" value="${+p.perGram||250}"></label><label>نسبة الحشوة % (لحساب الوزن)<input id="e_inf" type="number" min="5" max="100" step="5" value="${+p.infill||15}"></label><p class="note" style="margin:0;align-self:center">سعر اللوحة = الوزن التقريبي × سعر الغرام، ويتقرب لأقرب 250 د.ع. «السعر» فوك يظهر بالمتجر كـ «يبدأ من».</p></div>`:""}
@@ -678,17 +691,32 @@ function applyProd(){
   Object.assign(draft,{name:n,price:Math.max(0,+$("#e_price").value||0),oldPrice:Math.max(0,+$("#e_old").value||0),cat:$("#e_cat").value,desc:$("#e_desc").value.trim(),tag:$("#e_tag").value.trim(),
    options:$("#e_opts").value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),customLabel:$("#e_custom").value.trim(),
    colors:[...document.querySelectorAll(".e_col:checked")].map(c=>c.value),inStock:$("#e_stock").checked,featured:$("#e_feat").checked,hidden:$("#e_hid").checked});
+  draft.img=pics[0]||"img/mark.png";if(pics.length>1)draft.gallery=pics.slice();else delete draft.gallery;
   if(draft.special==="cuneiform"){draft.perGram=Math.max(0,+$("#e_pg").value||250);draft.infill=Math.min(100,Math.max(5,+$("#e_inf").value||15))}
   const i=D.products.findIndex(p=>p.id===draft.id);if(i>=0)D.products[i]=draft;else D.products.unshift(draft);
   editId=null;markDirty();renderAdmin();toast("تم. اضغط «حفظ ونشر» حتى تظهر للزبائن");
 }
-async function pickImage(file){
-  if(!file)return;
-  try{const bmp=await createImageBitmap(file);const s=Math.min(bmp.width,bmp.height),N=Math.min(720,s);
-    const c=document.createElement("canvas");c.width=N;c.height=N;c.getContext("2d").drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,N,N);
-    const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
-    const path="img/u-"+Date.now().toString(36)+".jpg";blobs[path]=blob;previews[path]=URL.createObjectURL(blob);draft.img=path;$("#e_prev").src=previews[path];
-  }catch(e){toast("ما كدرت أقرا الصورة، جرّب صورة ثانية")}
+let pics=[];
+const picSrc=u=>previews[u]||imgOk(u);
+function renderPics(){
+  const box=$("#e_pics");if(!box)return;
+  box.innerHTML=pics.map((u,i)=>`<div class="pic${i?"":" main"}"><img src="${esc(picSrc(u))}" alt="صورة ${i+1}"><span class="pnum">${i?i+1:"الرئيسية"}</span>
+   <div class="pbtns"><button type="button" data-a="picR" data-i="${i}" aria-label="قدّم الصورة"${i?"":" disabled"}>→</button><button type="button" data-a="picL" data-i="${i}" aria-label="أخّر الصورة"${i<pics.length-1?"":" disabled"}>←</button>${i?`<button type="button" data-a="picMain" data-i="${i}" aria-label="خليها الرئيسية" title="خليها الرئيسية">★</button>`:""}<label title="استبدال الصورة" aria-label="استبدال الصورة">⟳<input type="file" accept="image/*" data-rep="${i}" hidden></label><button type="button" data-a="picDel" data-i="${i}" aria-label="حذف الصورة" class="pdel"${pics.length>1?"":" disabled"}>×</button></div></div>`).join("");
+}
+async function shrink(file){
+  const bmp=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+}
+async function pickImages(files,at){
+  const list=[...(files||[])].filter(f=>f.type.startsWith("image/"));if(!list.length)return;
+  let bad=0;
+  for(const f of list){
+    try{const blob=await shrink(f);const path="img/u-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+".jpg";blobs[path]=blob;previews[path]=URL.createObjectURL(blob);
+      if(at!=null){pics[at]=path;at=null}else pics.push(path)}catch(e){bad++}
+  }
+  if(pics.length>1&&pics[0]==="img/mark.png")pics.shift();
+  renderPics();if(bad)toast("ما كدرت أقرا "+bad+" صورة، جرّب صور ثانية")
 }
 function tCats(){
   $("#tabBody").innerHTML=`<div class="cgrid" style="gap:20px"><div class="ed"><h2 style="font-size:22px">الأقسام</h2><div class="chiped">${D.cats.map((c,i)=>`<span>${esc(c)} <span class="note">(${D.products.filter(p=>p.cat===c).length})</span><button data-a="delCat" data-i="${i}" aria-label="حذف">×</button></span>`).join("")}</div>
@@ -785,6 +813,10 @@ function adminAction(a,t){
   if(a==="waReset"){const st=t.dataset.st;if(S().waTpl)delete S().waTpl[st];markDirty();tNotify();return}
   if(a==="czFile"){czDownload(t.dataset.code,t);return}
   if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
+  if(a==="picMain"){const [x]=pics.splice(i,1);pics.unshift(x);renderPics();return}
+  if(a==="picL"){if(i<pics.length-1)[pics[i],pics[i+1]]=[pics[i+1],pics[i]];renderPics();return}
+  if(a==="picR"){if(i>0)[pics[i],pics[i-1]]=[pics[i-1],pics[i]];renderPics();return}
+  if(a==="picDel"){if(pics.length>1){pics.splice(i,1);renderPics()}return}
   if(a==="newProd"){editId="new";renderAdmin();return}
   if(a==="edit"){editId=id;renderAdmin();return}
   if(a==="cancelEdit"){editId=null;renderAdmin();return}
@@ -815,7 +847,8 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="f_gov"){readForm();renderDrawer()}
-  if(e.target.id==="e_img")pickImage(e.target.files[0]);
+  if(e.target.id==="e_imgs"){pickImages(e.target.files);e.target.value=""}
+  if(e.target.dataset.rep!=null){pickImages(e.target.files,+e.target.dataset.rep);e.target.value=""}
   if(e.target.dataset.wasel){waSel[e.target.dataset.wasel]=e.target.value;tOrders();return}
   if(e.target.dataset.st){const id2=e.target.dataset.st,v=e.target.value,o=orders.find(x=>x.id===id2),old=o.status;o.status=v;
     api({action:"update",token,id:id2,status:v}).then(r=>{if(r.ok){waSel[id2]=v;waAsk=id2;toast("الحالة: "+v+" — دوس «إرسال واتساب» حتى تبلّغ الزبون");tOrders()}else{o.status=old;tOrders();toast("ما تغيّرت، حاول مرة ثانية")}}).catch(()=>{o.status=old;tOrders();toast("ما تغيّرت، حاول مرة ثانية")})}
