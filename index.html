@@ -544,7 +544,7 @@ function czRebuild(now){
     await Cune.fonts(p);if(!cz||my!==cz.busy)return;
     try{cz.model=Cune.build(p,[hex(D.colors[cz.c1]),hex(D.colors[cz.c2])])}catch(e){return}
     const r=Cune.cuneify(p),s=cz.model.size,g=Cune.stats(cz.model,{infill:+cz.p.infill||15}).reduce((a,x)=>a+x.grams,0);
-    cz.g=g;cz.price=Math.max(250,Math.ceil(g*(+cz.p.perGram||250)/250)*250);cz.reading=r.reading;cz.size=s;
+    cz.g=g;cz.price=Math.max(+cz.p.price||250,Math.ceil(g*(+cz.p.perGram||250)/250)*250);cz.reading=r.reading;cz.size=s;
     $("#czg").textContent=r.glyphs;$("#czd").textContent=`المقاس ${s[0].toFixed(0)} × ${s[1].toFixed(0)} × ${s[2].toFixed(0)} ملم`;
     $("#czr").innerHTML=cz.prm.text?`ينقرا: <b dir="ltr">${esc(r.reading.replace(/^[ᵐᶠ]/,""))}</b>`:`<span class="note">هذا مثال، اكتب اسمك حتى تشوف لوحتك.</span>`;
     $("#czw").textContent=`الوزن التقريبي ${Math.round(g)} غرام`;$("#czp").textContent=money(cz.price);
