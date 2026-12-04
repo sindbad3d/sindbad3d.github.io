@@ -190,6 +190,11 @@ body.admin #pview{display:none!important}
 .sw{height:40px;padding:0 12px 0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:7px;font-size:14px}
 .sw i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
 .sw[aria-pressed=true]{border:2px solid var(--sea)}
+.combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cmb{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:start;color:inherit;font:inherit}
+.cmb[aria-pressed=true]{border:2px solid var(--sea);padding:7px 9px}
+.cmb .chip{flex:none;width:44px;height:28px;border-radius:7px;display:grid;place-items:center;font:18px/1 'Noto Sans Cuneiform',sans-serif;border:1px solid rgba(0,0,0,.18)}
+.cmb b{display:block;font-size:14px}.cmb small{display:block;font-size:12px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute)}
 .ok{background:color-mix(in srgb,var(--cyan) 15%,var(--bg));border:1px solid var(--cyan);border-radius:14px;padding:14px;display:grid;gap:10px}
 .ok pre{white-space:pre-wrap;font:14px/1.6 "IBM Plex Sans Arabic",sans-serif;margin:0;max-height:180px;overflow:auto;background:var(--bg);padding:10px;border-radius:10px}
@@ -507,10 +512,12 @@ const CZ_DET=[["Man \u{12079}","رجل 𒁹"],["Woman \u{122A9}","امرأة �
 const CZ_LAY=[["Desk stand","حامل مكتب (18×5 سم)"],["Plaque","لوحة باب / جدارية (20×10 سم)"]];
 const CZ_SIZE=[[12,"صغير"],[16,"وسط"],[22,"كبير"]];
 const CZ_UNDER=[["Name","نعم"],["None","لا"]];
+const CZ_COMBO=[["أبيض","أسود","بسيط وعصري"],["أسود","أصفر","فخم وكلاسيكي"],["أزرق","أصفر","ألوان بوابة عشتار"],["أسود","أبيض","رسمي للمكاتب"],["وردي","أبيض","للبنات والأطفال"],["أبيض","أزرق","هادئ للبيوت"]];
 const czLab=(L,v)=>(L.find(x=>x[0]===v)||["",""])[1];
 function openCune(p){
   const all=(p.colors||[]).filter(c=>D.colors[c]);const cols=all.length?all:Object.keys(D.colors);
-  cz={p,cols,prm:{...Cune.defaults,text:"",reading:""},c1:cols.includes("أسود")?"أسود":cols[0],c2:cols.includes("أصفر")?"أصفر":(cols[1]||cols[0]),qty:1,cam:{yaw:-0.45,pitch:0.45,zoom:1.12},model:null,price:0,g:0,busy:0,timer:0};
+  const combos=CZ_COMBO.filter(([a,b])=>D.colors[a]&&D.colors[b]);const c0=combos[0]||[cols[0],cols[1]||cols[0]];
+  cz={p,cols,combos,prm:{...Cune.defaults,text:"",reading:""},c1:c0[0],c2:c0[1],qty:1,cam:{yaw:-0.45,pitch:0.45,zoom:1.12},model:null,price:0,g:0,busy:0,timer:0};
   const seg=(k,L)=>`<div class="seg">${L.map(([v,l])=>`<button type="button" data-cz="${k}" data-v="${esc(v)}" aria-pressed="${String(cz.prm[k])===String(v)}">${esc(l)}</button>`).join("")}</div>`;
   const sw=(n)=>`<div class="swatches">${cols.map(c=>`<button type="button" class="sw" data-czc="${n}" data-v="${esc(c)}" aria-pressed="${c===cz["c"+n]}"><i style="background:${hex(D.colors[c])}"></i>${esc(c)}</button>`).join("")}</div>`;
   const mb=$("#mbox");mb.classList.add("cz");
@@ -523,8 +530,7 @@ function openCune(p){
    <div><b style="display:block;margin-bottom:6px">الشكل</b>${seg("layout",CZ_LAY)}</div>
    <div><b style="display:block;margin-bottom:6px">علامة قبل الاسم</b>${seg("det",CZ_DET)}</div>
    <div><b style="display:block;margin-bottom:6px">الاسم بالعربي تحت المسماري</b>${seg("under",CZ_UNDER)}</div>
-   <div><b style="display:block;margin-bottom:6px">لون اللوحة</b>${sw(1)}</div>
-   <div><b style="display:block;margin-bottom:6px">لون الكتابة</b>${sw(2)}</div>
+   <div><b style="display:block;margin-bottom:6px">الألوان</b>${cz.combos.length?`<div class="combos">${cz.combos.map(([a,b,d],k)=>`<button type="button" class="cmb" data-czk="${k}" aria-pressed="${!k}"><span class="chip" style="background:${hex(D.colors[a])};color:${hex(D.colors[b])}">𒀭</span><span><b>${esc(a)} + ${esc(b)}</b><small>${esc(d)}</small></span></button>`).join("")}</div>`:`<b style="display:block;margin:4px 0 6px;font-weight:400">لون اللوحة</b>${sw(1)}<b style="display:block;margin:10px 0 6px;font-weight:400">لون الكتابة</b>${sw(2)}`}</div>
    <div class="czprice"><span class="note" id="czw">…</span><span class="price" id="czp">…</span></div>
    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="qty" style="margin:0"><button data-czq="1" aria-label="زيادة">+</button><span id="cz_q">1</span><button data-czq="-1" aria-label="نقصان">−</button></div><button class="btn p" id="cz_add" style="flex:1">أضف للسلة</button></div>
    <div class="err" id="cz_err" hidden></div></div>`;
@@ -557,6 +563,7 @@ function czDraw(){
 }
 function czClick(t){
   if(t.dataset.cz){const k=t.dataset.cz;cz.prm[k]=k==="csize"?+t.dataset.v:t.dataset.v;document.querySelectorAll(`[data-cz="${k}"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===t.dataset.v));czRebuild(true);return}
+  if(t.dataset.czk!==undefined&&cz.combos){const k=+t.dataset.czk;[cz.c1,cz.c2]=cz.combos[k];document.querySelectorAll("[data-czk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.czk===t.dataset.czk));if(cz.model){cz.model.parts.forEach((q,i)=>q.color=hex(D.colors[i?cz.c2:cz.c1]));czDraw()}return}
   if(t.dataset.czc){const n=t.dataset.czc;cz["c"+n]=t.dataset.v;document.querySelectorAll(`[data-czc="${n}"]`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===t.dataset.v));if(cz.model){cz.model.parts.forEach((q,i)=>q.color=hex(D.colors[i?cz.c2:cz.c1]));czDraw()}return}
   if(t.dataset.czq){cz.qty=Math.max(1,cz.qty+ +t.dataset.czq);$("#cz_q").textContent=cz.qty;return}
   if(t.id==="cz_add"){
@@ -849,7 +856,7 @@ async function submitOrder(){
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t||!D)return;const a=t.dataset.a;
   if(a){adminAction(a,t);return}
-  if(cz&&(t.dataset.cz||t.dataset.czc||t.dataset.czq||t.id==="cz_add")){czClick(t);return}
+  if(cz&&(t.dataset.cz||t.dataset.czc||t.dataset.czk!==undefined||t.dataset.czq||t.id==="cz_add")){czClick(t);return}
   if(t.dataset.tab){tab=t.dataset.tab;editId=null;renderAdmin();return}
   if(t.dataset.of){ordFilter=t.dataset.of;tOrders();return}
   if(t.dataset.nav!=null){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();navTo(t.dataset.nav);return}
