@@ -232,6 +232,26 @@ body.admin #adminView{display:block}
 .mv button,.ib{width:36px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:14px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .acts .btn{height:38px;padding:0 12px;font-size:14px}
+.vkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.vkpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.vkpi b{display:block;font:700 26px/1.2 "Readex Pro",sans-serif;color:var(--ink)}
+.vkpi span{font-size:13px;color:var(--mute)}
+.vchart h3{font-size:17px}
+.vbars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);margin-top:6px}
+.vbars button{flex:1;height:100%;border:0;padding:0;background:none;display:flex;align-items:flex-end}
+.vbars button i{display:block;width:100%;background:var(--sea);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+:root[data-theme=dark] .vbars button i{background:var(--sky)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .vbars button i{background:var(--sky)}}
+.vbars button.pk i,.vbars button:hover i,.vbars button[aria-pressed=true] i{opacity:1;background:var(--cyan)}
+.vlbl{display:flex;gap:2px;font-size:11px;color:var(--mute);margin-top:4px}
+.vlbl span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+.vcap{min-height:24px;font-size:14px;color:var(--ink);margin:6px 0 0}
+.vlist{display:grid;gap:8px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.vrow small{color:var(--mute)}
+.vrow em{grid-column:1/-1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;font-style:normal}
+.vrow em i{display:block;height:100%;background:var(--sea);border-radius:4px}
+@media(max-width:620px){.vkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pill{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--mute)}
 body.admin .toast{bottom:90px}
 .pill.r{background:#fde3e6;color:#a3182c}
@@ -455,7 +475,7 @@ const galHTML=(pics,name)=>`<div class="gal"><div class="gtrack" id="gtrack">${p
 const SITE="https://sindbad3d.github.io",baseTitle=document.title;
 const pid=()=>new URLSearchParams(location.search).get("p");
 const shareUrl=id=>SITE+"/p/"+encodeURIComponent(id);
-function pRoute(){const id=pid(),on=!!id&&!!D;document.body.classList.toggle("pview",on);if(on)renderPV(id);else document.title=baseTitle}
+function pRoute(){const id=pid(),on=!!id&&!!D;document.body.classList.toggle("pview",on);if(on)renderPV(id);else document.title=baseTitle;if(D)track(on?id:"home")}
 function navTo(id){closeAll();history.pushState({p:id},"","?p="+encodeURIComponent(id));pRoute();window.scrollTo(0,0)}
 function goHome(hash){history.pushState({},"",location.pathname+(hash||""));pRoute();const el=hash&&document.querySelector(hash);if(el)el.scrollIntoView();else window.scrollTo(0,0)}
 function renderPV(id){
@@ -662,10 +682,10 @@ function renderAdmin(){
   const v=$("#adminView");
   if(!D){v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;return}
   if(!isOwner){v.innerHTML=`<div class="denied"><h1 style="font-size:30px">دخول صاحب المتجر</h1><p class="note">هاي الصفحة لصاحب المتجر فقط. الصق مفتاح الدخول (GitHub token) حتى تكدر تعدّل المتجر. المفتاح ينحفظ بهذا المتصفح بس.</p><form class="form" id="loginForm" style="text-align:start;margin-top:16px"><label>مفتاح الدخول<input id="tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></label><div class="err" id="tokErr" hidden></div><button class="btn p" type="submit">دخول</button></form><p><a class="btn g" href="#top" style="margin-top:12px">ارجع للمتجر</a></p></div>`;return}
-  const T=[["orders","الطلبات"],["notify","الإشعارات"],["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
+  const T=[["orders","الطلبات"],["visits","الزوار"],["notify","الإشعارات"],["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
   v.innerHTML=`<div class="adm"><div class="admtop"><div><h1>لوحة إدارة المتجر</h1><p class="note" style="margin:4px 0 0">تشوفها انت بس. التعديلات تظهر للزبائن خلال دقيقة بعد «حفظ ونشر».</p></div><div class="inl"><a class="btn g" href="#top">عرض المتجر</a><button class="btn g" data-a="logout">تسجيل خروج</button></div></div>
    <div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div><div id="tabBody"></div></div>`;
-  ({orders:tOrders,notify:tNotify,products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
+  ({orders:tOrders,visits:tVisits,notify:tNotify,products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
 }
 function tProducts(){
   const b=$("#tabBody");const p=editId&&(editId==="new"?null:byId(editId));
@@ -962,6 +982,51 @@ $("#customForm").addEventListener("submit",async e=>{
   const wa=String(S().whatsapp||"").replace(/\D/g,"");
   $("#c_ok").innerHTML=`<div class="ok">${id?`<b>وصلنا طلبك ✓ رقمه <span dir="ltr">${esc(id)}</span></b><p class="note" style="margin:0">راح نتواصل وياك بالسعر ووقت التنفيذ. تكدر ترسل صورة الفكرة بالدايركت.</p>`:`<b>طلبك جاهز، أرسله إلنا ونرجعلك بالسعر.</b>`}<pre id="c_msg">${esc(msg)}</pre><div class="row2"><button type="button" class="btn c" id="copyCustom">نسخ الطلب</button><a class="btn p" href="${esc($("#dmLink").href)}" target="_blank" rel="noopener">الدايركت</a></div>${wa?`<a class="btn g" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">إرسال عبر واتساب</a>`:""}</div>`;
 });
+/* ===== visitor counter: logs each page view to the orders Apps Script (sheet «الزيارات») ===== */
+const VID=(()=>{try{let v=localStorage.getItem("sb3d-vid");if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("sb3d-vid",v)}return v}catch(e){return "t"+Math.random().toString(36).slice(2,12)}})();
+const VSRC=(()=>{try{const k="sb3d-src",o=sessionStorage.getItem(k);if(o)return o;const ua=navigator.userAgent,r=document.referrer.toLowerCase(),u=(new URLSearchParams(location.search).get("utm_source")||"").toLowerCase();
+  let s=/instagram/i.test(ua)||/instagram|^ig$/.test(u)||r.includes("instagram")?"انستغرام":/FBAN|FBAV|FB_IAB/.test(ua)||r.includes("facebook")||u.includes("facebook")?"فيسبوك":r.includes("whatsapp")||u.includes("whatsapp")?"واتساب":/Telegram/i.test(ua)||r.includes("t.me")||r.includes("telegram")?"تلكرام":/tiktok|musical_ly|BytedanceWebview/i.test(ua)||r.includes("tiktok")?"تيك توك":r.includes("google.")?"كوكل":r&&!r.includes(location.hostname)?"مواقع ثانية":"مباشر";
+  sessionStorage.setItem(k,s);return s}catch(e){return "مباشر"}})();
+function track(page){
+  if(token||location.hash==="#admin")return; // owner's own visits don't count
+  page=String(page||"home").replace(/[^\w-]/g,"").slice(0,60)||"home";
+  let seen={};try{seen=JSON.parse(sessionStorage.getItem("sb3d-seen")||"{}")}catch(e){}
+  if(Date.now()-(seen[page]||0)<30*60e3)return; seen[page]=Date.now();
+  try{sessionStorage.setItem("sb3d-seen",JSON.stringify(seen))}catch(e){}
+  try{fetch(ORDERS_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify({action:"visit",page,vid:VID,ref:VSRC,dev:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?"m":"d"})})}catch(e){}
+}
+/* ===== admin: visitor statistics tab ===== */
+let vDays=7,vData={},vErr="";
+const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const hr12=h=>h===0?"12 بالليل":h<12?h+" الصبح":h===12?"12 الظهر":(h-12)+(h<17?" العصر":" بالليل");
+const pgName=id=>id==="home"?"الصفحة الرئيسية":(D&&byId(id)?byId(id).name:id);
+const nf=n=>(+n||0).toLocaleString("en");
+async function loadVisits(force){if(vData[vDays]&&!force)return tVisits();vErr="";const d=vDays;
+  try{const r=await api({action:"stats",token,days:d});if(r.ok)vData[d]=r;else vErr=r.error==="unknown"?"setup":r.error==="auth"?"المفتاح ما عنده صلاحية":"ما كدرت أجيب الإحصائيات"}catch(e){vErr="ما كدرت أوصل للخادم، تأكد من الإنترنت"}
+  if(tab==="visits"&&document.body.classList.contains("admin"))tVisits()}
+function vBars(arr,lbl,tip,every,peak){const m=Math.max(1,...arr);return `<div class="vbars">${arr.map((v,i)=>`<button data-vtip="${esc(tip(i,v))}" aria-label="${esc(tip(i,v))}"${peak&&v===m&&v>0?' class="pk"':""}><i style="height:${v?Math.max(2,v/m*100):0}%"></i></button>`).join("")}</div><div class="vlbl">${arr.map((v,i)=>`<span>${i%every===0?esc(lbl(i)):""}</span>`).join("")}</div><p class="vcap">اضغط على أي عمود حتى تشوف رقمه</p>`}
+function vList(rows,total){const m=Math.max(1,...rows.map(r=>r[1]));return rows.length?`<div class="vlist">${rows.map(([n,v,u])=>`<div class="vrow"><span>${esc(n)}</span><b>${nf(v)} <small>${u!=null?"· "+nf(u)+" زائر":total?"· "+Math.round(v/total*100)+"%":""}</small></b><em><i style="width:${v/m*100}%"></i></em></div>`).join("")}</div>`:`<p class="note">ماكو بيانات بعد</p>`}
+function tVisits(){
+  const b=$("#tabBody");if(!b)return;const r=vData[vDays];
+  const chips=`<div class="inl" style="margin-bottom:14px">${[[1,"اليوم"],[7,"7 أيام"],[30,"30 يوم"],[90,"3 أشهر"]].map(([d,l])=>`<button class="chip" data-vdays="${d}" aria-pressed="${d===vDays}">${l}</button>`).join("")}<button class="btn g" data-a="reloadVisits" style="height:42px">تحديث</button></div>`;
+  if(vErr==="setup"){b.innerHTML=chips+`<div class="ed"><h2 style="font-size:22px">عدّاد الزوار يحتاج تفعيل</h2><p style="margin:0">لازم تحدّث سكربت الطلبات (Google Apps Script) مرة وحدة حتى يبدي يحسب الزوار. الخطوات موجودة بالمحادثة ويه Claude.</p></div>`;return}
+  if(vErr){b.innerHTML=chips+`<p class="err">${esc(vErr)}</p>`;return}
+  if(!r){b.innerHTML=chips+`<p class="note">جاري تحميل الإحصائيات…</p>`;loadVisits();return}
+  const ph=r.hours.indexOf(Math.max(...r.hours)),pw=r.weekdays.indexOf(Math.max(...r.weekdays));
+  const days=r.days,ev=days.length>14?Math.ceil(days.length/7):1;
+  b.innerHTML=chips+`<div class="vkpi"><div><b>${nf(r.visitors)}</b><span>زائر</span></div><div><b>${nf(r.views)}</b><span>مشاهدة صفحة</span></div><div><b>${nf(r.today)}</b><span>زائر اليوم</span></div><div><b>${nf(r.online)}</b><span>متواجد هسه (آخر 30 دقيقة)</span></div></div>
+  ${r.views?`<p style="margin:14px 0">🔥 أكثر وقت يدخلون بيه: <b>${hr12(ph)}</b>${vDays>1?` · أكثر يوم: <b>${WD[pw]}</b>`:""}</p>`:`<p class="note" style="margin:14px 0">ماكو زيارات بهاي الفترة بعد. زياراتك انت ما تنحسب.</p>`}
+  ${vDays>1?`<div class="ed vchart"><h3>الزوار كل يوم</h3>${vBars(days.map(d=>d.u),i=>days[i].d.slice(5).replace("-","/"),(i,v)=>days[i].d+" — "+nf(v)+" زائر، "+nf(days[i].v)+" مشاهدة",ev)}</div>`:""}
+  <div class="ed vchart"><h3>الزيارات حسب الساعة <small class="note">(توقيت بغداد)</small></h3>${vBars(r.hours,i=>String(i),(i,v)=>"الساعة "+hr12(i)+" — "+nf(v)+" مشاهدة",3,1)}</div>
+  ${vDays>1?`<div class="ed vchart"><h3>الزيارات حسب أيام الأسبوع</h3>${vBars([6,0,1,2,3,4,5].map(i=>r.weekdays[i]),i=>WD[[6,0,1,2,3,4,5][i]].replace("ال",""),(i,v)=>WD[[6,0,1,2,3,4,5][i]]+" — "+nf(v)+" مشاهدة",1,1)}</div>`:""}
+  <div class="ed"><h3 style="font-size:17px">أكثر الصفحات زيارة</h3>${vList(r.pages.map(p=>[pgName(p.p),p.v,p.u]))}</div>
+  <div class="ed"><h3 style="font-size:17px">منين جاي الزوار</h3>${vList(r.refs.map(x=>[x.k,x.v]),r.visitors)}<p class="note" style="margin:0">النسبة من عدد الزوار.</p></div>
+  <div class="ed"><h3 style="font-size:17px">الأجهزة</h3>${vList(r.devs.map(x=>[x.k,x.v]),r.visitors)}</div>`;
+}
+document.addEventListener("click",e=>{const t=e.target;
+  const bar=t.closest&&t.closest("[data-vtip]");if(bar){const c=bar.closest(".vchart");c.querySelectorAll("[aria-pressed]").forEach(x=>x.removeAttribute("aria-pressed"));bar.setAttribute("aria-pressed","true");c.querySelector(".vcap").textContent=bar.dataset.vtip;return}
+  const ch=t.closest&&t.closest("[data-vdays]");if(ch){vDays=+ch.dataset.vdays;vErr="";tVisits();return}
+  if(t.closest&&t.closest('[data-a="reloadVisits"]')){e.stopPropagation();vData[vDays]=null;vErr="";tVisits();loadVisits(true)}},true);
 window.addEventListener("hashchange",route);
 window.addEventListener("popstate",()=>{if(D)pRoute()});
 window.addEventListener("beforeunload",e=>{if(isOwner&&D&&dirty()){e.preventDefault();e.returnValue=""}});
