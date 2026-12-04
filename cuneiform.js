@@ -285,35 +285,41 @@ function cuneify(p) {
 const ITEM = { colors: [["Tablet", "#222222"], ["Signs", "#f5d21c"]],
   build(p, M) {
     const B = M.P(0), C = M.P(1), r = cuneify(p), res = 0.2, plaque = p.layout === "Plaque", hw = plaque && p.holes ? 11 : 0;
-    const MINW = 200, MINL = 100; // wall plaque never smaller than 20 x 10 cm
+    // fixed plate sizes (mm): door/wall plaque and desk stand face; writing is scaled to fill the plate
+    const PLATE = { "Plaque": [200, 100], "Desk stand": [180, 50] }, FIX = p.plate || PLATE[p.layout] || PLATE["Desk stand"];
     const mk = (cs, ns, maxW) => {
       let Gc = textGrid(r.glyphs || "𒀀", CUNE_FONT, cs, res);
       if (gw(Gc) > maxW) Gc = textGrid(r.glyphs || "𒀀", CUNE_FONT, cs * maxW / gw(Gc) * 0.97, res);
-      if (p.bold > 0) Gc = dilate(Gc, Math.round(p.bold * Math.max(1, cs / p.csize)));
+      if (p.bold > 0) Gc = dilate(Gc, Math.max(1, Math.round(p.bold * cs / 16)));
       const ls = [Gc];
-      if (p.under.startsWith("Name") && String(p.text).trim()) ls.push(fitText(p.text, p.font, ns, res, maxW, 60 * ns / p.nsize));
-      if (p.under.endsWith("eading") && r.reading) ls.push(fitText(r.reading, "Rubik", ns * 0.75, res, maxW, 40 * ns / p.nsize));
-      const gp = Math.max(3, ns * 0.5);
+      if (p.under.startsWith("Name") && String(p.text).trim()) ls.push(fitText(p.text, p.font, ns, res, maxW, ns * 6.7));
+      if (p.under.endsWith("eading") && r.reading) ls.push(fitText(r.reading, "Rubik", ns * 0.75, res, maxW, ns * 4.4));
+      const gp = Math.max(2.5, ns * 0.45);
       return { ls, gp, H: ls.reduce((a, g) => a + gh(g), 0) + gp * (ls.length - 1) };
     };
-    const CW = plaque ? 255 - 2 * p.pad - 2 * hw : 228; // plaque stays within a 260 mm bed
-    let T = mk(p.csize, p.nsize, CW);
-    if (plaque) { // grow the writing to fill the minimum plate
-      const cw = Math.max(...T.ls.map(gw)), aw = MINW - 2 * p.pad - 2 * hw, ah = MINL - 2 * p.pad;
-      const f = Math.min(aw / cw, ah / T.H, 3);
-      if (f > 1.05) T = mk(p.csize * f * 0.98, p.nsize * f * 0.98, CW);
+    const pad = Math.min(p.pad, FIX[1] * 0.16), aw = FIX[0] - 2 * pad - 2 * hw, ah = FIX[1] - 2 * pad;
+    let T = mk(p.csize, p.nsize, aw);
+    for (let k = 0; k < 2; k++) { // two passes: fit the writing to the fixed plate (grow or shrink)
+      const cw = Math.max(...T.ls.map(gw)), f = Math.min(aw / cw, ah / T.H, 4) * 0.97;
+      if (Math.abs(f - 1) < 0.03) break;
+      const cs = T.cs || p.csize; T = mk(cs * f, cs * f * p.nsize / p.csize, aw); T.cs = cs * f; T.ns = cs * f * p.nsize / p.csize;
     }
-    const lines = T.ls, gap = T.gp, Hc = T.H;
-    let W = Math.max(...lines.map(gw)) + 2 * p.pad + 2 * hw, L = Hc + 2 * p.pad;
-    if (plaque) { W = Math.max(W, MINW); L = Math.max(L, MINL); }
+    if (T.ls.length > 1) for (let k = 0; k < 2; k++) { // long names: give the spare height to the Arabic/English name line
+      const spare = ah - T.H, nh = gh(T.ls[1]), cs = T.cs || p.csize, ns = T.ns || cs * p.nsize / p.csize;
+      if (spare < 1.5 || nh < 1) break;
+      const ns2 = Math.min(ns * (nh + spare * 0.9) / nh, Math.max(ns, cs * 0.8), ah * 0.4);
+      if (ns2 < ns * 1.05) break;
+      const T2 = mk(cs, ns2, aw); if (T2.H > ah) break; T2.cs = cs; T2.ns = ns2; T = T2;
+    }
+    const lines = T.ls, gap = T.gp, Hc = T.H, W = FIX[0], L = FIX[1];
     const R = Math.min(6, L / 4);
     const lay = (z0, z1) => {
       let y = Hc / 2; for (const g of lines) { centered(C, g, 0, y - gh(g) / 2, z0, z1); y -= gh(g) + gap; }
-      if (p.border) { const b = Math.min(3.5, p.pad * 0.35), bw = 1.6, r0 = Math.max(1, R - b); band(C, rrect(W - 2 * b, L - 2 * b, r0), rrect(W - 2 * b - 2 * bw, L - 2 * b - 2 * bw, Math.max(0.5, r0 - bw)), z0, z1); }
+      if (p.border) { const b = Math.min(3.5, pad * 0.35), bw = 1.6, r0 = Math.max(1, R - b); band(C, rrect(W - 2 * b, L - 2 * b, r0), rrect(W - 2 * b - 2 * bw, L - 2 * b - 2 * bw, Math.max(0.5, r0 - bw)), z0, z1); }
     };
     if (plaque) {
       const t = p.thick;
-      if (hw) { const hs = [[-W / 2 + p.pad * 0.5 + hw * 0.6, 0], [W / 2 - p.pad * 0.5 - hw * 0.6, 0]]; const G0 = shapeGrid((x, y) => inRRect(x, y, W, L, R) && !hs.some(h => Math.hypot(x - h[0], y - h[1]) < 2.4), -W / 2, -L / 2, W / 2, L / 2, 0.25); gridBoxes(B, G0, G0.ox, G0.oy, 0, t); }
+      if (hw) { const hs = [[-W / 2 + pad * 0.5 + hw * 0.6, 0], [W / 2 - pad * 0.5 - hw * 0.6, 0]]; const G0 = shapeGrid((x, y) => inRRect(x, y, W, L, R) && !hs.some(h => Math.hypot(x - h[0], y - h[1]) < 2.4), -W / 2, -L / 2, W / 2, L / 2, 0.25); gridBoxes(B, G0, G0.ox, G0.oy, 0, t); }
       else prism(B, rrect(W, L, R), 0, t);
       lay(t - 0.01, t + p.relief);
     } else {
@@ -434,7 +440,7 @@ function threemf(parts, title) {
   return zip([["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>'], ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'], ["3D/3dmodel.model", mdl], ["Metadata/model_settings.config", conf]]);
 }
 // design code: everything needed to rebuild a customer's plate exactly
-const DEF = { text: "", reading: "", det: "Man \u{12079}", layout: "Desk stand", under: "Name", font: "Lalezar", csize: 16, bold: 1, nsize: 9, pad: 9, angle: 65, thick: 4, relief: 1.2, border: true, holes: false };
+const DEF = { text: "", reading: "", det: "Man \u{12079}", layout: "Desk stand", under: "Name", font: "Lalezar", csize: 16, bold: 1, nsize: 9, pad: 9, angle: 65, thick: 3, relief: 1.2, border: true, holes: false };
 const b64u = u8 => { let s = ""; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 function toCode(o) { return "CZ1:" + b64u(new TextEncoder().encode(JSON.stringify(o))); }
 function fromCode(code) {
@@ -454,7 +460,7 @@ async function files(o) {
   return { name: base + ".zip", data: zip(out), size: s };
 }
 const api = { cuneify, fonts, stats, draw: drawModel, toCode, fromCode, params, files, build: (p, colors) => { const m = runBuild(ITEM, p); m.parts.forEach((q, i) => q.color = colors[i] || q.color); return m; },
-  defaults: { text: "", reading: "", det: "Man \u{12079}", layout: "Desk stand", under: "Name", font: "Lalezar", csize: 16, bold: 1, nsize: 9, pad: 9, angle: 65, thick: 4, relief: 1.2, border: true, holes: false } };
+  defaults: { text: "", reading: "", det: "Man \u{12079}", layout: "Desk stand", under: "Name", font: "Lalezar", csize: 16, bold: 1, nsize: 9, pad: 9, angle: 65, thick: 3, relief: 1.2, border: true, holes: false } };
 if (typeof window !== "undefined") window.Cune = api;
 if (typeof module !== "undefined") module.exports = api;
 })();
