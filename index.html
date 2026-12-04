@@ -504,7 +504,7 @@ function galWatch(){if(gObs)gObs.disconnect();const tr=$("#gtrack");gObs=new Int
 /* ===== cuneiform name plate customiser ===== */
 let cz=null;
 const CZ_DET=[["Man \u{12079}","رجل 𒁹"],["Woman \u{122A9}","امرأة 𒊩"],["None","بدون علامة"]];
-const CZ_LAY=[["Desk stand","حامل مكتب"],["Plaque","لوحة تعليق"]];
+const CZ_LAY=[["Desk stand","حامل مكتب"],["Plaque","لوحة جدارية"]];
 const CZ_SIZE=[[12,"صغير"],[16,"وسط"],[22,"كبير"]];
 const CZ_UNDER=[["Name","نعم"],["None","لا"]];
 const czLab=(L,v)=>(L.find(x=>x[0]===v)||["",""])[1];
@@ -698,7 +698,7 @@ function czParse(line){
   line=String(line||"");if(!/القراءة:/.test(line)||!/الحجم:/.test(line))return null;
   const g=k=>{const m=line.match(new RegExp(k+":\\s*([^·()\\n]+)"));return m?m[1].trim():""};
   const det=g("العلامة"),n1=g("اللوحة"),n2=g("الكتابة");
-  return {text:g("الاسم"),reading:g("القراءة").replace(/^[ᵐᶠ]/,""),det:/امرأة/.test(det)?"Woman \u{122A9}":/رجل/.test(det)?"Man \u{12079}":"None",layout:/لوحة تعليق/.test(line)?"Plaque":"Desk stand",
+  return {text:g("الاسم"),reading:g("القراءة").replace(/^[ᵐᶠ]/,""),det:/امرأة/.test(det)?"Woman \u{122A9}":/رجل/.test(det)?"Man \u{12079}":"None",layout:/لوحة (تعليق|جدارية)/.test(line)?"Plaque":"Desk stand",
     csize:{"صغير":12,"وسط":16,"كبير":22}[g("الحجم")]||16,under:g("الاسم تحته")==="لا"?"None":"Name",n1,n2,c1:hex(D.colors[n1]||"#222222"),c2:hex(D.colors[n2]||"#f5d21c")};
 }
 const czLines=t=>String(t||"").split("\n").filter(czParse);

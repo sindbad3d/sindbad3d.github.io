@@ -284,16 +284,29 @@ function cuneify(p) {
 
 const ITEM = { colors: [["Tablet", "#222222"], ["Signs", "#f5d21c"]],
   build(p, M) {
-    const B = M.P(0), C = M.P(1), r = cuneify(p), res = 0.2, maxW = 228;
-    let Gc = textGrid(r.glyphs || "𒀀", CUNE_FONT, p.csize, res);
-    if (gw(Gc) > maxW) Gc = textGrid(r.glyphs || "𒀀", CUNE_FONT, p.csize * maxW / gw(Gc) * 0.97, res);
-    if (p.bold > 0) Gc = dilate(Gc, Math.round(p.bold));
-    const lines = [Gc];
-    if (p.under.startsWith("Name") && String(p.text).trim()) lines.push(fitText(p.text, p.font, p.nsize, res, maxW, 60));
-    if (p.under.endsWith("eading") && r.reading) lines.push(fitText(r.reading, "Rubik", p.nsize * 0.75, res, maxW, 40));
-    const gap = Math.max(3, p.nsize * 0.5), Hc = lines.reduce((a, g) => a + gh(g), 0) + gap * (lines.length - 1);
-    const plaque = p.layout === "Plaque", hw = plaque && p.holes ? 11 : 0;
-    const W = Math.max(...lines.map(gw)) + 2 * p.pad + 2 * hw, L = Hc + 2 * p.pad, R = Math.min(6, L / 4);
+    const B = M.P(0), C = M.P(1), r = cuneify(p), res = 0.2, plaque = p.layout === "Plaque", hw = plaque && p.holes ? 11 : 0;
+    const MINW = 200, MINL = 100; // wall plaque never smaller than 20 x 10 cm
+    const mk = (cs, ns, maxW) => {
+      let Gc = textGrid(r.glyphs || "𒀀", CUNE_FONT, cs, res);
+      if (gw(Gc) > maxW) Gc = textGrid(r.glyphs || "𒀀", CUNE_FONT, cs * maxW / gw(Gc) * 0.97, res);
+      if (p.bold > 0) Gc = dilate(Gc, Math.round(p.bold * Math.max(1, cs / p.csize)));
+      const ls = [Gc];
+      if (p.under.startsWith("Name") && String(p.text).trim()) ls.push(fitText(p.text, p.font, ns, res, maxW, 60 * ns / p.nsize));
+      if (p.under.endsWith("eading") && r.reading) ls.push(fitText(r.reading, "Rubik", ns * 0.75, res, maxW, 40 * ns / p.nsize));
+      const gp = Math.max(3, ns * 0.5);
+      return { ls, gp, H: ls.reduce((a, g) => a + gh(g), 0) + gp * (ls.length - 1) };
+    };
+    const CW = plaque ? 255 - 2 * p.pad - 2 * hw : 228; // plaque stays within a 260 mm bed
+    let T = mk(p.csize, p.nsize, CW);
+    if (plaque) { // grow the writing to fill the minimum plate
+      const cw = Math.max(...T.ls.map(gw)), aw = MINW - 2 * p.pad - 2 * hw, ah = MINL - 2 * p.pad;
+      const f = Math.min(aw / cw, ah / T.H, 3);
+      if (f > 1.05) T = mk(p.csize * f * 0.98, p.nsize * f * 0.98, CW);
+    }
+    const lines = T.ls, gap = T.gp, Hc = T.H;
+    let W = Math.max(...lines.map(gw)) + 2 * p.pad + 2 * hw, L = Hc + 2 * p.pad;
+    if (plaque) { W = Math.max(W, MINW); L = Math.max(L, MINL); }
+    const R = Math.min(6, L / 4);
     const lay = (z0, z1) => {
       let y = Hc / 2; for (const g of lines) { centered(C, g, 0, y - gh(g) / 2, z0, z1); y -= gh(g) + gap; }
       if (p.border) { const b = Math.min(3.5, p.pad * 0.35), bw = 1.6, r0 = Math.max(1, R - b); band(C, rrect(W - 2 * b, L - 2 * b, r0), rrect(W - 2 * b - 2 * bw, L - 2 * b - 2 * bw, Math.max(0.5, r0 - bw)), z0, z1); }
