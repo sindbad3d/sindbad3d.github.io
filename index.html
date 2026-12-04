@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var u=new URLSearchParams(location.search).get("lang");if(u==="en"||u==="ar")localStorage.setItem("sb3d-lang",u);if(localStorage.getItem("sb3d-lang")==="en"){var h=document.documentElement;h.lang="en";h.dir="ltr"}}catch(e){}})()</script>
 <meta name="description" content="متجر سندباد ثري دي للطباعة ثلاثية الأبعاد في العراق: ساعات، مقالم، ميداليات، ألعاب وهدايا مع توصيل لكل المحافظات">
 <link rel="icon" href="img/mark.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -252,6 +253,21 @@ body.admin #adminView{display:block}
 .vrow em{grid-column:1/-1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;font-style:normal}
 .vrow em i{display:block;height:100%;background:var(--sea);border-radius:4px}
 @media(max-width:620px){.vkpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.langbtn{height:46px;padding:0 14px;flex:none;font-weight:700;font-family:"Readex Pro",sans-serif}
+html[dir=ltr] .brand small{text-align:left}
+html[dir=ltr] .search svg{right:auto;left:14px}
+html[dir=ltr] .search input{padding:0 16px 0 42px}
+html[dir=ltr] .tag,html[dir=ltr] .gcnt{right:auto;left:10px}
+html[dir=ltr] .pcount{left:auto;right:10px}
+html[dir=ltr] .gprev{right:auto;left:10px}
+html[dir=ltr] .gnext{left:auto;right:10px}
+html[dir=ltr] .drawer{left:auto;right:0;transform:translateX(105%)}
+html[dir=ltr] .drawer.on{transform:none}
+html[dir=ltr] .mbody .x{left:auto;right:12px}
+html[dir=ltr] .crumbs span{display:inline-block;transform:scaleX(-1)}
+html[dir=ltr] body{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
+html[dir=ltr] #adminView,html[dir=ltr] .savebar{direction:rtl;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+@media(max-width:600px){.langbtn{margin-inline-start:auto;height:42px;padding:0 12px}.langbtn~.cartbtn{margin-inline-start:0}}
 .pill{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--mute)}
 body.admin .toast{bottom:90px}
 .pill.r{background:#fde3e6;color:#a3182c}
@@ -317,6 +333,7 @@ body.admin .toast{bottom:90px}
   <nav class="nav store"><a href="#shop">المنتجات</a><a href="#custom" class="customNav">طلب خاص</a><a href="#how">طريقة الطلب</a><a href="#faq">الأسئلة</a></nav>
   <div class="search store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ابحث عن منتج… ساعة، مقلمة، ميدالية" aria-label="بحث"></div>
   <a class="btn g adminlink" id="toAdmin" href="#admin" style="height:46px">لوحة الإدارة</a>
+  <button class="btn g langbtn store" id="langBtn" type="button" data-noi18n lang="en" aria-label="English">EN</button>
   <button class="cartbtn store" id="openCart" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg><em style="font-style:normal">السلة</em><i id="count">0</i></button>
 </div></header>
 
@@ -389,7 +406,7 @@ body.admin .toast{bottom:90px}
   <div><h3>تواصل ويانا</h3><a id="igLink" href="https://www.instagram.com/sindbad3d/" target="_blank" rel="noopener">إنستغرام: <span dir="ltr" id="igName">@sindbad3d</span></a><a id="dmLink" href="https://ig.me/m/sindbad3d" target="_blank" rel="noopener">راسلنا بالدايركت</a><a id="waLink" href="#" target="_blank" rel="noopener" hidden>واتساب</a></div>
 </div><div class="wrap copy">© <span id="yr"></span> سندباد ثري دي · Sindbad3D</div></footer>
 
-<main id="adminView" aria-label="لوحة الإدارة"></main>
+<main id="adminView" aria-label="لوحة الإدارة" lang="ar"></main>
 <div class="savebar" id="savebar"><span id="saveMsg">عندك تغييرات غير محفوظة</span><div class="inl"><button class="btn g" id="discard">تجاهل التغييرات</button><button class="btn c" id="saveAll">حفظ ونشر</button></div></div>
 
 <div class="shade" id="shade"></div>
@@ -439,7 +456,7 @@ function renderStatic(){
 function renderGrid(){
   if(!D)return;
   const qq=q.trim().toLowerCase();
-  let list=visible().filter(p=>(cat==="الكل"||p.cat===cat)&&(!qq||(p.name+" "+p.cat+" "+p.desc).toLowerCase().includes(qq)));
+  let list=visible().filter(p=>(cat==="الكل"||p.cat===cat)&&(!qq||(p.name+" "+p.cat+" "+p.desc+" "+(p.name_en||"")+" "+(p.desc_en||"")+" "+((D.en||{}).cats||{})[p.cat]).toLowerCase().includes(qq)));
   if(sort==="low")list.sort((a,b)=>a.price-b.price);
   if(sort==="high")list.sort((a,b)=>b.price-a.price);
   if(sort==="new")list.sort((a,b)=>(b.added||0)-(a.added||0));
@@ -645,7 +662,7 @@ function renderDrawer(){
     body.innerHTML=`<div class="ok">${lastOrder?`<b>شكراً ${esc(form.name)}! وصلنا طلبك.</b><p style="margin:0">رقم طلبك: <b dir="ltr" style="font-size:20px">${esc(lastOrder)}</b></p><p class="note" style="margin:0">راح نتواصل وياك على رقمك حتى نأكد الطلب. وإذا تحب تكدر ترسلنا التفاصيل بالدايركت أيضاً.</p>`:`<b>ممتاز ${esc(form.name)}! طلبك جاهز للإرسال.</b><p class="note" style="margin:0">انسخ الطلب وأرسله إلنا بالدايركت حتى نأكده وياك ونبلش بالطباعة.</p>`}<pre>${esc(orderText())}</pre>
      <button class="btn c" id="copyMsg">نسخ الطلب</button>
      <a class="btn p" href="${esc($("#dmLink").href)}" target="_blank" rel="noopener">فتح الدايركت بالإنستغرام</a>
-     ${wa?`<a class="btn g" href="https://wa.me/${wa}?text=${encodeURIComponent(orderText())}" target="_blank" rel="noopener">إرسال عبر واتساب</a>`:""}
+     ${wa?`<a class="btn g" href="https://wa.me/${wa}?text=${encodeURIComponent(orderTextL())}" target="_blank" rel="noopener">إرسال عبر واتساب</a>`:""}
      <p class="note" style="margin:0">الطلب يتأكد بعد ما نرد عليك. الدفع عند الاستلام.</p></div>`;
     sm.innerHTML=`<button class="btn g" id="newOrder">${lastOrder?"رجوع للمتجر":"تم الإرسال، أفرغ السلة"}</button>`;
   }
@@ -786,6 +803,11 @@ function productForm(p){
   <label>الوصف<textarea id="e_desc">${esc(p.desc)}</textarea></label>
   <div><b style="display:block;margin-bottom:6px">الألوان المتوفرة <span class="note">(إذا ما اخترت شي، يكتب «الألوان حسب الصورة»)</span></b><div class="checks">${Object.keys(D.colors).map(c=>`<label class="ck"><input type="checkbox" class="e_col" value="${esc(c)}"${(p.colors||[]).includes(c)?" checked":""}><i style="background:${hex(D.colors[c])}"></i>${esc(c)}</label>`).join("")}</div></div>
   <div class="row3"><label>شارة على الصورة<input id="e_tag" value="${esc(p.tag)}" placeholder="مثلاً: الأكثر مبيعاً"></label><label>خيارات النوع (افصل بفاصلة)<input id="e_opts" value="${esc((p.options||[]).join("، "))}" placeholder="صغير، وسط، كبير"></label><label>حقل نص للزبون (اختياري)<input id="e_custom" value="${esc(p.customLabel)}" placeholder="الاسم المطلوب على القطعة"></label></div>
+  <details class="ed" style="padding:12px 14px;margin:0"${p.name_en?"":" open"}><summary style="cursor:pointer;font-weight:600">بالإنكليزي (للزبائن اللي يختارون English)</summary><div style="display:grid;gap:12px;margin-top:12px" dir="ltr">
+   <label>English name<input id="e_name_en" value="${esc(p.name_en)}"></label>
+   <label>English description<textarea id="e_desc_en">${esc(p.desc_en)}</textarea></label>
+   <div class="row3"><label>English badge<input id="e_tag_en" value="${esc(p.tag_en)}" placeholder="e.g. Best seller"></label><label>English options (comma separated)<input id="e_opts_en" value="${esc((p.options_en||[]).join(", "))}"></label><label>English text-field label<input id="e_custom_en" value="${esc(p.customLabel_en)}"></label></div>
+   <p class="note" style="margin:0" dir="rtl">إذا تتركها فارغة، يظهر النص العربي للزبون حتى بالإنكليزي.</p></div></details>
   <div class="checks"><label class="tog"><input type="checkbox" id="e_stock"${p.inStock?" checked":""}>متوفر</label><label class="tog"><input type="checkbox" id="e_feat"${p.featured?" checked":""}>يظهر بواجهة المتجر</label><label class="tog"><input type="checkbox" id="e_hid"${p.hidden?" checked":""}>مخفي عن الزبائن</label></div>
   <div class="err" id="e_err" hidden></div>
   <div class="inl"><button class="btn p" data-a="applyProd">تم</button><button class="btn g" data-a="cancelEdit">إلغاء</button></div></div>`;
@@ -794,7 +816,7 @@ function applyProd(){
   const n=$("#e_name").value.trim();if(!n){const e=$("#e_err");e.textContent="اكتب اسم المنتج";e.hidden=false;return}
   Object.assign(draft,{name:n,price:Math.max(0,+$("#e_price").value||0),oldPrice:Math.max(0,+$("#e_old").value||0),cat:$("#e_cat").value,desc:$("#e_desc").value.trim(),tag:$("#e_tag").value.trim(),
    options:$("#e_opts").value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),customLabel:$("#e_custom").value.trim(),
-   colors:[...document.querySelectorAll(".e_col:checked")].map(c=>c.value),inStock:$("#e_stock").checked,featured:$("#e_feat").checked,hidden:$("#e_hid").checked});
+   colors:[...document.querySelectorAll(".e_col:checked")].map(c=>c.value),name_en:$("#e_name_en").value.trim(),desc_en:$("#e_desc_en").value.trim(),tag_en:$("#e_tag_en").value.trim(),customLabel_en:$("#e_custom_en").value.trim(),options_en:$("#e_opts_en").value.split(",").map(s=>s.trim()).filter(Boolean),inStock:$("#e_stock").checked,featured:$("#e_feat").checked,hidden:$("#e_hid").checked});
   draft.img=pics[0]||"img/mark.png";if(pics.length>1)draft.gallery=pics.slice();else delete draft.gallery;
   if(draft.special==="cuneiform"){draft.layoutPrices={"Plaque":Math.max(0,+$("#e_lpP").value||0),"Desk stand":Math.max(0,+$("#e_lpD").value||0)};draft.perGram=Math.max(0,+$("#e_pg").value||250);draft.infill=Math.min(100,Math.max(5,+$("#e_inf").value||15))}
   const i=D.products.findIndex(p=>p.id===draft.id);if(i>=0)D.products[i]=draft;else D.products.unshift(draft);
@@ -841,10 +863,15 @@ function tSettings(){
    <label>المميزات تحت العنوان (كل سطر ميزة)<textarea data-set="facts">${esc((s.facts||[]).join("\n"))}</textarea></label>
    <label>شريط إعلان أعلى المتجر (اتركه فارغ لإخفائه)<input data-set="announce" value="${esc(s.announce)}" placeholder="مثلاً: خصم ١٠٪ بمناسبة الجمعة البيضاء"></label>
    <div class="row2"><label>حساب الإنستغرام (بدون @)<input data-set="insta" dir="ltr" value="${esc(s.insta)}"></label><label>رقم الواتساب بالصيغة الدولية<input data-set="whatsapp" dir="ltr" inputmode="numeric" placeholder="9647701234567" value="${esc(s.whatsapp)}"></label></div>
+   <details style="border:1px solid var(--line);border-radius:14px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">نصوص الواجهة بالإنكليزي</summary><div style="display:grid;gap:12px;margin-top:12px" dir="ltr">
+   <label>English hero title<input data-set="heroTitle_en" value="${esc(s.heroTitle_en)}"></label>
+   <label>English hero text<textarea data-set="heroText_en">${esc(s.heroText_en)}</textarea></label>
+   <label>English features (one per line)<textarea data-set="facts_en">${esc((s.facts_en||[]).join("\n"))}</textarea></label>
+   <label>English announcement bar<input data-set="announce_en" value="${esc(s.announce_en)}"></label></div></details>
    <label class="tog"><input type="checkbox" data-set="customOn"${s.customOn?" checked":""}>إظهار قسم «طلب تصميم خاص»</label></div>`;
 }
 function tFaq(){
-  $("#tabBody").innerHTML=`<div class="faqed">${D.faq.map((f,i)=>`<div class="ed"><label>السؤال<input data-faq="${i}" data-k="q" value="${esc(f.q)}"></label><label>الجواب<textarea data-faq="${i}" data-k="a">${esc(f.a)}</textarea></label><div><button class="btn g" data-a="delFaq" data-i="${i}" style="color:#c0283b">حذف السؤال</button></div></div>`).join("")}<div><button class="btn p" data-a="addFaq">+ سؤال جديد</button></div></div>`;
+  $("#tabBody").innerHTML=`<div class="faqed">${D.faq.map((f,i)=>`<div class="ed"><label>السؤال<input data-faq="${i}" data-k="q" value="${esc(f.q)}"></label><label>الجواب<textarea data-faq="${i}" data-k="a">${esc(f.a)}</textarea></label><div class="row2" dir="ltr"><label>Question (English)<input data-faq="${i}" data-k="q_en" value="${esc(f.q_en)}"></label><label>Answer (English)<textarea data-faq="${i}" data-k="a_en">${esc(f.a_en)}</textarea></label></div><div><button class="btn g" data-a="delFaq" data-i="${i}" style="color:#c0283b">حذف السؤال</button></div></div>`).join("")}<div><button class="btn p" data-a="addFaq">+ سؤال جديد</button></div></div>`;
 }
 function tBackup(){
   $("#tabBody").innerHTML=`<div class="ed"><p style="margin:0">انسخ بيانات المتجر واحفظها عندك، أو الصق نسخة سابقة واسترجعها. الصور ما تنحفظ بالنسخة، تبقى بالمتجر.</p>
@@ -902,7 +929,7 @@ document.addEventListener("click",e=>{
   else if(t.id==="confirm"){readForm();const er=$("#f_err");
     const miss=!form.name?"اكتب اسمك":!phoneOk(form.phone)?"رقم الهاتف لازم يكون عراقي مثل 07701234567":!form.addr?"اكتب العنوان":"";
     if(miss){er.textContent=miss;er.hidden=false;return}submitOrder()}
-  else if(t.id==="copyMsg")copy(orderText());
+  else if(t.id==="copyMsg")copy(orderTextL());
   else if(t.id==="newOrder"){cart=[];lastOrder=null;step="cart";save();renderCount();closeAll();toast("شكراً لطلبك من سندباد ثري دي")}
   else if(t.id==="copyCustom")copy($("#c_msg").textContent);
   else if(t.id==="saveAll")saveAll();
@@ -953,7 +980,7 @@ function adminAction(a,t){
 document.addEventListener("input",e=>{
   const t=e.target;if(!D||!isOwner)return;
   if(t.id==="ordQ"){ordQ=t.value;const pos=t.selectionStart;tOrders();const n=$("#ordQ");n.focus();n.setSelectionRange(pos,pos);return}
-  if(t.dataset.set){const k=t.dataset.set;S()[k]=t.type==="checkbox"?t.checked:k==="facts"?t.value.split("\n").map(s=>s.trim()).filter(Boolean):k==="freeOver"?Math.max(0,+t.value||0):t.value.trim();markDirty()}
+  if(t.dataset.set){const k=t.dataset.set;S()[k]=t.type==="checkbox"?t.checked:k==="facts"||k==="facts_en"?t.value.split("\n").map(s=>s.trim()).filter(Boolean):k==="freeOver"?Math.max(0,+t.value||0):t.value.trim();markDirty()}
   else if(t.dataset.fee){D.fees[t.dataset.fee]=Math.max(0,+t.value||0);markDirty()}
   else if(t.dataset.watpl){const st=t.dataset.watpl;S().waTpl=S().waTpl||{};S().waTpl[st]=t.value;markDirty()}
   else if(t.dataset.faq){D.faq[+t.dataset.faq][t.dataset.k]=t.value;markDirty()}
@@ -1027,13 +1054,122 @@ document.addEventListener("click",e=>{const t=e.target;
   const bar=t.closest&&t.closest("[data-vtip]");if(bar){const c=bar.closest(".vchart");c.querySelectorAll("[aria-pressed]").forEach(x=>x.removeAttribute("aria-pressed"));bar.setAttribute("aria-pressed","true");c.querySelector(".vcap").textContent=bar.dataset.vtip;return}
   const ch=t.closest&&t.closest("[data-vdays]");if(ch){vDays=+ch.dataset.vdays;vErr="";tVisits();return}
   if(t.closest&&t.closest('[data-a="reloadVisits"]')){e.stopPropagation();vData[vDays]=null;vErr="";tVisits();loadVisits(true)}},true);
+/* ================= ENGLISH / ARABIC =================
+   The store is written in Arabic. In English mode a translator swaps every Arabic text node
+   and label (placeholder, aria-label, alt, title) for its English version as it appears.
+   Product/category/colour/FAQ/hero English lives in data.json (*_en fields and D.en). The admin page stays Arabic. */
+const LANG=document.documentElement.lang==="en"?"en":"ar";
+const UI={
+"سندباد ثري دي":"Sindbad 3D","سندباد":"Sindbad","ثري دي":"3D","سندباد ثري دي · Sindbad3D":"Sindbad 3D · Sindbad3D",
+"المنتجات":"Products","طلب خاص":"Custom order","طريقة الطلب":"How to order","الأسئلة":"FAQ",
+"ابحث عن منتج… ساعة، مقلمة، ميدالية":"Search… clock, pen holder, keychain","بحث":"Search","السلة":"Cart","لوحة الإدارة":"Admin",
+"تسوّق الآن":"Shop now","اطلب تصميمك الخاص":"Order your own design","منتجاتنا":"Our products","الأقسام":"Categories","الترتيب":"Sort",
+"الأكثر طلباً":"Most popular","السعر: من الأقل":"Price: low to high","السعر: من الأعلى":"Price: high to low","الأحدث":"Newest",
+"جاري تحميل المنتجات…":"Loading products…","ما كدرنا نحمّل المنتجات. حدّث الصفحة.":"We couldn't load the products. Please refresh the page.",
+"عندك فكرة؟ نطبعها إلك":"Got an idea? We'll print it for you",
+"ساعة بشعار سيارتك، لوحة اسم لعيادتك، توزيعات لمناسبتك أو هدية بشخصية تحبها. اكتب لنا الفكرة ونرجعلك بالسعر ووقت التنفيذ.":"A clock with your car's logo, a name plate for your clinic, favours for your occasion or a gift with a character you love. Tell us your idea and we'll get back to you with the price and production time.",
+"أرسل صورة أو رابط للتصميم بالدايركت بعد إرسال الطلب":"Send a picture or link of the design on Instagram DM after you submit",
+"نختار وياك اللون والحجم قبل الطباعة":"We agree on the colour and size with you before printing",
+"وقت التنفيذ عادة من ٢ إلى ٥ أيام حسب الحجم":"Production usually takes 2–5 days depending on size",
+"الاسم":"Name","رقم الهاتف":"Phone number","نوع القطعة":"Type of piece","ساعة حائط":"Wall clock","لوحة اسم أو شعار":"Name plate or logo","ميدالية":"Keychain",
+"مقلمة أو منظم مكتب":"Pen holder or desk organiser","توزيعات مناسبة":"Party favours","مجسم أو لعبة":"Model or toy","شي ثاني":"Something else","الكمية":"Quantity",
+"وصف الفكرة":"Describe your idea","مثلاً: ساعة حائط بشعار نادي ريال مدريد، قطر ٣٠ سم، أبيض ووردي":"e.g. a wall clock with the Real Madrid logo, 30 cm wide, white and pink",
+"أرسل الطلب":"Send order","كيف تطلب؟":"How to order","اختار منتجك":"Pick your product","حدد اللون والكمية وضيفه للسلة.":"Choose the colour and quantity and add it to your cart.",
+"اكتب معلوماتك":"Enter your details","الاسم والرقم والمحافظة والعنوان.":"Name, phone number, governorate and address.",
+"ينرسل الطلب جاهز بالدايركت أو الواتساب ونأكده وياك.":"Your order reaches us and we confirm it with you by Instagram DM or WhatsApp.",
+"استلم وادفع":"Receive and pay","نطبع ونوصل لباب بيتك، والدفع عند الاستلام.":"We print it and deliver to your door. Pay cash on delivery.",
+"أسئلة متكررة":"Frequently asked questions","شعار سندباد ثري دي":"Sindbad 3D logo",
+"متجر سندباد ثري دي للطباعة ثلاثية الأبعاد. نحوّل أفكارك إلى واقع.":"Sindbad 3D, a 3D printing shop. We turn your ideas into reality.",
+"تسوّق":"Shop","كل المنتجات":"All products","طلب تصميم خاص":"Custom design order","الأسئلة المتكررة":"FAQ","تواصل ويانا":"Contact us","إنستغرام:":"Instagram:",
+"راسلنا بالدايركت":"Message us on Instagram","واتساب":"WhatsApp","سلة التسوق":"Shopping cart","إغلاق":"Close","الكل":"All",
+"ما لكينا منتج بهذا الاسم. جرّب كلمة ثانية":"No product matches that. Try another word","أو":"or","اطلبه تصميم خاص":"order it as a custom design",
+"نفدت الكمية":"Sold out","يبدأ من":"From","الصورة السابقة":"Previous photo","الصورة التالية":"Next photo","اللون":"Colour",
+"الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.":"Colours as shown in the photo. You can ask for changes in the order notes.",
+"النوع":"Type","زيادة":"Increase","نقصان":"Decrease","أضف للسلة":"Add to cart",
+"نفدت الكمية حالياً. راسلنا بالدايركت حتى نبلغك أول ما يتوفر.":"Sold out for now. Message us on Instagram and we'll let you know as soon as it's back.",
+"هذا المنتج مو متوفر حالياً.":"This product isn't available right now.","تصفّح كل المنتجات":"Browse all products","المسار":"Breadcrumb","المتجر":"Store",
+"صمّم لوحتك وشوفها قبل الطلب":"Design your plate and preview it before ordering","شارك المنتج ويا صديق أو زبون":"Share this product with a friend",
+"نسخ الرابط":"Copy link","مشاركة…":"Share…","ممكن يعجبك أيضاً":"You might also like",
+"رجل 𒁹":"Man 𒁹","امرأة 𒊩":"Woman 𒊩","بدون علامة":"No sign","حامل مكتب (18×5 سم)":"Desk stand (18×5 cm)","لوحة باب / جدارية (20×10 سم)":"Door / wall plate (20×10 cm)",
+"صغير":"Small","وسط":"Medium","كبير":"Large","نعم":"Yes","لا":"No",
+"بسيط وعصري":"Simple and modern","فخم وكلاسيكي":"Classy and classic","ألوان بوابة عشتار":"Ishtar Gate colours","رسمي للمكاتب":"Formal, for offices","للبنات والأطفال":"For girls and kids","هادئ للبيوت":"Calm, for homes",
+"معاينة ثلاثية الأبعاد، اسحب حتى تدوّرها":"3D preview, drag to rotate","اسحب حتى تدوّر اللوحة":"Drag to rotate the plate",
+"اكتب الاسم (عربي أو إنكليزي)":"Type the name (Arabic or English)","مثلاً: محمد أو Sarah":"e.g. Sarah or محمد","اللفظ مو مضبوط؟":"Pronunciation not right?",
+"اكتب لفظ الاسم بحروف إنكليزية":"Type how the name sounds in English letters","الشكل":"Style","علامة قبل الاسم":"Sign before the name",
+"الاسم بالعربي تحت المسماري":"Name in Arabic under the cuneiform","الألوان":"Colours","لون اللوحة":"Plate colour","لون الكتابة":"Text colour",
+"ينقرا:":"Reads:","هذا مثال، اكتب اسمك حتى تشوف لوحتك.":"This is an example. Type your name to see your plate.","اكتب الاسم أولاً":"Type the name first",
+"القراءة:":"Reading:","العلامة:":"Sign:","الحجم:":"Size:","الاسم تحته:":"Name underneath:","اللوحة:":"Plate:","الكتابة:":"Text:","اللون:":"Colour:","الاسم:":"Name:","النص:":"Text:",
+"20×10 سم":"20×10 cm","18×5 سم":"18×5 cm","انضاف للسلة ✓":"Added to cart ✓","السلة فارغة.":"Your cart is empty.","تصفّح المنتجات":"Browse products",
+"المجموع":"Subtotal","مجاني":"Free","الإجمالي":"Total","حذف":"Remove","إتمام الطلب":"Checkout","معلومات التوصيل":"Delivery details",
+"الاسم الكامل":"Full name","المحافظة":"Governorate","العنوان (المنطقة، أقرب نقطة دالة)":"Address (area and nearest landmark)",
+"ملاحظات (اختياري)":"Notes (optional)","لون مختلف، وقت التوصيل…":"A different colour, delivery time…","رجوع":"Back","تأكيد الطلب":"Confirm order",
+"وصلنا طلبك ✓":"Order received ✓","الطلب جاهز":"Order ready","رقم طلبك:":"Your order number:",
+"راح نتواصل وياك على رقمك حتى نأكد الطلب. وإذا تحب تكدر ترسلنا التفاصيل بالدايركت أيضاً.":"We'll contact you on your phone number to confirm the order. You can also send us the details on Instagram DM if you like.",
+"انسخ الطلب وأرسله إلنا بالدايركت حتى نأكده وياك ونبلش بالطباعة.":"Copy the order and send it to us on Instagram DM so we can confirm it and start printing.",
+"نسخ الطلب":"Copy order","فتح الدايركت بالإنستغرام":"Open Instagram DM","إرسال عبر واتساب":"Send via WhatsApp",
+"الطلب يتأكد بعد ما نرد عليك. الدفع عند الاستلام.":"Your order is confirmed once we reply. Cash on delivery.","رجوع للمتجر":"Back to the store","تم الإرسال، أفرغ السلة":"Sent, empty the cart",
+"تم النسخ ✓":"Copied ✓","حدد النص وانسخه يدوياً":"Select the text and copy it manually","جاري الإرسال…":"Sending…","اكتب اسمك":"Type your name",
+"رقم الهاتف لازم يكون عراقي مثل 07701234567":"Please enter an Iraqi phone number, like 07701234567","اكتب العنوان":"Type your address","اكتب وصف الفكرة":"Describe your idea",
+"شكراً لطلبك من سندباد ثري دي":"Thank you for ordering from Sindbad 3D","وصلنا طلبك ✓ رقمه":"Order received ✓ number",
+"راح نتواصل وياك بالسعر ووقت التنفيذ. تكدر ترسل صورة الفكرة بالدايركت.":"We'll contact you with the price and production time. You can send a picture of your idea on Instagram DM.",
+"طلبك جاهز، أرسله إلنا ونرجعلك بالسعر.":"Your order is ready. Send it to us and we'll get back to you with a price.","الدايركت":"Instagram DM",
+"تم نسخ الرابط ✓":"Link copied ✓","طلب جديد من متجر سندباد ثري دي":"New order from the Sindbad 3D store","طلب تصميم خاص – سندباد ثري دي":"Custom design order – Sindbad 3D",
+"رقم الطلب:":"Order number:","المجموع:":"Subtotal:","التوصيل:":"Delivery:","الإجمالي:":"Total:","الهاتف:":"Phone:","المحافظة:":"Governorate:","العنوان:":"Address:","ملاحظات:":"Notes:","نوع القطعة:":"Type of piece:","الكمية:":"Quantity:","الفكرة:":"Idea:"};
+const RULES=[
+ [/^([\d,.]+) د\.ع$/,m=>m[1]+" IQD"],
+ [/^(\d+) صور$/,m=>m[1]+" photos"],
+ [/^صورة (\d+)$/,m=>"Photo "+m[1]],
+ [/^(.+) - صورة (\d+)$/,m=>T(m[1])+" - photo "+m[2]],
+ [/^تفاصيل (.+)$/,m=>T(m[1])],
+ [/^أضف (.+) للسلة$/,m=>"Add "+T(m[1])+" to cart"],
+ [/^(.+) \| سندباد ثري دي$/,m=>T(m[1])+" | Sindbad 3D"],
+ [/^(.+) – سندباد ثري دي$/,m=>T(m[1])+" – Sindbad 3D"],
+ [/^المقاس (.+) ملم$/,m=>"Size "+m[1]+" mm"],
+ [/^الوزن التقريبي (\d+) غرام$/,m=>"Approx. weight "+m[1]+" g"],
+ [/^الوزن ≈ (\d+) غ$/,m=>"Weight ≈ "+m[1]+" g"],
+ [/^التوصيل \((.+)\)$/,m=>"Delivery ("+T(m[1])+")"],
+ [/^باقي (.+) وتحصل توصيل مجاني$/,m=>"Add "+T(m[1])+" more for free delivery"],
+ [/^شكراً (.*)! وصلنا طلبك\.$/,m=>"Thank you "+m[1]+"! We received your order."],
+ [/^ممتاز (.*)! طلبك جاهز للإرسال\.$/,m=>"Great "+m[1]+"! Your order is ready to send."],
+ [/^(.+) \+ (.+)$/,m=>T(m[1])+" + "+T(m[2])]];
+let TR=UI;
+function buildTR(){TR={...UI};if(!D)return;const E=D.en||{},s=D.settings||{},put=(a,b)=>{if(a&&b&&typeof a==="string")TR[a.trim()]=b};
+  [E.cats,E.colors,E.gov].forEach(o=>Object.entries(o||{}).forEach(([a,b])=>put(a,b)));
+  put(s.heroTitle,s.heroTitle_en);put(s.heroText,s.heroText_en);put(s.announce,s.announce_en);(s.facts||[]).forEach((f,i)=>put(f,(s.facts_en||[])[i]));
+  (D.faq||[]).forEach(f=>{put(f.q,f.q_en);put(f.a,f.a_en)});
+  D.products.forEach(p=>{put(p.name,p.name_en);put(p.desc,p.desc_en);put(p.tag,p.tag_en);put(p.customLabel,p.customLabel_en);(p.options||[]).forEach((o,i)=>put(o,(p.options_en||[])[i]))})}
+function tr(s){if(TR[s]!=null)return TR[s];for(const [re,f] of RULES){const m=s.match(re);if(m)return f(m)}
+  if(s.includes(" · "))return s.split(" · ").map(T).join(" · ");
+  const kv=s.match(/^([^:]{1,30}):\s*(.+)$/);if(kv&&TR[kv[1]+":"])return TR[kv[1]+":"]+" "+T(kv[2]);return null}
+const T=s=>{const r=tr(s);return r==null?s:r};
+const trLines=s=>s.split("\n").map(l=>{const t=l.trim();if(!t||!AR.test(t))return l;const m=t.match(/^• (.+) ×(\d+)(?: \((.+)\))? = (.+)$/);
+  return m?"• "+T(m[1])+" ×"+m[2]+(m[3]?" ("+T(m[3])+")":"")+" = "+T(m[4]):T(t)}).join("\n");
+const orderTextL=()=>LANG==="en"?trLines(orderText()):orderText();
+const AR=/[؀-ۿ]/,NOI="#adminView,#savebar,pre,textarea,script,style,[data-noi18n]";
+function trText(n){const v=n.data,t=v.trim();if(!t||!AR.test(t))return;const r=tr(t);if(r==null||r===t)return;
+  const p=n.parentNode;if(p&&p.tagName==="OPTION"&&!p.hasAttribute("value"))p.setAttribute("value",t);n.data=v.replace(t,r)}
+function trAttrs(el){for(const a of ["placeholder","aria-label","alt","title"]){const v=el.getAttribute(a);if(v&&AR.test(v)){const r=tr(v.trim());if(r!=null&&r!==v)el.setAttribute(a,r)}}}
+function trTree(root){
+  if(root.nodeType===3){const pe=root.parentElement;if(pe&&pe.tagName==="PRE"){trTree(pe);return}if(pe&&!pe.closest(NOI))trText(root);return}
+  if(root.nodeType!==1)return;if(root.tagName==="TEXTAREA"&&!root.closest("#adminView")){trAttrs(root);return}if(root.tagName==="PRE"&&!root.closest("#adminView")){root.childNodes.forEach(c=>{if(c.nodeType===3&&AR.test(c.data)){const r=trLines(c.data);if(r!==c.data)c.data=r}});return}if(root.closest(NOI))return;
+  trAttrs(root);const w=document.createTreeWalker(root,5,{acceptNode:n=>{if(n.nodeType!==1)return 1;if((n.tagName==="TEXTAREA"||n.tagName==="PRE")&&!n.closest("#adminView")){trTree(n);return 2}return n.matches(NOI)?2:1}});let n;
+  while(n=w.nextNode()){if(n.nodeType===3)trText(n);else trAttrs(n)}}
+function i18nAll(){if(LANG!=="en")return;buildTR();trTree(document.head.querySelector("title")||document.head);trTree(document.body)}
+if(LANG==="en"){
+  i18nAll();
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(trTree);else if(m.type==="characterData")trTree(m.target);else trAttrs(m.target)}})
+   .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","alt","title"]});
+}
+$("#langBtn").addEventListener("click",()=>{const to=LANG==="en"?"ar":"en";try{localStorage.setItem("sb3d-lang",to)}catch(e){}
+  const u=new URL(location.href);u.searchParams.delete("lang");location.replace(u.toString())});
+if(LANG==="en"){const b=$("#langBtn");b.textContent="عربي";b.lang="ar";b.setAttribute("aria-label","العربية")}
 window.addEventListener("hashchange",route);
 window.addEventListener("popstate",()=>{if(D)pRoute()});
 window.addEventListener("beforeunload",e=>{if(isOwner&&D&&dirty()){e.preventDefault();e.returnValue=""}});
 $("#yr").textContent=new Date().getFullYear();
 
 fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  D=d;saved=clone(d);renderStatic();renderGrid();renderCount();route();pRoute();
+  D=d;saved=clone(d);if(LANG==="en")buildTR();renderStatic();renderGrid();renderCount();route();pRoute();
   cuneThumb();
 }).catch(()=>{$("#grid").innerHTML=`<div class="empty">ما كدرنا نحمّل المنتجات. حدّث الصفحة.</div>`});
 

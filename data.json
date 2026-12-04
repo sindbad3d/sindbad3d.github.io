@@ -11,7 +11,15 @@
    "ألوان حسب رغبتك"
   ],
   "announce": "",
-  "customOn": true
+  "customOn": true,
+  "heroTitle_en": "We turn your idea into reality… layer by layer",
+  "heroText_en": "3D-printed products: wall clocks, pen holders, keychains, toys and gifts. Anything you can imagine, we print it for you to order.",
+  "facts_en": [
+   "Delivery to all Iraqi governorates",
+   "Cash on delivery",
+   "Colours of your choice"
+  ],
+  "announce_en": ""
  },
  "fees": {
   "بغداد": 5000,
@@ -80,7 +88,10 @@
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1796318400000
+   "added": 1796318400000,
+   "name_en": "Brain Keychain – USE IT",
+   "desc_en": "A brain-shaped keychain with “USE IT” on the back, as in: use your brain 😄. Hang it on your keys or bag. A fun gift for students, doctors and anyone who likes a joke. Size: 4.5 × 3.6 × 2.3 cm, light (about 11 g), and it comes with a metal chain.",
+   "tag_en": "New"
   },
   {
    "id": "cuneiform-name",
@@ -118,7 +129,10 @@
    "layoutPrices": {
     "Plaque": 15000,
     "Desk stand": 20000
-   }
+   },
+   "name_en": "Your Name in Cuneiform",
+   "desc_en": "Type your name in Arabic or English and we print it in cuneiform, the writing of our Sumerian and Babylonian ancestors, with your name in Arabic underneath. Available as a desk plate (18 × 5 cm) or a door/wall plate (20 × 10 cm). Choose from 6 colour combinations: white & black, black & yellow, blue & yellow (Ishtar Gate colours), black & white, pink & white, and white & blue. See your plate before you order. Price: 15,000 IQD for the door/wall plate and 20,000 IQD for the desk stand.",
+   "tag_en": "New"
   },
   {
    "id": "xmas-sweater",
@@ -139,7 +153,11 @@
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1796130138278
+   "added": 1796130138278,
+   "name_en": "Christmas Ornament with Your Name – Winter Sweater",
+   "desc_en": "A small 3D-printed winter sweater with reindeer, patterns and any name you want. Hang it on the Christmas tree or your bag, or give it as a New Year gift. Size: 11 cm wide × 9.9 cm tall (including the hanging loop), 2.8 mm thick. Two colours: the sweater in the colour you pick, with the pattern and name in white.",
+   "tag_en": "New",
+   "customLabel_en": "Name to print (Arabic or English)"
   },
   {
    "id": "gta-hanger",
@@ -161,7 +179,10 @@
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000000
+   "added": 1700000000000,
+   "name_en": "Don't Disturb Door Hanger – GTA VI",
+   "desc_en": "Hang this sign on your door and nobody will bother you while you play. Perfect for a gaming room and a great gift for friends.",
+   "tag_en": "Best seller"
   },
   {
    "id": "gta-logo",
@@ -178,7 +199,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000001
+   "added": 1700000000001,
+   "name_en": "GTA VI Logo Model",
+   "desc_en": "A model of the game's logo in its signature colours. Hang it up or stand it on a shelf or desk."
   },
   {
    "id": "brembo",
@@ -200,7 +223,10 @@
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000002
+   "added": 1700000000002,
+   "name_en": "Brembo Caliper Pen Holder",
+   "desc_en": "A pen holder shaped like a Brembo brake caliper. It keeps your pens tidy and dresses up your desk.",
+   "tag_en": "For car lovers"
   },
   {
    "id": "engine-key",
@@ -223,7 +249,9 @@
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000003
+   "added": 1700000000003,
+   "name_en": "Check Engine Light Keychain",
+   "desc_en": "A keychain shaped like the check engine light. The perfect gift for the friend whose car is always broken down."
   },
   {
    "id": "bmw-clock",
@@ -240,7 +268,9 @@
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000004
+   "added": 1700000000004,
+   "name_en": "BMW-Themed Wall Clock",
+   "desc_en": "A wall clock with the BMW logo and a silent clock mechanism. Custom made and available now."
   },
   {
    "id": "ford-caliper",
@@ -262,7 +292,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000005
+   "added": 1700000000005,
+   "name_en": "Ford-Themed Caliper Pen Holder",
+   "desc_en": "A caliper pen holder with the Ford logo, printed and assembled piece by piece. We can change the logo to match your car."
   },
   {
    "id": "mc-clock",
@@ -279,7 +311,9 @@
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000006
+   "added": 1700000000006,
+   "name_en": "Minecraft Wall Clock",
+   "desc_en": "A clock featuring the Creeper from Minecraft. A gift kids and gamers will love."
   },
   {
    "id": "engine-sign",
@@ -301,7 +335,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000007
+   "added": 1700000000007,
+   "name_en": "Check Engine Light Model",
+   "desc_en": "The famous Check Engine light as a décor piece. Send it to your friend who practically lives at the mechanic's 😄"
   },
   {
    "id": "cars-shelf",
@@ -323,7 +359,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000008
+   "added": 1700000000008,
+   "name_en": "Miniature Car Display Shelf",
+   "desc_en": "A wall shelf that neatly displays your Hot Wheels and miniature car collection."
   },
   {
    "id": "st-clock",
@@ -340,7 +378,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000009
+   "added": 1700000000009,
+   "name_en": "Stranger Things Wall Clock",
+   "desc_en": "A Stranger Things–themed wall clock, perfect for fans of the show."
   },
   {
    "id": "mc-pens",
@@ -359,7 +399,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000010
+   "added": 1700000000010,
+   "name_en": "Minecraft Creeper Pen Holder",
+   "desc_en": "A Creeper-cube desk organiser with several compartments for pens, scissors and tools."
   },
   {
    "id": "mario-brush",
@@ -379,7 +421,13 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000011
+   "added": 1700000000011,
+   "name_en": "Mario-Style Toothbrush Holder",
+   "desc_en": "A Mario-style holder for toothbrushes and toothpaste. Available in two sizes: 3 or 4 brushes.",
+   "options_en": [
+    "3 brushes",
+    "4 brushes"
+   ]
   },
   {
    "id": "heart-stand",
@@ -402,7 +450,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000012
+   "added": 1700000000012,
+   "name_en": "Heart Phone Stand",
+   "desc_en": "A heart-shaped phone stand. A sweet gift that's also practical on a desk."
   },
   {
    "id": "eidiya",
@@ -430,7 +480,10 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000013
+   "added": 1700000000013,
+   "name_en": "Eid Money Gift Holders",
+   "desc_en": "A different way to give Eid money: each piece holds the cash nicely. The price is per piece, and they come in many colours.",
+   "customLabel_en": "Name or phrase (optional)"
   },
   {
    "id": "dr-plate",
@@ -452,7 +505,10 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000014
+   "added": 1700000000014,
+   "name_en": "Custom Name Plate",
+   "desc_en": "A name plate for a clinic, an office or a bedroom door, with the name, font and colours you want.",
+   "customLabel_en": "Name to put on the plate"
   },
   {
    "id": "tooth-pens",
@@ -473,7 +529,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000015
+   "added": 1700000000015,
+   "name_en": "Tooth-Shaped Pen Holder",
+   "desc_en": "A special gift for dentists and dental students."
   },
   {
    "id": "octopus",
@@ -496,7 +554,9 @@
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000016
+   "added": 1700000000016,
+   "name_en": "Flexible Stress-Relief Octopus",
+   "desc_en": "An octopus with moving legs, printed in one piece. It flexes smoothly and helps you relax."
   },
   {
    "id": "stress-ball",
@@ -524,7 +584,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000017
+   "added": 1700000000017,
+   "name_en": "Stress Ball",
+   "desc_en": "A flexible ball you can squeeze and shape in your hand. Available in all colours."
   },
   {
    "id": "spinner",
@@ -552,7 +614,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000018
+   "added": 1700000000018,
+   "name_en": "Anti-Boredom Spinner Toy",
+   "desc_en": "Beat boredom with this spinning toy. Available in all colours."
   },
   {
    "id": "uno-box",
@@ -573,7 +637,9 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000019
+   "added": 1700000000019,
+   "name_en": "UNO Card Box",
+   "desc_en": "A tightly closing box that keeps your UNO cards safe from damage and loss."
   },
   {
    "id": "keychains",
@@ -595,25 +661,76 @@
    "featured": false,
    "hidden": false,
    "inStock": true,
-   "added": 1700000000020
+   "added": 1700000000020,
+   "name_en": "Printed Keychains",
+   "desc_en": "Keychains printed in different colours, great as gifts and party favours."
   }
  ],
  "faq": [
   {
    "q": "شكد يستغرق التوصيل؟",
-   "a": "بغداد عادة خلال ١ إلى ٢ يوم، وباقي المحافظات من ٢ إلى ٤ أيام بعد ما يجهز الطلب."
+   "a": "بغداد عادة خلال ١ إلى ٢ يوم، وباقي المحافظات من ٢ إلى ٤ أيام بعد ما يجهز الطلب.",
+   "q_en": "How long does delivery take?",
+   "a_en": "Baghdad usually 1–2 days, and other governorates 2–4 days after the order is ready."
   },
   {
    "q": "أكدر أختار اللون؟",
-   "a": "إي، أغلب المنتجات متوفرة بعدة ألوان. اختار اللون من صفحة المنتج أو اكتبه بالملاحظات."
+   "a": "إي، أغلب المنتجات متوفرة بعدة ألوان. اختار اللون من صفحة المنتج أو اكتبه بالملاحظات.",
+   "q_en": "Can I choose the colour?",
+   "a_en": "Yes, most products come in several colours. Pick the colour on the product page or write it in the notes."
   },
   {
    "q": "شنو مادة الطباعة؟",
-   "a": "نطبع بخامة PLA وخامات ثانية حسب استخدام القطعة، وهي خفيفة وقوية ومناسبة للاستخدام اليومي."
+   "a": "نطبع بخامة PLA وخامات ثانية حسب استخدام القطعة، وهي خفيفة وقوية ومناسبة للاستخدام اليومي.",
+   "q_en": "What material do you print with?",
+   "a_en": "We print with PLA and other materials depending on how the piece will be used. It's light, strong and fine for everyday use."
   },
   {
    "q": "هل تسوون تصاميم خاصة؟",
-   "a": "أكيد، استخدم قسم «طلب خاص» أو راسلنا بالدايركت مع صورة الفكرة ونرجعلك بالسعر."
+   "a": "أكيد، استخدم قسم «طلب خاص» أو راسلنا بالدايركت مع صورة الفكرة ونرجعلك بالسعر.",
+   "q_en": "Do you make custom designs?",
+   "a_en": "Of course. Use the «Custom order» section or message us on Instagram with a picture of your idea and we'll get back to you with a price."
   }
- ]
+ ],
+ "en": {
+  "cats": {
+   "السيارات": "Cars",
+   "الساعات": "Clocks",
+   "الألعاب": "Games & Toys",
+   "المكتب والمنزل": "Office & Home",
+   "هدايا ومناسبات": "Gifts & Occasions"
+  },
+  "colors": {
+   "أسود": "Black",
+   "أبيض": "White",
+   "أحمر": "Red",
+   "أزرق": "Blue",
+   "سماوي": "Sky blue",
+   "برتقالي": "Orange",
+   "أخضر": "Green",
+   "أصفر": "Yellow",
+   "وردي": "Pink",
+   "بنفسجي": "Purple"
+  },
+  "gov": {
+   "بغداد": "Baghdad",
+   "البصرة": "Basra",
+   "نينوى": "Nineveh",
+   "أربيل": "Erbil",
+   "السليمانية": "Sulaymaniyah",
+   "دهوك": "Duhok",
+   "كركوك": "Kirkuk",
+   "الأنبار": "Anbar",
+   "بابل": "Babylon",
+   "كربلاء": "Karbala",
+   "النجف": "Najaf",
+   "واسط": "Wasit",
+   "ديالى": "Diyala",
+   "صلاح الدين": "Saladin",
+   "ذي قار": "Dhi Qar",
+   "ميسان": "Maysan",
+   "المثنى": "Muthanna",
+   "القادسية": "Al-Qadisiyah"
+  }
+ }
 }
