@@ -755,6 +755,41 @@ async function czDownload(line,btn){
   catch(e){toast("ما كدرت أجهز الملف")}
   btn.disabled=false;btn.textContent=old;
 }
+/* ===== edit a custom-design order: title, price, delivery -> becomes a full priced order ===== */
+let oEdit=null;
+const isCustom=o=>o.kind==="تصميم خاص";
+const dig=v=>+String(v??"").replace(/\D/g,"")||0;
+function oeParse(o){const L=String(o.items||"").split("\n"),m=(L[0]||"").match(/^•\s*(.+?)\s*×(\d+)\s*$/);
+  const qty=m?+m[2]||1:1,sub=dig(o.sub),gv=D.fees[o.gov]!=null?o.gov:Object.keys(D.fees)[0];
+  return {title:m?m[1]:"",details:(m?L.slice(1):L).join("\n").trim(),qty,price:qty?Math.round(sub/qty):0,gov:gv,addr:o.addr||"",fee:o.gov?dig(o.fee):(+D.fees[gv]||0),name:o.name||"",phone:o.phone||""}}
+const oeFee=(gv,sub)=>{const f=+S().freeOver||0;return f&&sub>=f?0:(+D.fees[gv]||0)};
+function oeForm(o){const e=oeParse(o),id=esc(o.id);
+  return `<div class="oedit ed" data-oe="${id}" style="margin:0"><h3 style="margin:0;font-size:18px">✏️ تفاصيل الطلب والسعر</h3>
+   <label>عنوان الطلب (اسم القطعة)<input data-f="title" value="${esc(e.title)}" maxlength="120" placeholder="مثلاً: مجسم شعار مطعم 20 سم"></label>
+   <label>التفاصيل (الحجم، الألوان، أي شي تتفقون عليه)<textarea data-f="details" rows="4" maxlength="1000">${esc(e.details)}</textarea></label>
+   <div class="row3"><label>الكمية<input data-f="qty" type="number" min="1" step="1" value="${e.qty}"></label><label>سعر القطعة (د.ع)<input data-f="price" type="number" min="0" step="250" value="${e.price||""}" placeholder="25000"></label><label>التوصيل (د.ع)<input data-f="fee" type="number" min="0" step="250" value="${e.fee}"></label></div>
+   <div class="row3"><label>المحافظة<select data-f="gov">${Object.keys(D.fees).map(g=>`<option${g===e.gov?" selected":""}>${esc(g)}</option>`).join("")}</select></label><label>العنوان<input data-f="addr" value="${esc(e.addr)}" maxlength="200" placeholder="المنطقة، أقرب نقطة دالة"></label><label>الهاتف<input data-f="phone" value="${esc(e.phone)}" dir="ltr" inputmode="tel"></label></div>
+   <label>اسم الزبون<input data-f="name" value="${esc(e.name)}" maxlength="80"></label>
+   <div class="ototal" data-oetot>${oeTotal(e)}</div>
+   <div class="err" data-oeerr hidden></div>
+   <div class="inl"><button class="btn p" data-a="oeSave" data-id="${id}">حفظ الطلب</button><button class="btn g" data-a="oeCancel">إلغاء</button></div></div>`}
+function oeRead(box){const g=k=>box.querySelector(`[data-f="${k}"]`).value;
+  return {title:g("title").trim(),details:g("details").trim(),qty:Math.max(1,Math.round(+g("qty")||1)),price:Math.max(0,Math.round(+g("price")||0)),fee:Math.max(0,Math.round(+g("fee")||0)),gov:g("gov"),addr:g("addr").trim(),phone:g("phone").trim(),name:g("name").trim()}}
+const oeTotal=e=>`المجموع ${money(e.price*e.qty)} + التوصيل ${e.fee?money(e.fee):"مجاني"} = <b>الإجمالي ${money(e.price*e.qty+e.fee)}</b>`;
+function oeSave(id,btn){const box=document.querySelector(`[data-oe="${CSS.escape(id)}"]`),o=orders.find(x=>x.id===id);if(!box||!o)return;
+  const e=oeRead(box),er=box.querySelector("[data-oeerr]"),bad=m=>{er.textContent=m;er.hidden=false};er.hidden=true;
+  if(!e.title)return bad("اكتب عنوان الطلب");
+  if(!e.price)return bad("اكتب سعر القطعة");
+  if(!e.name)return bad("اكتب اسم الزبون");
+  if(!/^[0-9+\s-]{8,20}$/.test(e.phone))return bad("رقم الهاتف مو صحيح");
+  const sub=e.price*e.qty,items=`• ${e.title} ×${e.qty}`+(e.details?"\n"+e.details:"");
+  const ch={name:e.name,phone:e.phone,gov:e.gov,addr:e.addr,items,sub,fee:e.fee,total:sub+e.fee,title:e.title,price:e.price,qty:e.qty};
+  btn.disabled=true;btn.textContent="جاري الحفظ…";
+  api({action:"edit",token,id,order:ch}).then(r=>{btn.disabled=false;btn.textContent="حفظ الطلب";
+    if(r.ok){const f=n=>n.toLocaleString("en");Object.assign(o,{name:e.name,phone:e.phone,gov:e.gov,addr:e.addr,items,sub:f(sub),fee:f(e.fee),total:f(sub+e.fee)});
+      oEdit=null;waSel[id]=o.status;waAsk=id;tOrders();toast("انحفظ الطلب ✓ — دوس «إرسال واتساب» حتى يوصل الزبون السعر")}
+    else bad(r.error==="unknown"?"خادم الطلبات يحتاج تحديث صغير حتى يقبل التعديل (الخطوات بالمحادثة ويه Claude).":r.error==="auth"?"المفتاح ما عنده صلاحية":r.error==="invalid"?"تأكد من الاسم ورقم الهاتف":"ما انحفظ، حاول مرة ثانية")})
+   .catch(()=>{btn.disabled=false;btn.textContent="حفظ الطلب";bad("ما كدرت أوصل لخادم الطلبات")})}
 function tOrders(){
   const b=$("#tabBody");if(!b)return;
   if(!orders){b.innerHTML=`<div class="empty">${ordErr?esc(ordErr)+` <br><button class="btn g" data-a="reloadOrders" style="margin-top:10px">حاول مرة ثانية</button>`:"جاري تحميل الطلبات…"}</div>`;if(!ordErr)loadOrders();return}
@@ -770,8 +805,8 @@ function tOrders(){
   <div class="olist">${list.length?list.map(o=>`<article class="ocard${o.status==="جديد"?" onew":""}">
    <div class="ohead"><div><b dir="ltr">${esc(o.id)}</b> <span class="pill">${esc(o.kind)}</span><br><small class="note">${esc(o.date)}</small></div>
    <select data-st="${esc(o.id)}" aria-label="حالة الطلب">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
-   <div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">محادثة واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
-   <div><pre class="oitems">${esc(o.items)}</pre>${czBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:""}</div></div>
+   ${oEdit===o.id?oeForm(o):`<div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">محادثة واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
+   <div><pre class="oitems">${esc(o.items)}</pre>${czBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:isCustom(o)?`<p class="note" style="margin:6px 0 0">بعده ما متسعّر.</p>`:""}${isCustom(o)?`<button class="btn c" data-a="oeOpen" data-id="${esc(o.id)}" style="margin-top:8px;height:40px">✏️ تعديل التفاصيل والسعر</button>`:""}</div></div>`}
    ${waBox(o)}
    <div class="inl"><input data-in="${esc(o.id)}" value="${esc(o.internal)}" placeholder="ملاحظة داخلية (تشوفها انت بس)"><button class="btn g" data-a="saveNote" data-id="${esc(o.id)}" style="height:46px">حفظ الملاحظة</button></div></article>`).join(""):`<div class="empty">${orders.length?"ماكو طلبات بهذا الفلتر.":"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>`;
 }
@@ -953,6 +988,9 @@ function adminAction(a,t){
     window.open("https://wa.me/"+num+"?text="+encodeURIComponent(waFill(waTpl(st),o)),"_blank","noopener");
     waMark(id,st);if(waAsk===id)waAsk=null;tOrders();return}
   if(a==="waReset"){const st=t.dataset.st;if(S().waTpl)delete S().waTpl[st];markDirty();tNotify();return}
+  if(a==="oeOpen"){oEdit=id;tOrders();document.querySelector(`[data-oe="${CSS.escape(id)}"]`)?.scrollIntoView({block:"center"});return}
+  if(a==="oeCancel"){oEdit=null;tOrders();return}
+  if(a==="oeSave"){oeSave(id,t);return}
   if(a==="czFile"){czDownload(t.dataset.code,t);return}
   if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
   if(a==="picMain"){const [x]=pics.splice(i,1);pics.unshift(x);renderPics();return}
@@ -982,6 +1020,10 @@ function adminAction(a,t){
 document.addEventListener("input",e=>{
   const t=e.target;if(!D||!isOwner)return;
   if(t.id==="lkName"){const v=t.value.replace(/[^\w-]/g,"").slice(0,40);$("#lkOut").textContent=v?SITE+"/?src="+v:"";return}
+  if(t.dataset.f&&t.closest(".oedit")){const box=t.closest(".oedit"),k=t.dataset.f;
+    if(k==="fee")box.dataset.feeSet="1";
+    if((k==="gov"||k==="price"||k==="qty")&&!box.dataset.feeSet){const e=oeRead(box);box.querySelector('[data-f="fee"]').value=oeFee(e.gov,e.price*e.qty)}
+    box.querySelector("[data-oetot]").innerHTML=oeTotal(oeRead(box));return}
   if(t.id==="ordQ"){ordQ=t.value;const pos=t.selectionStart;tOrders();const n=$("#ordQ");n.focus();n.setSelectionRange(pos,pos);return}
   if(t.dataset.set){const k=t.dataset.set;S()[k]=t.type==="checkbox"?t.checked:k==="facts"||k==="facts_en"?t.value.split("\n").map(s=>s.trim()).filter(Boolean):k==="freeOver"?Math.max(0,+t.value||0):t.value.trim();markDirty()}
   else if(t.dataset.fee){D.fees[t.dataset.fee]=Math.max(0,+t.value||0);markDirty()}
