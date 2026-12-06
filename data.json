@@ -521,12 +521,13 @@
    "id": "tooth-pens",
    "name": "مقلمة بشكل سن",
    "cat": "المكتب والمنزل",
-   "price": 12000,
-   "oldPrice": 0,
+   "price": 8000,
+   "oldPrice": 12000,
    "img": "img/p26.jpg",
    "tag": "",
-   "desc": "هدية مميزة لأطباء الأسنان وطلاب طب الأسنان.",
+   "desc": "هدية مميزة لأطباء الأسنان وطلاب طب الأسنان.\nالقياسات:\n10 سم ارتفاع\n7.4 سم عرض\n9 سم طول",
    "colors": [
+    "أسود",
     "أبيض",
     "سماوي",
     "وردي"
@@ -538,7 +539,10 @@
    "inStock": true,
    "added": 1700000000015,
    "name_en": "Tooth-Shaped Pen Holder",
-   "desc_en": "A special gift for dentists and dental students."
+   "desc_en": "A special gift for dentists and dental students.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "options_en": []
   },
   {
    "id": "octopus",
