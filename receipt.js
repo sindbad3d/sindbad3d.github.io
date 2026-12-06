@@ -51,7 +51,6 @@ function money(o){
   return {rows,sub,fee,free,disc,total:sub+fee-disc};
 }
 function check(o,st){
-  if(!localPhone(st.phone))return "أضف رقم الواتساب مال المتجر من تبويب الإعدادات (واحفظ) حتى يطلع رقمك بالوصل";
   if(!money(o).sub)return "هذا الطلب بعده ما متسعّر. سعّره أولاً من «تعديل التفاصيل والسعر» وبعدين اطبع الوصل";
   return "";
 }
@@ -70,7 +69,7 @@ function copyHTML(o,st,kind,discOverride){
       <table class="meta"><tr><th>رقم الطلب <i>Order No</i></th><td dir="ltr"><b>${E(o.id)}</b></td></tr>
       <tr><th>التاريخ <i>Date</i></th><td dir="ltr">${E(o.date||new Date().toLocaleDateString("en-GB"))}</td></tr></table></div>
   </header>
-  <div class="band"><span>للاستفسار <b dir="ltr">${E(localPhone(st.phone))}</b></span><span dir="ltr">${E(st.site)}</span></div>
+  <div class="band"><span>للاستفسار راسلنا على الإنستغرام <b dir="ltr">@${E(st.insta||"sindbad3d")}</b></span><span dir="ltr">${E(st.site)}</span></div>
   <div class="two">
     <div class="box"><h2>الزبون والتوصيل <i>Ship to</i></h2>
       <p class="nm">${E(o.name||"—")}</p>
@@ -96,7 +95,7 @@ function copyHTML(o,st,kind,discOverride){
   <footer class="bot">
     <div class="qrw"><div class="qr" data-qr="${E(st.qr)}"></div><span>امسح وتابعنا</span></div>
     <div class="thx"><b>شكراً لثقتك بسندباد ثري دي</b><span>Thank you for choosing Sindbad3D</span>
-      <div class="ct"><span dir="ltr">WhatsApp ${E(localPhone(st.phone))}</span>${st.insta?`<span dir="ltr">Instagram @${E(st.insta)}</span>`:""}<span dir="ltr">${E(st.site)}</span></div></div>
+      <div class="ct">${st.insta?`<span dir="ltr">Instagram @${E(st.insta)}</span>`:""}<span dir="ltr">${E(st.site)}</span></div></div>
   </footer>
 </section>`;
 }
