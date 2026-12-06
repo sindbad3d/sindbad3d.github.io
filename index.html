@@ -419,6 +419,7 @@ body.admin .toast{bottom:90px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="cuneiform.js?v=4"></script>
+<script src="receipt.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -433,7 +434,7 @@ let cat="الكل",sort="pop",q="",cart=[],step="cart",form={};
 try{cart=JSON.parse(localStorage.getItem("sb3d-cart")||"[]");form=JSON.parse(localStorage.getItem("sb3d-form")||"{}")}catch(e){}
 const save=()=>{try{localStorage.setItem("sb3d-cart",JSON.stringify(cart));localStorage.setItem("sb3d-form",JSON.stringify(form))}catch(e){}};
 const toastEl=$("#toast");let tt;
-function toast(t){toastEl.textContent=t;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2200)}
+function toast(t,ms){toastEl.textContent=t;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),ms||2200)}
 const byId=id=>D.products.find(p=>p.id===id);
 const visible=()=>D.products.filter(p=>!p.hidden);
 const S=()=>D.settings;
@@ -807,6 +808,7 @@ function tOrders(){
    <select data-st="${esc(o.id)}" aria-label="حالة الطلب">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
    ${oEdit===o.id?oeForm(o):`<div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">محادثة واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
    <div><pre class="oitems">${esc(o.items)}</pre>${czBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:isCustom(o)?`<p class="note" style="margin:6px 0 0">بعده ما متسعّر.</p>`:""}${isCustom(o)?`<button class="btn c" data-a="oeOpen" data-id="${esc(o.id)}" style="margin-top:8px;height:40px">✏️ تعديل التفاصيل والسعر</button>`:""}</div></div>`}
+   <div class="inl" style="margin:0 0 10px"><button class="btn c" data-a="rcpt" data-id="${esc(o.id)}" style="height:40px">🧾 طباعة الوصل</button></div>
    ${waBox(o)}
    <div class="inl"><input data-in="${esc(o.id)}" value="${esc(o.internal)}" placeholder="ملاحظة داخلية (تشوفها انت بس)"><button class="btn g" data-a="saveNote" data-id="${esc(o.id)}" style="height:46px">حفظ الملاحظة</button></div></article>`).join(""):`<div class="empty">${orders.length?"ماكو طلبات بهذا الفلتر.":"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>`;
 }
@@ -991,6 +993,12 @@ function adminAction(a,t){
   if(a==="oeOpen"){oEdit=id;tOrders();document.querySelector(`[data-oe="${CSS.escape(id)}"]`)?.scrollIntoView({block:"center"});return}
   if(a==="oeCancel"){oEdit=null;tOrders();return}
   if(a==="oeSave"){oeSave(id,t);return}
+  if(a==="rcpt"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;
+    if(!window.Rcpt){toast("ما تحمّل ملف الوصل، حدّث الصفحة");return}
+    const base=location.origin+location.pathname.replace(/[^/]*$/,""),ins=S().insta||"sindbad3d";
+    const st={logo:base+"img/logo-r.png",insta:ins,phone:S().whatsapp,site:location.host,qr:"https://instagram.com/"+ins};
+    const bad=Rcpt.check(o,st);if(bad){toast(bad,6000);return}
+    if(!Rcpt.open(o,st))toast("المتصفح منع النافذة، اسمح بالنوافذ المنبثقة");return}
   if(a==="czFile"){czDownload(t.dataset.code,t);return}
   if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
   if(a==="picMain"){const [x]=pics.splice(i,1);pics.unshift(x);renderPics();return}
