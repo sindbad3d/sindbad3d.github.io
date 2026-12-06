@@ -67,8 +67,8 @@
    "cat": "هدايا ومناسبات",
    "price": 5000,
    "oldPrice": 7000,
-   "img": "img/xmas-sweater.jpg",
-   "tag": "جديد",
+   "img": "img/u-mxbujgxx6hlk.jpg",
+   "tag": "الاكثر طلبا",
    "desc": "بلوزة شتوية صغيرة مطبوعة بطابعة ثري دي، عليها غزلان ونقشات والاسم اللي تريده. تعلّگها على شجرة الكريسمس أو بالجنطة، أو تنطيها هدية لراس السنة. القياس: العرض ١١ سم × الطول ٩٫٩ سم (ويا حلقة التعليق)، والسمك ٢٫٨ ملم. لونين: البلوزة باللون اللي تختاره والنقشة والاسم أبيض.",
    "colors": [
     "أحمر",
@@ -85,7 +85,13 @@
    "desc_en": "A small 3D-printed winter sweater with reindeer, patterns and any name you want. Hang it on the Christmas tree or your bag, or give it as a New Year gift. Size: 11 cm wide × 9.9 cm tall (including the hanging loop), 2.8 mm thick. Two colours: the sweater in the colour you pick, with the pattern and name in white.",
    "tag_en": "New",
    "customLabel_en": "Name to print (Arabic or English)",
-   "options_en": []
+   "options_en": [],
+   "gallery": [
+    "img/u-mxbujgxx6hlk.jpg",
+    "img/xmas-sweater.jpg",
+    "img/u-mxbujgwhfa61.jpg",
+    "img/u-mxbujgyx81ds.jpg"
+   ]
   },
   {
    "id": "cuneiform-name",
