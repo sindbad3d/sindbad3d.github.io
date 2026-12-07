@@ -75,7 +75,12 @@
    "colors": [
     "أسود"
    ],
-   "options": [],
+   "options": [
+    "3-1/2 إنج",
+    "4-1/2 إنج",
+    "6 إنج",
+    "8-1/2 إنج"
+   ],
    "customLabel": "",
    "featured": false,
    "hidden": false,
@@ -85,8 +90,12 @@
    "desc_en": "",
    "tag_en": "",
    "customLabel_en": "",
-   "options_en": [],
-   "size": "حسب الطلب",
+   "options_en": [
+    "3-1/2\"",
+    "4-1/2\"",
+    "6\"",
+    "8-1/2\""
+   ],
    "prep": "3-4 يوم",
    "gallery": [
     "img/u-mxdnj989omcw.jpg",
@@ -95,7 +104,9 @@
     "img/u-mxdnj92e549w.jpg",
     "img/u-mxdnj97c00rb.jpg",
     "img/u-mxdnj99ba8v8.jpg"
-   ]
+   ],
+   "optLabel": "القياس",
+   "optLabel_en": "Size"
   },
   {
    "id": "pmxcba47c",
