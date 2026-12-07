@@ -55,6 +55,18 @@ function check(o,st){
   return "";
 }
 
+/* ---- Code 128 barcode (set B) for the order number: readable by any USB / handheld barcode scanner ---- */
+const C128="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(" ");
+function barcode(txt){
+  txt=String(txt??"").replace(/[^\x20-\x7e]/g,"");if(!txt)return "";
+  const v=[104];for(const ch of txt)v.push(ch.charCodeAt(0)-32);
+  v.push(v.reduce((a,x,i)=>a+x*(i||1),0)%103,106);
+  const Q=10;let x=Q,r="";
+  for(const k of v){const w=C128[k];for(let j=0;j<w.length;j++){const n=+w[j];if(j%2===0)r+=`<rect x="${x}" y="0" width="${n}" height="1"/>`;x+=n}}
+  const tot=x+Q,mm=0.3;
+  return `<svg class="bcode" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tot} 1" preserveAspectRatio="none" style="width:${(tot*mm).toFixed(1)}mm;height:9mm" shape-rendering="crispEdges" role="img" aria-label="${E(txt)}"><rect width="${tot}" height="1" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+}
+
 /* ---- one receipt copy. kind: "one" (A5, goes with the parcel) | "cust" | "store" ---- */
 function copyHTML(o,st,kind,discOverride){
   const M=money(o),disc=discOverride==null?M.disc:Math.max(0,Math.min(discOverride,M.sub)),total=M.sub+M.fee-disc;
@@ -67,6 +79,7 @@ function copyHTML(o,st,kind,discOverride){
     <div class="brand"><img src="${E(st.logo)}" alt="Sindbad3D"></div>
     <div class="ttl"><h1>وصل طلب</h1><div class="en">ORDER RECEIPT</div>
       <table class="meta"><tr><th>رقم الطلب <i>Order No</i></th><td dir="ltr"><b>${E(o.id)}</b></td></tr>
+      ${o.id?`<tr><td colspan="2" class="bcw">${barcode(o.id)}</td></tr>`:""}
       <tr><th>التاريخ <i>Date</i></th><td dir="ltr">${E(o.date||new Date().toLocaleDateString("en-GB"))}</td></tr></table></div>
   </header>
   <div class="band"><span>للاستفسار راسلنا على الإنستغرام <b dir="ltr">@${E(st.insta||"sindbad3d")}</b></span><span dir="ltr">${E(st.site)}</span></div>
@@ -123,6 +136,7 @@ i{font-style:normal;font-family:"Readex Pro",sans-serif;font-size:.78em;color:#7
 .meta th{text-align:right;font-weight:500;color:#5b6873;padding:.5mm 0 .5mm 4mm;white-space:nowrap}
 .meta td{text-align:left;padding:.5mm 0;white-space:nowrap}
 .meta b{font:700 11pt "Readex Pro",sans-serif;color:#14507d}
+.meta .bcw{text-align:left;padding:.6mm 0 1mm}.bcode{display:inline-block;vertical-align:top}
 .band{display:flex;justify-content:space-between;align-items:center;padding:1.6mm 4mm;border-radius:2mm;background:linear-gradient(90deg,#1bb3d2,#1f74b1 55%,#14507d);color:#fff;font-size:8.4pt;font-weight:500}
 .band b{font-family:"Readex Pro",sans-serif;font-size:9.6pt}
 .two{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm}
@@ -194,8 +208,9 @@ function page(o,st){
 const R=${JSON.stringify({o,st})},SUB=${M.sub};
 let m="a5";
 const build=${copyHTML.toString()};
-${[E,N,dig,localPhone,w999,scale,words,parseItems,money].map(f=>f.toString().startsWith("function")?f.toString():"").join("\n")}
+${[E,N,dig,localPhone,w999,scale,words,parseItems,money,barcode].map(f=>f.toString().startsWith("function")?f.toString():"").join("\n")}
 const E=${E.toString()},N=${N.toString()},dig=${dig.toString()},localPhone=${localPhone.toString()};
+const C128=${JSON.stringify(C128)};
 const ONES=${JSON.stringify(ONES)},TEENS=${JSON.stringify(TEENS)},TENS=${JSON.stringify(TENS)},HUND=${JSON.stringify(HUND)};
 const sh=document.getElementById("sh"),sz=document.getElementById("sz"),dc=document.getElementById("dc");
 function qr(){document.querySelectorAll("[data-qr]").forEach(el=>{try{if(!window.qrcode||!el.dataset.qr||el.firstChild)return;const q=qrcode(0,"M");q.addData(el.dataset.qr);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}})}
@@ -230,5 +245,5 @@ function open(o,st){
   w.document.open();w.document.write(page(o,st));w.document.close();
   return true;
 }
-window.Rcpt={open,page,check,parseItems,words,localPhone};
+window.Rcpt={open,page,check,parseItems,words,localPhone,barcode};
 })();
