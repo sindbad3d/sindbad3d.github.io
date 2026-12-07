@@ -1,0 +1,338 @@
+/* Sindbad3D — owner admin page (loaded only on #admin). Shares the globals of the main script in index.html. */
+const b64=async blob=>{const buf=new Uint8Array(await blob.arrayBuffer());let s="";for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)};
+const b64txt=t=>b64(new Blob([t]));
+async function putFile(path,content64,msg){let sha;try{sha=(await gh("/contents/"+path+"?ref="+GH.branch)).sha}catch(e){if(e.status!==404)throw e}return gh("/contents/"+path,{method:"PUT",body:JSON.stringify({message:msg,content:content64,branch:GH.branch,...(sha?{sha}:{})})})}
+function markDirty(){$("#savebar").classList.toggle("on",isOwner&&document.body.classList.contains("admin")&&dirty());$("#saveMsg").textContent="عندك تغييرات غير محفوظة";renderStatic();renderGrid()}
+function renderAdmin(){
+  const v=$("#adminView");
+  if(!D){v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;return}
+  if(!isOwner){v.innerHTML=`<div class="denied"><h1 style="font-size:30px">دخول صاحب المتجر</h1><p class="note">هاي الصفحة لصاحب المتجر فقط. الصق مفتاح الدخول (GitHub token) حتى تكدر تعدّل المتجر. المفتاح ينحفظ بهذا المتصفح بس.</p><form class="form" id="loginForm" style="text-align:start;margin-top:16px"><label>مفتاح الدخول<input id="tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></label><div class="err" id="tokErr" hidden></div><button class="btn p" type="submit">دخول</button></form><p><a class="btn g" href="#top" style="margin-top:12px">ارجع للمتجر</a></p></div>`;return}
+  const T=[["orders","الطلبات"],["visits","الزوار"],["notify","الإشعارات"],["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
+  v.innerHTML=`<div class="adm"><div class="admtop"><div><h1>لوحة إدارة المتجر</h1><p class="note" style="margin:4px 0 0">تشوفها انت بس. التعديلات تظهر للزبائن خلال دقيقة بعد «حفظ ونشر».</p></div><div class="inl"><a class="btn g" href="#top">عرض المتجر</a><button class="btn g" data-a="logout">تسجيل خروج</button></div></div>
+   <div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div><div id="tabBody"></div></div>`;
+  ({orders:tOrders,visits:tVisits,notify:tNotify,products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
+}
+function tProducts(){
+  const b=$("#tabBody");const p=editId&&(editId==="new"?null:byId(editId));
+  const form=editId?productForm(editId==="new"?newProduct():p):"";
+  b.innerHTML=form+`<div class="admtop" style="margin:0 0 10px"><b>${D.products.length} منتج</b><button class="btn p" data-a="newProd">+ منتج جديد</button></div>
+  <div class="plist">${D.products.map((p,i)=>`<div class="prow${p.hidden?" hid":""}"><div class="mv"><button data-a="up" data-i="${i}" aria-label="لفوق">▲</button><button data-a="down" data-i="${i}" aria-label="لجوه">▼</button></div><img src="${esc(src(p))}" alt=""><div><b>${esc(p.name)}</b><small>${esc(p.cat)}${p.hidden?'<span class="pill">مخفي</span>':""}${p.inStock?"":'<span class="pill r">نفدت</span>'}${p.featured?'<span class="pill">بالواجهة</span>':""}</small></div><span class="price">${money(p.price)}</span>
+  <div class="acts"><button class="btn g" data-a="edit" data-id="${esc(p.id)}">تعديل</button><button class="btn g" data-a="toggleHide" data-id="${esc(p.id)}">${p.hidden?"إظهار":"إخفاء"}</button><button class="btn g" data-a="del" data-id="${esc(p.id)}" style="color:#c0283b">حذف</button></div></div>`).join("")}</div>`;
+  if(editId)$("#ed")?.scrollIntoView({block:"start"});
+}
+const STAT=["جديد","مؤكد","قيد الطباعة","تم الشحن","تم التسليم","ملغي"];
+async function loadOrders(){ordErr="";try{const r=await api({action:"list",token});if(r.ok)orders=r.orders;else ordErr=r.error==="auth"?"المفتاح ما عنده صلاحية":"ما كدرت أجيب الطلبات"}catch(e){ordErr="ما كدرت أوصل لخادم الطلبات، تأكد من الإنترنت"}
+  if(tab==="orders"&&document.body.classList.contains("admin"))tOrders();
+  if(!sheetUrl)api({action:"info",token}).then(r=>{if(r.ok){sheetUrl=r.sheetUrl;tgOn=r.telegram;if(tab==="orders")tOrders();if(tab==="notify")tNotify()}}).catch(()=>{})}
+const waNum=p=>{let d=String(p).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="964"+d.slice(1);else if(d.startsWith("7")&&d.length===10)d="964"+d;return d};
+const WA_DEF={
+"جديد":"هلا {الاسم} 🌊\nوياك متجر سندباد ثري دي. وصلنا طلبك رقم {رقم_الطلب}:\n\n{المنتجات}\n\nالمجموع مع التوصيل: {الإجمالي} د.ع (التوصيل {التوصيل})\nالعنوان: {المحافظة} - {العنوان}\n\nحتى نأكد الطلب ونبدي بالطباعة، رد على هاي الرسالة بكلمة «تأكيد» 🙏\nوإذا تريد تغيّر أي شي كلي هسه.",
+"مؤكد":"تم تأكيد طلبك رقم {رقم_الطلب} ✅\nشكراً {الاسم}، راح نبدي بتجهيزه ونبلغك بكل مرحلة لحد ما يوصلك.",
+"قيد الطباعة":"خبر حلو {الاسم} 🖨️\nطلبك رقم {رقم_الطلب} هسه على الطابعة، طبقة فوق طبقة. نبلغك أول ما يطلع للتوصيل.",
+"تم الشحن":"طلبك رقم {رقم_الطلب} طلع ويه المندوب 🚚\nراح يتصل بيك على رقمك قبل لا يوصل لـ {المحافظة}.\nالمبلغ عند الاستلام: {الإجمالي} د.ع",
+"تم التسليم":"إن شاء الله وصلك طلبك رقم {رقم_الطلب} سالم 🎉\nشكراً لثقتك بسندباد ثري دي يا {الاسم}. إذا عجبك صوّره وتاگنا على الإنستغرام @{الإنستغرام} 💙",
+"ملغي":"هلا {الاسم}، تم إلغاء طلبك رقم {رقم_الطلب}.\nإذا صار الإلغاء بالغلط أو تريد تطلب من جديد، رد علينا هنا وبكل سرور 🌊"};
+const waTpl=st=>{const t=(S().waTpl||{})[st];return typeof t==="string"&&t.trim()?t:WA_DEF[st]||""};
+function waFill(t,o){const total=String(o.total||"").replace(/\D/g,"");const m={"الاسم":o.name,"رقم_الطلب":o.id,"المنتجات":o.items,"الإجمالي":total?(+total).toLocaleString("en"):o.total,"التوصيل":o.fee,"المحافظة":o.gov,"العنوان":o.addr,"الإنستغرام":S().insta||"sindbad3d","الحالة":o.status};
+  return t.replace(/\{([^{}]+)\}/g,(x,k)=>k in m?String(m[k]??"").trim():x)}
+try{waSent=JSON.parse(localStorage.getItem("sb3d-wa")||"{}")}catch(x){}
+const waKey=(id,st)=>id+"|"+st;
+function waMark(id,st){waSent[waKey(id,st)]=Date.now();try{localStorage.setItem("sb3d-wa",JSON.stringify(waSent))}catch(x){}}
+function waBox(o){const st=(waSel[o.id])||o.status,sent=waSent[waKey(o.id,st)];
+  return `<div class="owa${waAsk===o.id?" ask":""}"><b style="font-size:14px">📲 رسالة للزبون:</b><select data-wasel="${esc(o.id)}" aria-label="نوع الرسالة">${STAT.map(s=>`<option value="${s}"${s===st?" selected":""}>${s==="جديد"?"تأكيد الطلب (جديد)":s}</option>`).join("")}</select><button class="btn wa" data-a="waSend" data-id="${esc(o.id)}">إرسال واتساب</button>${sent?`<span class="wasent">✓ انرسلت ${new Date(sent).toLocaleDateString("ar-IQ",{day:"numeric",month:"short"})}</span>`:""}</div>`}
+const waSel={};
+function czParse(line){
+  line=String(line||"");if(!/القراءة:/.test(line)||!/الحجم:/.test(line))return null;
+  const g=k=>{const m=line.match(new RegExp(k+":\\s*([^·()\\n]+)"));return m?m[1].trim():""};
+  const det=g("العلامة"),n1=g("اللوحة"),n2=g("الكتابة");
+  return {text:g("الاسم"),reading:g("القراءة").replace(/^[ᵐᶠ]/,""),det:/امرأة/.test(det)?"Woman \u{122A9}":/رجل/.test(det)?"Man \u{12079}":"None",layout:/لوحة تعليق|جدارية|لوحة باب/.test(line)?"Plaque":"Desk stand",
+    csize:{"صغير":12,"وسط":16,"كبير":22}[g("الحجم")]||16,under:g("الاسم تحته")==="لا"?"None":"Name",n1,n2,c1:hex(D.colors[n1]||"#222222"),c2:hex(D.colors[n2]||"#f5d21c")};
+}
+const czLines=t=>String(t||"").split("\n").filter(czParse);
+function czBtns(t){const c=czLines(t);return c.length&&window.Cune?`<div class="inl" style="margin-top:8px">${c.map((x,i)=>`<button class="btn c" data-a="czFile" data-code="${esc(x)}">⬇ ملف طباعة اللوحة${c.length>1?" "+(i+1):""}</button>`).join("")}</div>`:""}
+async function czDownload(line,btn){
+  if(!window.Cune){toast("ما تحمّل محرك اللوحة، حدّث الصفحة");return}
+  const o=czParse(line);if(!o||!o.text){toast("هذا مو سطر لوحة مسمارية من الطلب");return}
+  const old=btn.textContent;btn.disabled=true;btn.textContent="جاري التجهيز…";
+  try{const f=await Cune.files(o);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f.data],{type:"application/zip"}));a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast("نزل الملف: "+f.name)}
+  catch(e){toast("ما كدرت أجهز الملف")}
+  btn.disabled=false;btn.textContent=old;
+}
+const isCustom=o=>o.kind==="تصميم خاص";
+const dig=v=>+String(v??"").replace(/\D/g,"")||0;
+function oeParse(o){const L=String(o.items||"").split("\n"),m=(L[0]||"").match(/^•\s*(.+?)\s*×(\d+)\s*$/);
+  const qty=m?+m[2]||1:1,sub=dig(o.sub),gv=D.fees[o.gov]!=null?o.gov:Object.keys(D.fees)[0];
+  return {title:m?m[1]:"",details:(m?L.slice(1):L).join("\n").trim(),qty,price:qty?Math.round(sub/qty):0,gov:gv,addr:o.addr||"",fee:o.gov?dig(o.fee):(+D.fees[gv]||0),name:o.name||"",phone:o.phone||""}}
+const oeFee=(gv,sub)=>{const f=+S().freeOver||0;return f&&sub>=f?0:(+D.fees[gv]||0)};
+function oeForm(o){const e=oeParse(o),id=esc(o.id);
+  return `<div class="oedit ed" data-oe="${id}" style="margin:0"><h3 style="margin:0;font-size:18px">✏️ تفاصيل الطلب والسعر</h3>
+   <label>عنوان الطلب (اسم القطعة)<input data-f="title" value="${esc(e.title)}" maxlength="120" placeholder="مثلاً: مجسم شعار مطعم 20 سم"></label>
+   <label>التفاصيل (الحجم، الألوان، أي شي تتفقون عليه)<textarea data-f="details" rows="4" maxlength="1000">${esc(e.details)}</textarea></label>
+   <div class="row3"><label>الكمية<input data-f="qty" type="number" min="1" step="1" value="${e.qty}"></label><label>سعر القطعة (د.ع)<input data-f="price" type="number" min="0" step="250" value="${e.price||""}" placeholder="25000"></label><label>التوصيل (د.ع)<input data-f="fee" type="number" min="0" step="250" value="${e.fee}"></label></div>
+   <div class="row3"><label>المحافظة<select data-f="gov">${Object.keys(D.fees).map(g=>`<option${g===e.gov?" selected":""}>${esc(g)}</option>`).join("")}</select></label><label>العنوان<input data-f="addr" value="${esc(e.addr)}" maxlength="200" placeholder="المنطقة، أقرب نقطة دالة"></label><label>الهاتف<input data-f="phone" value="${esc(e.phone)}" dir="ltr" inputmode="tel"></label></div>
+   <label>اسم الزبون<input data-f="name" value="${esc(e.name)}" maxlength="80"></label>
+   <div class="ototal" data-oetot>${oeTotal(e)}</div>
+   <div class="err" data-oeerr hidden></div>
+   <div class="inl"><button class="btn p" data-a="oeSave" data-id="${id}">حفظ الطلب</button><button class="btn g" data-a="oeCancel">إلغاء</button></div></div>`}
+function oeRead(box){const g=k=>box.querySelector(`[data-f="${k}"]`).value;
+  return {title:g("title").trim(),details:g("details").trim(),qty:Math.max(1,Math.round(+g("qty")||1)),price:Math.max(0,Math.round(+g("price")||0)),fee:Math.max(0,Math.round(+g("fee")||0)),gov:g("gov"),addr:g("addr").trim(),phone:g("phone").trim(),name:g("name").trim()}}
+const oeTotal=e=>`المجموع ${money(e.price*e.qty)} + التوصيل ${e.fee?money(e.fee):"مجاني"} = <b>الإجمالي ${money(e.price*e.qty+e.fee)}</b>`;
+function oeSave(id,btn){const box=document.querySelector(`[data-oe="${CSS.escape(id)}"]`),o=orders.find(x=>x.id===id);if(!box||!o)return;
+  const e=oeRead(box),er=box.querySelector("[data-oeerr]"),bad=m=>{er.textContent=m;er.hidden=false};er.hidden=true;
+  if(!e.title)return bad("اكتب عنوان الطلب");
+  if(!e.price)return bad("اكتب سعر القطعة");
+  if(!e.name)return bad("اكتب اسم الزبون");
+  if(!/^[0-9+\s-]{8,20}$/.test(e.phone))return bad("رقم الهاتف مو صحيح");
+  const sub=e.price*e.qty,items=`• ${e.title} ×${e.qty}`+(e.details?"\n"+e.details:"");
+  const ch={name:e.name,phone:e.phone,gov:e.gov,addr:e.addr,items,sub,fee:e.fee,total:sub+e.fee,title:e.title,price:e.price,qty:e.qty};
+  btn.disabled=true;btn.textContent="جاري الحفظ…";
+  api({action:"edit",token,id,order:ch}).then(r=>{btn.disabled=false;btn.textContent="حفظ الطلب";
+    if(r.ok){const f=n=>n.toLocaleString("en");Object.assign(o,{name:e.name,phone:e.phone,gov:e.gov,addr:e.addr,items,sub:f(sub),fee:f(e.fee),total:f(sub+e.fee)});
+      oEdit=null;waSel[id]=o.status;waAsk=id;tOrders();toast("انحفظ الطلب ✓ — دوس «إرسال واتساب» حتى يوصل الزبون السعر")}
+    else bad(r.error==="unknown"?"خادم الطلبات يحتاج تحديث صغير حتى يقبل التعديل (الخطوات بالمحادثة ويه Claude).":r.error==="auth"?"المفتاح ما عنده صلاحية":r.error==="invalid"?"تأكد من الاسم ورقم الهاتف":"ما انحفظ، حاول مرة ثانية")})
+   .catch(()=>{btn.disabled=false;btn.textContent="حفظ الطلب";bad("ما كدرت أوصل لخادم الطلبات")})}
+function tOrders(){
+  const b=$("#tabBody");if(!b)return;
+  if(!orders){b.innerHTML=`<div class="empty">${ordErr?esc(ordErr)+` <br><button class="btn g" data-a="reloadOrders" style="margin-top:10px">حاول مرة ثانية</button>`:"جاري تحميل الطلبات…"}</div>`;if(!ordErr)loadOrders();return}
+  const cnt=s=>orders.filter(o=>o.status===s).length;
+  const delivered=orders.filter(o=>o.status==="تم التسليم").reduce((a,o)=>a+(+String(o.total).replace(/\D/g,"")||0),0);
+  const qq=ordQ.trim();
+  const list=orders.filter(o=>(ordFilter==="الكل"||o.status===ordFilter)&&(!qq||(o.id+" "+o.name+" "+o.phone).includes(qq)));
+  b.innerHTML=`<div class="ostats"><div><b>${cnt("جديد")}</b><span>طلبات جديدة</span></div><div><b>${cnt("مؤكد")+cnt("قيد الطباعة")}</b><span>قيد التنفيذ</span></div><div><b>${cnt("تم الشحن")}</b><span>بالطريق</span></div><div><b>${money(delivered)}</b><span>مبيعات مسلّمة</span></div></div>
+  <div class="bar" style="margin:14px 0"><div class="chips">${["الكل",...STAT].map(s=>`<button class="chip" data-of="${s}" aria-pressed="${s===ordFilter}">${s}${s==="الكل"?"":" ("+cnt(s)+")"}</button>`).join("")}</div>
+  <div class="inl"><input id="ordQ" type="search" placeholder="بحث بالاسم أو الرقم أو رقم الطلب" value="${esc(ordQ)}" style="min-width:220px"><button class="btn g" data-a="reloadOrders">تحديث</button>${sheetUrl&&/^https:\/\//.test(sheetUrl)?`<a class="btn g" href="${esc(sheetUrl)}" target="_blank" rel="noopener">فتح الجدول</a>`:""}</div></div>
+  <div class="inl" style="margin:0 0 12px"><input id="czCode" dir="ltr" placeholder="لوحة مسمارية: الصق سطر اللوحة من رسالة الطلب (التلكرام أو الإنستغرام)" style="min-width:260px"><button class="btn g" data-a="czPaste">تنزيل ملف الطباعة</button></div>
+  ${tgOn===false?`<p class="note">إشعارات التلكرام مو مربوطة بعد. <a href="#admin" data-a="goNotify">اربطها من هنا</a>.</p>`:""}
+  <div class="olist">${list.length?list.map(o=>`<article class="ocard${o.status==="جديد"?" onew":""}">
+   <div class="ohead"><div><b dir="ltr">${esc(o.id)}</b> <span class="pill">${esc(o.kind)}</span><br><small class="note">${esc(o.date)}</small></div>
+   <select data-st="${esc(o.id)}" aria-label="حالة الطلب">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
+   ${oEdit===o.id?oeForm(o):`<div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">محادثة واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
+   <div><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>${czBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:isCustom(o)?`<p class="note" style="margin:6px 0 0">بعده ما متسعّر.</p>`:""}${isCustom(o)?`<button class="btn c" data-a="oeOpen" data-id="${esc(o.id)}" style="margin-top:8px;height:40px">✏️ تعديل التفاصيل والسعر</button>`:""}</div></div>`}
+   <div class="inl" style="margin:0 0 10px"><button class="btn c" data-a="rcpt" data-id="${esc(o.id)}" style="height:40px">🧾 طباعة الوصل</button></div>
+   ${waBox(o)}
+   <div class="inl"><input data-in="${esc(o.id)}" value="${esc(o.internal)}" placeholder="ملاحظة داخلية (تشوفها انت بس)"><button class="btn g" data-a="saveNote" data-id="${esc(o.id)}" style="height:46px">حفظ الملاحظة</button></div></article>`).join(""):`<div class="empty">${orders.length?"ماكو طلبات بهذا الفلتر.":"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>`;
+}
+function tNotify(){
+  const b=$("#tabBody");if(!b)return;
+  if(tgOn===null)api({action:"info",token}).then(r=>{if(r.ok){tgOn=r.telegram;sheetUrl=r.sheetUrl;if(tab==="notify")tNotify()}}).catch(()=>{});
+  b.innerHTML=`<div class="ed"><h2 style="font-size:22px">إشعارات التلكرام ${tgOn?'<span class="pill" style="background:#d9f5e3;color:#16683a">مربوطة ✓</span>':tgOn===false?'<span class="pill r">غير مربوطة</span>':""}</h2>
+  <p style="margin:0">كل طلب جديد يوصلك برسالة على التلكرام بيها اسم الزبون ورقمه والمنتجات والمبلغ.</p>
+  <ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px"><li>افتح <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> بالتلكرام، ودز له <b dir="ltr">/newbot</b>، واختار اسم للبوت ومعرّف ينتهي بـ bot.</li><li>BotFather يدزلك مفتاح البوت (يشبه <span dir="ltr">123456:ABC…</span>). انسخه والصقه هنا.</li><li>افتح البوت الجديد مالك واضغط <b>Start</b>.</li><li>ارجع هنا واضغط «ربط».</li></ol>
+  <label>مفتاح البوت<input id="tgTok" type="password" autocomplete="off" dir="ltr" placeholder="${tgOn?"محفوظ. اتركه فارغ أو الصق مفتاح جديد":"123456789:AA…"}"></label>
+  <div class="err" id="tgErr" hidden></div>
+  <div class="inl"><button class="btn p" data-a="tgSave">ربط</button>${tgOn?`<button class="btn g" data-a="tgTest">إرسال رسالة تجربة</button><button class="btn g" data-a="tgOff" style="color:#c0283b">إيقاف الإشعارات</button>`:""}</div></div>
+  <div class="ed"><h2 style="font-size:22px">رسائل الواتساب للزبائن</h2>
+  <p style="margin:0">من تبدّل حالة الطلب، يطلع زر «إرسال واتساب» بكارت الطلب. تدوسه، ينفتح الواتساب على رقم الزبون والرسالة جاهزة، وانت بس تدوس إرسال. إذا عندك واتساب عادي وواتساب بزنس بنفس التلفون، اختار <b>WhatsApp Business</b> حتى تطلع الرسالة من رقم سندباد.</p>
+  <p class="note" style="margin:0">تكدر تستخدم هاي الكلمات داخل الرسالة وتتبدل تلقائياً: <span dir="rtl">{الاسم} {رقم_الطلب} {المنتجات} {الإجمالي} {التوصيل} {المحافظة} {العنوان} {الإنستغرام}</span>. بعد التعديل اضغط «حفظ ونشر».</p>
+  ${STAT.map(st=>`<label class="tpl"><b>${st==="جديد"?"تأكيد الطلب (طلب جديد)":st}</b><textarea data-watpl="${st}">${esc(waTpl(st))}</textarea>${S().waTpl&&S().waTpl[st]?`<button class="btn g" data-a="waReset" data-st="${st}" style="justify-self:start;height:38px">رجّع النص الأصلي</button>`:""}</label>`).join("")}</div>`;
+}
+function newProduct(){return {id:"p"+Date.now().toString(36),name:"",cat:D.cats[0]||"",price:0,oldPrice:0,img:"img/mark.png",tag:"",desc:"",colors:[],options:[],customLabel:"",featured:false,hidden:false,inStock:true,added:Date.now()}}
+function productForm(p){
+  draft=clone(p);pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.slice():[p.img]).filter(Boolean);if(!pics.length)pics=["img/mark.png"];
+  setTimeout(renderPics,0);
+  return `<div class="ed" id="ed"><h2 style="font-size:24px">${editId==="new"?"منتج جديد":"تعديل المنتج"}</h2>
+  <div><b style="display:block;margin-bottom:4px">صور المنتج</b><p class="note" style="margin:0 0 8px">أول صورة هي الرئيسية وتطلع بالكارت. رتّب الصور بالأسهم، وكل الصور تطلع للزبون بصفحة المنتج.</p>
+  <div class="pics" id="e_pics"></div>
+  <div class="inl" style="margin-top:10px"><label class="btn g" style="cursor:pointer">+ إضافة صور<input id="e_imgs" type="file" accept="image/*" multiple hidden></label><span class="note" style="align-self:center">تكدر تختار أكثر من صورة مرة وحدة. الصور تنضغط تلقائياً.</span></div></div>
+  <label>اسم المنتج<input id="e_name" value="${esc(p.name)}"></label>
+  <div class="row3"><label>السعر (د.ع)<input id="e_price" type="number" min="0" step="250" value="${+p.price||0}"></label><label>السعر قبل الخصم (اختياري)<input id="e_old" type="number" min="0" step="250" value="${+p.oldPrice||""}"></label><label>القسم<select id="e_cat">${D.cats.map(c=>`<option${c===p.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></label></div>
+  ${p.special==="cuneiform"?`<div class="row3"><label>سعر لوحة الباب / الجدارية (د.ع)<input id="e_lpP" type="number" min="0" step="250" value="${+(p.layoutPrices||{}).Plaque||0}"></label><label>سعر حامل المكتب (د.ع)<input id="e_lpD" type="number" min="0" step="250" value="${+(p.layoutPrices||{})["Desk stand"]||0}"></label><p class="note" style="margin:0;align-self:center">سعر ثابت لكل شكل. إذا تخليه 0 ينحسب السعر بالوزن.</p></div><div class="row3"><label>سعر الغرام (د.ع)<input id="e_pg" type="number" min="0" step="10" value="${+p.perGram||250}"></label><label>نسبة الحشوة % (لحساب الوزن)<input id="e_inf" type="number" min="5" max="100" step="5" value="${+p.infill||15}"></label><p class="note" style="margin:0;align-self:center">سعر اللوحة = الوزن التقريبي × سعر الغرام، ويتقرب لأقرب 250 د.ع. «السعر» فوك يظهر بالمتجر كـ «يبدأ من».</p></div>`:""}
+  <label>الوصف<textarea id="e_desc">${esc(p.desc)}</textarea></label>
+  <div class="row2"><label>القياس (اختياري)<input id="e_size" value="${esc(p.size)}" placeholder="مثلاً 20 × 10 سم"></label><label>مدة التجهيز (فارغ = ${esc(S().prep||"الافتراضية")})<input id="e_prep" value="${esc(p.prep)}" placeholder="${esc(S().prep||"مثلاً 1 إلى 2 يوم")}"></label></div>
+  <div><b style="display:block;margin-bottom:6px">الألوان المتوفرة <span class="note">(إذا ما اخترت شي، يكتب «الألوان حسب الصورة»)</span></b><div class="checks">${Object.keys(D.colors).map(c=>`<label class="ck"><input type="checkbox" class="e_col" value="${esc(c)}"${(p.colors||[]).includes(c)?" checked":""}><i style="background:${hex(D.colors[c])}"></i>${esc(c)}</label>`).join("")}</div></div>
+  <div class="row3"><label>شارة على الصورة<input id="e_tag" value="${esc(p.tag)}" placeholder="مثلاً: الأكثر مبيعاً"></label><label>خيارات النوع (افصل بفاصلة)<input id="e_opts" value="${esc((p.options||[]).join("، "))}" placeholder="صغير، وسط، كبير"></label><label>حقل نص للزبون (اختياري)<input id="e_custom" value="${esc(p.customLabel)}" placeholder="الاسم المطلوب على القطعة"></label></div>
+  <details class="ed" style="padding:12px 14px;margin:0"${p.name_en?"":" open"}><summary style="cursor:pointer;font-weight:600">بالإنكليزي (للزبائن اللي يختارون English)</summary><div style="display:grid;gap:12px;margin-top:12px" dir="ltr">
+   <label>English name<input id="e_name_en" value="${esc(p.name_en)}"></label>
+   <label>English description<textarea id="e_desc_en">${esc(p.desc_en)}</textarea></label>
+   <div class="row3"><label>English badge<input id="e_tag_en" value="${esc(p.tag_en)}" placeholder="e.g. Best seller"></label><label>English options (comma separated)<input id="e_opts_en" value="${esc((p.options_en||[]).join(", "))}"></label><label>English text-field label<input id="e_custom_en" value="${esc(p.customLabel_en)}"></label></div>
+   <p class="note" style="margin:0" dir="rtl">إذا تتركها فارغة، يظهر النص العربي للزبون حتى بالإنكليزي.</p></div></details>
+  <div class="checks"><label class="tog"><input type="checkbox" id="e_stock"${p.inStock?" checked":""}>متوفر</label><label class="tog"><input type="checkbox" id="e_feat"${p.featured?" checked":""}>يظهر بواجهة المتجر</label><label class="tog"><input type="checkbox" id="e_hid"${p.hidden?" checked":""}>مخفي عن الزبائن</label></div>
+  <div class="err" id="e_err" hidden></div>
+  <div class="inl"><button class="btn p" data-a="applyProd">تم</button><button class="btn g" data-a="cancelEdit">إلغاء</button></div></div>`;
+}
+function applyProd(){
+  const n=$("#e_name").value.trim();if(!n){const e=$("#e_err");e.textContent="اكتب اسم المنتج";e.hidden=false;return}
+  Object.assign(draft,{name:n,price:Math.max(0,+$("#e_price").value||0),oldPrice:Math.max(0,+$("#e_old").value||0),cat:$("#e_cat").value,desc:$("#e_desc").value.trim(),tag:$("#e_tag").value.trim(),
+   options:$("#e_opts").value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),customLabel:$("#e_custom").value.trim(),
+   colors:[...document.querySelectorAll(".e_col:checked")].map(c=>c.value),name_en:$("#e_name_en").value.trim(),desc_en:$("#e_desc_en").value.trim(),tag_en:$("#e_tag_en").value.trim(),customLabel_en:$("#e_custom_en").value.trim(),options_en:$("#e_opts_en").value.split(",").map(s=>s.trim()).filter(Boolean),inStock:$("#e_stock").checked,featured:$("#e_feat").checked,hidden:$("#e_hid").checked,size:$("#e_size").value.trim(),prep:$("#e_prep").value.trim()});
+  if(!draft.size)delete draft.size;if(!draft.prep)delete draft.prep;
+  draft.img=pics[0]||"img/mark.png";if(pics.length>1)draft.gallery=pics.slice();else delete draft.gallery;
+  if(draft.special==="cuneiform"){draft.layoutPrices={"Plaque":Math.max(0,+$("#e_lpP").value||0),"Desk stand":Math.max(0,+$("#e_lpD").value||0)};draft.perGram=Math.max(0,+$("#e_pg").value||250);draft.infill=Math.min(100,Math.max(5,+$("#e_inf").value||15))}
+  const i=D.products.findIndex(p=>p.id===draft.id);if(i>=0)D.products[i]=draft;else D.products.unshift(draft);
+  editId=null;markDirty();renderAdmin();toast("تم. اضغط «حفظ ونشر» حتى تظهر للزبائن");
+}
+const picSrc=u=>previews[u]||imgOk(u);
+function renderPics(){
+  const box=$("#e_pics");if(!box)return;
+  box.innerHTML=pics.map((u,i)=>`<div class="pic${i?"":" main"}"><img src="${esc(picSrc(u))}" alt="صورة ${i+1}"><span class="pnum">${i?i+1:"الرئيسية"}</span>
+   <div class="pbtns"><button type="button" data-a="picR" data-i="${i}" aria-label="قدّم الصورة"${i?"":" disabled"}>→</button><button type="button" data-a="picL" data-i="${i}" aria-label="أخّر الصورة"${i<pics.length-1?"":" disabled"}>←</button>${i?`<button type="button" data-a="picMain" data-i="${i}" aria-label="خليها الرئيسية" title="خليها الرئيسية">★</button>`:""}<label title="استبدال الصورة" aria-label="استبدال الصورة">⟳<input type="file" accept="image/*" data-rep="${i}" hidden></label><button type="button" data-a="picDel" data-i="${i}" aria-label="حذف الصورة" class="pdel"${pics.length>1?"":" disabled"}>×</button></div></div>`).join("");
+}
+async function shrink(file){
+  const bmp=await createImageBitmap(file);const k=Math.min(1,1100/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+}
+async function pickImages(files,at){
+  const list=[...(files||[])].filter(f=>f.type.startsWith("image/"));if(!list.length)return;
+  let bad=0;
+  for(const f of list){
+    try{const blob=await shrink(f);const path="img/u-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+".jpg";blobs[path]=blob;previews[path]=URL.createObjectURL(blob);
+      if(at!=null){pics[at]=path;at=null}else pics.push(path)}catch(e){bad++}
+  }
+  if(pics.length>1&&pics[0]==="img/mark.png")pics.shift();
+  renderPics();if(bad)toast("ما كدرت أقرا "+bad+" صورة، جرّب صور ثانية")
+}
+function tCats(){
+  $("#tabBody").innerHTML=`<div class="cgrid" style="gap:20px"><div class="ed"><h2 style="font-size:22px">الأقسام</h2><div class="chiped">${D.cats.map((c,i)=>`<span>${esc(c)} <span class="note">(${D.products.filter(p=>p.cat===c).length})</span><button data-a="delCat" data-i="${i}" aria-label="حذف">×</button></span>`).join("")}</div>
+   <div class="inl"><input id="newCat" placeholder="اسم قسم جديد"><button class="btn p" data-a="addCat">إضافة</button></div><p class="note" style="margin:0">ما تكدر تحذف قسم بيه منتجات، انقلها لقسم ثاني أولاً.</p></div>
+   <div class="ed"><h2 style="font-size:22px">ألوان الخامات</h2><div class="chiped">${Object.entries(D.colors).map(([n,h])=>`<span><i style="width:16px;height:16px;border-radius:50%;background:${hex(h)};border:1px solid rgba(0,0,0,.2)"></i>${esc(n)}<button data-a="delCol" data-n="${esc(n)}" aria-label="حذف">×</button></span>`).join("")}</div>
+   <div class="inl"><input id="newColN" placeholder="اسم اللون، مثلاً ذهبي"><input id="newColH" type="color" value="#c9a227" style="flex:none;width:60px;padding:4px"><button class="btn p" data-a="addCol">إضافة</button></div></div></div>`;
+}
+function tFees(){
+  $("#tabBody").innerHTML=`<div class="ed"><div class="row3"><label>سعر موحد لكل المحافظات<input id="allFee" type="number" min="0" step="250" placeholder="مثلاً 6000"></label><div style="align-self:end"><button class="btn g" data-a="applyAllFee">طبّق على الكل عدا بغداد</button></div>
+   <label>توصيل مجاني فوق مبلغ (0 = بدون)<input id="s_free" data-set="freeOver" type="number" min="0" step="1000" value="${+S().freeOver||0}"></label></div></div>
+   <div class="fees">${Object.entries(D.fees).map(([g,f])=>`<label>${esc(g)}<input type="number" min="0" step="250" data-fee="${esc(g)}" value="${+f||0}"></label>`).join("")}</div>`;
+}
+function tSettings(){
+  const s=S();
+  $("#tabBody").innerHTML=`<div class="ed">
+   <label>عنوان الواجهة<input data-set="heroTitle" value="${esc(s.heroTitle)}"></label>
+   <label>نص الواجهة<textarea data-set="heroText">${esc(s.heroText)}</textarea></label>
+   <label>المميزات تحت العنوان (كل سطر ميزة)<textarea data-set="facts">${esc((s.facts||[]).join("\n"))}</textarea></label>
+   <label>مدة التجهيز الافتراضية للمنتجات (تطلع بصفحة كل منتج)<input data-set="prep" value="${esc(s.prep)}" placeholder="مثلاً 1 إلى 2 يوم"></label>
+   <label>شريط إعلان أعلى المتجر (اتركه فارغ لإخفائه)<input data-set="announce" value="${esc(s.announce)}" placeholder="مثلاً: خصم ١٠٪ بمناسبة الجمعة البيضاء"></label>
+   <div class="row2"><label>حساب الإنستغرام (بدون @)<input data-set="insta" dir="ltr" value="${esc(s.insta)}"></label><label>رقم الواتساب بالصيغة الدولية<input data-set="whatsapp" dir="ltr" inputmode="numeric" placeholder="9647701234567" value="${esc(s.whatsapp)}"></label></div>
+   <details style="border:1px solid var(--line);border-radius:14px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">نصوص الواجهة بالإنكليزي</summary><div style="display:grid;gap:12px;margin-top:12px" dir="ltr">
+   <label>English hero title<input data-set="heroTitle_en" value="${esc(s.heroTitle_en)}"></label>
+   <label>English hero text<textarea data-set="heroText_en">${esc(s.heroText_en)}</textarea></label>
+   <label>English features (one per line)<textarea data-set="facts_en">${esc((s.facts_en||[]).join("\n"))}</textarea></label>
+   <label>English announcement bar<input data-set="announce_en" value="${esc(s.announce_en)}"></label></div></details>
+   <label class="tog"><input type="checkbox" data-set="customOn"${s.customOn?" checked":""}>إظهار قسم «طلب تصميم خاص»</label></div>`;
+}
+function tFaq(){
+  $("#tabBody").innerHTML=`<div class="faqed">${D.faq.map((f,i)=>`<div class="ed"><label>السؤال<input data-faq="${i}" data-k="q" value="${esc(f.q)}"></label><label>الجواب<textarea data-faq="${i}" data-k="a">${esc(f.a)}</textarea></label><div class="row2" dir="ltr"><label>Question (English)<input data-faq="${i}" data-k="q_en" value="${esc(f.q_en)}"></label><label>Answer (English)<textarea data-faq="${i}" data-k="a_en">${esc(f.a_en)}</textarea></label></div><div><button class="btn g" data-a="delFaq" data-i="${i}" style="color:#c0283b">حذف السؤال</button></div></div>`).join("")}<div><button class="btn p" data-a="addFaq">+ سؤال جديد</button></div></div>`;
+}
+function tBackup(){
+  $("#tabBody").innerHTML=`<div class="ed"><p style="margin:0">انسخ بيانات المتجر واحفظها عندك، أو الصق نسخة سابقة واسترجعها. الصور ما تنحفظ بالنسخة، تبقى بالمتجر.</p>
+   <textarea id="bk" style="min-height:220px;direction:ltr;font-size:13px">${esc(JSON.stringify(D,null,1))}</textarea>
+   <div class="inl"><button class="btn g" data-a="copyBk">نسخ</button><button class="btn p" data-a="restoreBk">استرجاع من النص</button></div><div class="err" id="bkErr" hidden></div></div>`;
+}
+const sitemapXML=d=>`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${SITE}/</loc></url>\n`+(d.products||[]).filter(p=>!p.hidden&&/^[\w-]+$/.test(p.id)).map(p=>`<url><loc>${SITE}/?p=${p.id}</loc></url>\n`).join("")+`</urlset>\n`;
+async function saveAll(){
+  const btn=$("#saveAll");btn.disabled=true;
+  try{
+    const imgs=Object.entries(blobs).filter(([p])=>JSON.stringify(D).includes(p));let n=0;
+    for(const [p,blob] of imgs){$("#saveMsg").textContent="رفع الصور… "+(++n)+"/"+imgs.length;await putFile(p,await b64(blob),"صورة منتج جديدة")}
+    $("#saveMsg").textContent="جاري الحفظ…";
+    await putFile("data.json",await b64txt(JSON.stringify(D,null,1)),"تحديث بيانات المتجر");
+    const old=Object.fromEntries((saved.products||[]).map(x=>[x.id,x]));
+    const pages=D.products.filter(p=>/^[\w-]+$/.test(p.id)&&(!old[p.id]||stubFor(old[p.id])!==stubFor(p)));let k=0,pf=0;
+    for(const p of pages){$("#saveMsg").textContent="تحديث روابط المنتجات… "+(++k)+"/"+pages.length;try{await putFile("p/"+p.id+".html",await b64txt(stubFor(p)),"رابط منتج: "+p.name)}catch(x){pf++}}
+    const smap=sitemapXML(D);if(smap!==sitemapXML(saved)){try{await putFile("sitemap.xml",await b64txt(smap),"تحديث خريطة الموقع")}catch(x){}}
+    saved=clone(D);blobs={};$("#savebar").classList.remove("on");toast(pf?"انحفظ المتجر، بس "+pf+" رابط منتج ما تحدّث. احفظ مرة ثانية":"تم الحفظ ✓ التعديلات تظهر للزبائن خلال دقيقة تقريباً");
+  }catch(e){
+    $("#saveMsg").textContent=e.status===401||e.status===403?"مفتاح الدخول غير صالح أو منتهي، سجّل خروج وادخل بمفتاح جديد":e.status===409?"صار تعارض، حاول مرة ثانية":"صار خطأ بالحفظ، تأكد من الإنترنت وحاول مرة ثانية";
+  }finally{btn.disabled=false}
+}
+function adminAction(a,t){
+  if(a==="lkCopy"){const u=$("#lkOut").textContent;if(u)copy(u);else toast("اكتب اسم للرابط أولاً");return}
+  const i=+t.dataset.i,id=t.dataset.id,P=D.products;
+  if(a==="logout"){token="";try{localStorage.removeItem("sb3d-gh")}catch(x){}isOwner=false;document.body.classList.remove("owner");renderAdmin();return}
+  if(a==="reloadOrders"){orders=null;ordErr="";tOrders();return}
+  if(a==="goNotify"){tab="notify";renderAdmin();return}
+  if(a==="saveNote"){const id2=t.dataset.id,v=document.querySelector(`[data-in="${CSS.escape(id2)}"]`).value;t.disabled=true;api({action:"update",token,id:id2,internal:v}).then(r=>{t.disabled=false;if(r.ok){const o=orders.find(x=>x.id===id2);if(o)o.internal=v;toast("انحفظت الملاحظة ✓")}else toast("ما انحفظت، حاول مرة ثانية")}).catch(()=>{t.disabled=false;toast("ما انحفظت، حاول مرة ثانية")});return}
+  if(a==="tgSave"||a==="tgTest"||a==="tgOff"){const er=$("#tgErr");er.hidden=true;t.disabled=true;
+    api(a==="tgSave"?{action:"tgSave",token,tgToken:$("#tgTok").value.trim()}:{action:a,token}).then(r=>{t.disabled=false;
+      if(a==="tgSave"){if(r.ok){tgOn=true;toast("انربطت الإشعارات ✓ شوف التلكرام");tNotify()}else{er.textContent=r.error==="need_start"?`افتح البوت @${r.bot} بالتلكرام واضغط Start، وبعدها اضغط «ربط» مرة ثانية.`:"مفتاح البوت غير صحيح";er.hidden=false}}
+      else if(a==="tgTest")toast(r.ok?"انرسلت رسالة التجربة ✓":"ما انرسلت، تأكد من الربط");
+      else{tgOn=false;tNotify();toast("توقفت الإشعارات")}}).catch(()=>{t.disabled=false;er.textContent="ما كدرت أوصل للخادم";er.hidden=false});return}
+  if(a==="waSend"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;const st=waSel[id]||o.status,num=waNum(o.phone);
+    if(num.length<10){toast("رقم الزبون مو صحيح");return}
+    window.open("https://wa.me/"+num+"?text="+encodeURIComponent(waFill(waTpl(st),o)),"_blank","noopener");
+    waMark(id,st);if(waAsk===id)waAsk=null;tOrders();return}
+  if(a==="waReset"){const st=t.dataset.st;if(S().waTpl)delete S().waTpl[st];markDirty();tNotify();return}
+  if(a==="oeOpen"){oEdit=id;tOrders();document.querySelector(`[data-oe="${CSS.escape(id)}"]`)?.scrollIntoView({block:"center"});return}
+  if(a==="oeCancel"){oEdit=null;tOrders();return}
+  if(a==="oeSave"){oeSave(id,t);return}
+  if(a==="rcpt"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;
+    if(!window.Rcpt){toast("ما تحمّل ملف الوصل، حدّث الصفحة");return}
+    const base=location.origin+location.pathname.replace(/[^/]*$/,""),ins=S().insta||"sindbad3d";
+    const st={logo:base+"img/logo-r.png",insta:ins,phone:S().whatsapp,site:location.host,qr:"https://instagram.com/"+ins};
+    const bad=Rcpt.check(o,st);if(bad){toast(bad,6000);return}
+    if(!Rcpt.open(o,st))toast("المتصفح منع النافذة، اسمح بالنوافذ المنبثقة");return}
+  if(a==="czFile"){czDownload(t.dataset.code,t);return}
+  if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
+  if(a==="picMain"){const [x]=pics.splice(i,1);pics.unshift(x);renderPics();return}
+  if(a==="picL"){if(i<pics.length-1)[pics[i],pics[i+1]]=[pics[i+1],pics[i]];renderPics();return}
+  if(a==="picR"){if(i>0)[pics[i],pics[i-1]]=[pics[i-1],pics[i]];renderPics();return}
+  if(a==="picDel"){if(pics.length>1){pics.splice(i,1);renderPics()}return}
+  if(a==="newProd"){editId="new";renderAdmin();return}
+  if(a==="edit"){editId=id;renderAdmin();return}
+  if(a==="cancelEdit"){editId=null;renderAdmin();return}
+  if(a==="applyProd"){applyProd();return}
+  if(a==="up"&&i>0)[P[i-1],P[i]]=[P[i],P[i-1]];
+  else if(a==="down"&&i<P.length-1)[P[i+1],P[i]]=[P[i],P[i+1]];
+  else if(a==="toggleHide"){const p=byId(id);p.hidden=!p.hidden}
+  else if(a==="del"){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="متأكد؟";return}D.products=P.filter(p=>p.id!==id)}
+  else if(a==="addCat"){const v=$("#newCat").value.trim();if(!v||D.cats.includes(v))return;D.cats.push(v)}
+  else if(a==="delCat"){const c=D.cats[i];if(P.some(p=>p.cat===c)){toast("بالقسم منتجات، انقلها أولاً");return}D.cats.splice(i,1)}
+  else if(a==="addCol"){const n=$("#newColN").value.trim();if(!n)return;D.colors[n]=$("#newColH").value}
+  else if(a==="delCol"){const n=t.dataset.n;delete D.colors[n];P.forEach(p=>p.colors=(p.colors||[]).filter(c=>c!==n))}
+  else if(a==="applyAllFee"){const v=+$("#allFee").value;if(!(v>=0)||$("#allFee").value==="")return;Object.keys(D.fees).forEach(g=>{if(g!=="بغداد")D.fees[g]=v})}
+  else if(a==="addFaq")D.faq.push({q:"سؤال جديد",a:""});
+  else if(a==="delFaq")D.faq.splice(i,1);
+  else if(a==="copyBk"){copy($("#bk").value);return}
+  else if(a==="restoreBk"){try{const n=JSON.parse($("#bk").value);if(!n.products||!n.settings||!n.fees)throw 0;D=n;toast("تم الاسترجاع، اضغط «حفظ ونشر»")}catch(x){const e=$("#bkErr");e.textContent="النص مو نسخة صحيحة من بيانات المتجر";e.hidden=false;return}}
+  else return;
+  markDirty();renderAdmin();
+}
+const srcName=k=>k&&k[0]==="#"?"🔗 رابط: "+k.slice(1):k;
+function vFunnel(r){const f=r.funnel;if(!f)return "";
+  const st=[["دخلوا المتجر",f.visit],["شافوا منتج",f.view],["أضافوا للسلة",f.add],["بدوا بإتمام الطلب",f.checkout],["أكملوا الطلب",f.order]],m=Math.max(1,f.visit);
+  let worst=-1,wd=0;for(let i=1;i<st.length;i++){const a=st[i-1][1],d=a?1-st[i][1]/a:0;if(a>=3&&d>wd){wd=d;worst=i}}
+  const tips=["","أغلب الزوار ما يفتحون منتج. جرّب صور واجهة أوضح أو منتجات مميزة بالأعلى.","يشوفون المنتجات بس ما يضيفوها للسلة. راجع الأسعار والصور والوصف.","يضيفون للسلة بس ما يبدون الطلب. ممكن رسوم التوصيل عالية.","يبدون الطلب وما يكمّلوه. ممكن الفورم طويل أو يترددون قبل التأكيد."];
+  return `<div class="ed"><h3 style="font-size:17px">🧭 رحلة الزبون (من يدخل لحد ما يطلب)</h3><div class="vlist">${st.map(([n,v],i)=>`<div class="vrow"><span>${i+1}. ${n}</span><b>${nf(v)} <small>· ${Math.round(v/m*100)}%</small></b><em><i style="width:${v/m*100}%"></i></em></div>`).join("")}</div>
+  ${worst>0&&wd>=.5?`<p style="margin:0;background:var(--soft);border-radius:12px;padding:10px 12px">⚠️ أكبر خسارة بين «${st[worst-1][0]}» و«${st[worst][0]}» (${Math.round(wd*100)}% ما كمّلوا). ${tips[worst]}</p>`:""}
+  <p class="note" style="margin:0">${nf(f.orders)} طلب متجر و${nf(f.custom)} طلب تصميم خاص من الموقع بهاي الفترة.</p></div>`}
+function vLinkMaker(){return `<details style="border:1px solid var(--line);border-radius:14px;padding:10px 14px"><summary style="cursor:pointer;font-weight:600">🔗 سوّي رابط خاص لكل منشور أو ستوري</summary>
+  <p class="note" style="margin:8px 0">اكتب اسم قصير للمنشور (حروف إنكليزية أو أرقام)، وحط الرابط بالستوري أو البايو. بعدين يطلع هنا كم زائر وكم طلب جابلك.</p>
+  <div class="inl"><input id="lkName" dir="ltr" placeholder="reel-clock" maxlength="40"><button class="btn g" data-a="lkCopy" type="button">نسخ الرابط</button></div><p id="lkOut" dir="ltr" style="margin:8px 0 0;font-size:14px;word-break:break-all;color:var(--sea)"></p></details>`}
+const WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const hr12=h=>h===0?"12 بالليل":h<12?h+" الصبح":h===12?"12 الظهر":(h-12)+(h<17?" العصر":" بالليل");
+const pgName=id=>id==="home"?"الصفحة الرئيسية":(D&&byId(id)?byId(id).name:id);
+const nf=n=>(+n||0).toLocaleString("en");
+async function loadVisits(force){if(vData[vDays]&&!force)return tVisits();vErr="";const d=vDays;
+  try{const r=await api({action:"stats",token,days:d});if(r.ok)vData[d]=r;else vErr=r.error==="unknown"?"setup":r.error==="auth"?"المفتاح ما عنده صلاحية":"ما كدرت أجيب الإحصائيات"}catch(e){vErr="ما كدرت أوصل للخادم، تأكد من الإنترنت"}
+  if(tab==="visits"&&document.body.classList.contains("admin"))tVisits()}
+function vBars(arr,lbl,tip,every,peak){const m=Math.max(1,...arr);return `<div class="vbars">${arr.map((v,i)=>`<button data-vtip="${esc(tip(i,v))}" aria-label="${esc(tip(i,v))}"${peak&&v===m&&v>0?' class="pk"':""}><i style="height:${v?Math.max(2,v/m*100):0}%"></i></button>`).join("")}</div><div class="vlbl">${arr.map((v,i)=>`<span>${i%every===0?esc(lbl(i)):""}</span>`).join("")}</div><p class="vcap">اضغط على أي عمود حتى تشوف رقمه</p>`}
+function vList(rows,total){const m=Math.max(1,...rows.map(r=>r[1]));return rows.length?`<div class="vlist">${rows.map(([n,v,u])=>`<div class="vrow"><span>${esc(n)}</span><b>${nf(v)} <small>${typeof u==="string"?u:u!=null?"· "+nf(u)+" زائر":total?"· "+Math.round(v/total*100)+"%":""}</small></b><em><i style="width:${v/m*100}%"></i></em></div>`).join("")}</div>`:`<p class="note">ماكو بيانات بعد</p>`}
+function tVisits(){
+  const b=$("#tabBody");if(!b)return;const r=vData[vDays];
+  const chips=`<div class="inl" style="margin-bottom:14px">${[[1,"اليوم"],[7,"7 أيام"],[30,"30 يوم"],[90,"3 أشهر"]].map(([d,l])=>`<button class="chip" data-vdays="${d}" aria-pressed="${d===vDays}">${l}</button>`).join("")}<button class="btn g" data-a="reloadVisits" style="height:42px">تحديث</button></div>`;
+  if(vErr==="setup"){b.innerHTML=chips+`<div class="ed"><h2 style="font-size:22px">عدّاد الزوار يحتاج تفعيل</h2><p style="margin:0">لازم تحدّث سكربت الطلبات (Google Apps Script) مرة وحدة حتى يبدي يحسب الزوار. الخطوات موجودة بالمحادثة ويه Claude.</p></div>`;return}
+  if(vErr){b.innerHTML=chips+`<p class="err">${esc(vErr)}</p>`;return}
+  if(!r){b.innerHTML=chips+`<p class="note">جاري تحميل الإحصائيات…</p>`;loadVisits();return}
+  const ph=r.hours.indexOf(Math.max(...r.hours)),pw=r.weekdays.indexOf(Math.max(...r.weekdays));
+  const days=r.days,ev=days.length>14?Math.ceil(days.length/7):1;
+  b.innerHTML=chips+`<div class="vkpi"><div><b>${nf(r.visitors)}</b><span>زائر</span></div><div><b>${nf(r.views)}</b><span>مشاهدة صفحة</span></div><div><b>${nf(r.today)}</b><span>زائر اليوم</span></div><div><b>${nf(r.online)}</b><span>متواجد هسه (آخر 30 دقيقة)</span></div></div>
+  ${r.views?`<p style="margin:14px 0">🔥 أكثر وقت يدخلون بيه: <b>${hr12(ph)}</b>${vDays>1?` · أكثر يوم: <b>${WD[pw]}</b>`:""}</p>`:`<p class="note" style="margin:14px 0">ماكو زيارات بهاي الفترة بعد. زياراتك انت ما تنحسب.</p>`}
+  ${vDays>1?`<div class="ed vchart"><h3>الزوار كل يوم</h3>${vBars(days.map(d=>d.u),i=>days[i].d.slice(5).replace("-","/"),(i,v)=>days[i].d+" — "+nf(v)+" زائر، "+nf(days[i].v)+" مشاهدة",ev)}</div>`:""}
+  <div class="ed vchart"><h3>الزيارات حسب الساعة <small class="note">(توقيت بغداد)</small></h3>${vBars(r.hours,i=>String(i),(i,v)=>"الساعة "+hr12(i)+" — "+nf(v)+" مشاهدة",3,1)}</div>
+  ${vDays>1?`<div class="ed vchart"><h3>الزيارات حسب أيام الأسبوع</h3>${vBars([6,0,1,2,3,4,5].map(i=>r.weekdays[i]),i=>WD[[6,0,1,2,3,4,5][i]].replace("ال",""),(i,v)=>WD[[6,0,1,2,3,4,5][i]]+" — "+nf(v)+" مشاهدة",1,1)}</div>`:""}
+  ${vFunnel(r)}
+  <div class="ed"><h3 style="font-size:17px">أكثر المنتجات زيارة</h3>${vList(r.pages.map(p=>[pgName(p.p),p.v,`· ${nf(p.u)} زائر${p.p!=="home"?` · <span style="color:var(--sea)">${nf(p.a||0)} أضاف للسلة</span>`:""}`]))}
+   <p class="note" style="margin:0">منتج عليه زيارات هواية بس قليل ينضاف للسلة؟ غالباً يحتاج سعر أو صور أحسن.</p></div>
+  ${r.abandoned?`<div class="ed"><h3 style="font-size:17px">🛒 سلات متروكة: ${nf(r.abandoned.n)}</h3><p class="note" style="margin:0">زوار أضافوا منتجات للسلة وما كمّلوا الطلب. هاي المنتجات اللي بقت بسلاتهم:</p>${vList(r.abandoned.items.map(x=>[pgName(x.k),x.v," زائر"]))}</div>`:""}
+  <div class="ed"><h3 style="font-size:17px">منين جاي الزوار</h3>${vList(r.refs.map(x=>[srcName(x.k),x.v,`· ${Math.round(x.v/Math.max(1,r.visitors)*100)}%${x.o!=null?` · <span style="color:var(--sea)">${nf(x.o)} طلب</span>`:""}`]))}
+   <p class="note" style="margin:0">النسبة من عدد الزوار، والطلبات اللي أكملوها زوار جاوا من هذا المصدر.</p>${vLinkMaker()}</div>
+  ${r.noResults?`<div class="ed"><h3 style="font-size:17px">🔍 بحثوا عن شي وما لكوه</h3>${r.noResults.length?vList(r.noResults.map(x=>[x.k,x.v," مرة"])):`<p class="note" style="margin:0">ماكو بحث بدون نتيجة بهاي الفترة.</p>`}<p class="note" style="margin:0">هاي كلمات كتبوها الزوار بالبحث وما طلع إلهم منتج. فكرة لمنتجات جديدة.</p></div>`:""}
+  ${r.orderGov?`<div class="ed"><h3 style="font-size:17px">📦 الطلبات حسب المحافظة</h3>${vList(r.orderGov.map(x=>[x.k,x.v,`· ${nf(x.t)} د.ع`]))}<p class="note" style="margin:0">من جدول الطلبات، بدون الطلبات الملغية.</p></div>
+  <div class="ed vchart"><h3>ساعات الطلب <small class="note">(متى يطلبون، توقيت بغداد)</small></h3>${vBars(r.orderHours,i=>String(i),(i,v)=>"الساعة "+hr12(i)+" — "+nf(v)+" طلب",3,1)}</div>`:""}
+  ${r.cune?`<div class="ed"><h3 style="font-size:17px">𒀭 مصمم الاسم بالمسماري</h3><div class="vkpi" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${nf(r.cune.open)}</b><span>فتحوا المصمم</span></div><div><b>${nf(r.cune.add)}</b><span>أضافوا لوحة للسلة</span></div><div><b>${r.cune.open?Math.round(r.cune.add/r.cune.open*100):0}%</b><span>نسبة الإضافة</span></div></div>${r.cune.picks.length?`<b style="font-size:14px">أكثر الاختيارات</b>${vList(r.cune.picks.map(x=>[x.k,x.v," مرة"]))}`:""}</div>`:""}
+  ${r.lang?`<div class="ed"><h3 style="font-size:17px">🌐 اللغة</h3>${vList([["عربي",Math.max(0,r.visitors-r.lang.en)],["English",r.lang.en]],r.visitors)}<p class="note" style="margin:0">${nf(r.lang.switched)} زائر بدّل للإنكليزي بنفسه من زر EN.</p></div>`:""}
+  <div class="ed"><h3 style="font-size:17px">الأجهزة</h3>${vList(r.devs.map(x=>[x.k,x.v]),r.visitors)}</div>`;
+}
+document.addEventListener("click",e=>{const t=e.target;
+  const bar=t.closest&&t.closest("[data-vtip]");if(bar){const c=bar.closest(".vchart");c.querySelectorAll("[aria-pressed]").forEach(x=>x.removeAttribute("aria-pressed"));bar.setAttribute("aria-pressed","true");c.querySelector(".vcap").textContent=bar.dataset.vtip;return}
+  const ch=t.closest&&t.closest("[data-vdays]");if(ch){vDays=+ch.dataset.vdays;vErr="";tVisits();return}
+  if(t.closest&&t.closest('[data-a="reloadVisits"]')){e.stopPropagation();vData[vDays]=null;vErr="";tVisits();loadVisits(true)}},true);

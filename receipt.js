@@ -28,7 +28,7 @@ function words(n){n=Math.round(+n||0);if(!n)return"صفر";const p=[];
 /* ---- order.items text -> rows {name, info, qty, line} ---- */
 function parseItems(o){
   const rows=[];
-  String(o.items||"").split("\n").map(s=>s.trim()).filter(Boolean).forEach(l=>{
+  String(o.items||"").split("\n").map(s=>s.trim()).filter(l=>l&&!l.startsWith("📎")).forEach(l=>{
     const m=l.match(/^[•\-*·]\s*(.+?)\s*[×x]\s*(\d+)(.*)$/);
     if(m){let rest=m[3]||"",line=0;
       const pm=rest.match(/=\s*([\d,٬.٠-٩]+)\s*(?:د\.?\s*ع\.?|IQD)?\s*$/);

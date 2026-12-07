@@ -1,7 +1,7 @@
 {
  "settings": {
   "insta": "sindbad3d",
-  "whatsapp": "",
+  "whatsapp": "9647828272523",
   "freeOver": 75000,
   "heroTitle": "نحوّل فكرتك لواقع… طبقة فوق طبقة",
   "heroText": "منتجات مطبوعة بالطباعة ثلاثية الأبعاد: ساعات حائط، مقالم، ميداليات، ألعاب وهدايا، وكل شي تتخيله نطبعه إلك حسب الطلب.",
@@ -19,7 +19,9 @@
    "Cash on delivery",
    "Colours of your choice"
   ],
-  "announce_en": ""
+  "announce_en": "",
+  "prep": "1 إلى 2 يوم",
+  "prep_en": "1–2 days"
  },
  "fees": {
   "بغداد": 5000,
