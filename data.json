@@ -64,6 +64,33 @@
  },
  "products": [
   {
+   "id": "iraq-map",
+   "name": "خارطة العراق بألوان العلم ونهري دجلة والفرات",
+   "cat": "هدايا ومناسبات",
+   "price": 10000,
+   "oldPrice": 0,
+   "img": "img/iraq-map.jpg",
+   "tag": "جديد",
+   "desc": "قطعة من العراق بين ايديك 🇮🇶\nخارطة العراق مطبوعة بطابعة ثري دي بألوان العلم (أحمر، أبيض، أسود)، ونهرا دجلة والفرات بارزين باللون الأزرق. تعلّگها عالحايط أو تحطها بالمكتب، أو تنطيها هدية.\n\nالقياسات:\n27.6 سم عرض × 28 سم طول\nالسمك 5 ملم (والأنهار بارزة 1.4 ملم)\nتتكون من 3 قطع تتركب ويا بعض بسهولة وبدون لاصق.",
+   "colors": [],
+   "options": [],
+   "customLabel": "",
+   "featured": true,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796683320260,
+   "name_en": "Iraq Map in Flag Colours with the Tigris & Euphrates",
+   "desc_en": "A piece of Iraq in your hands 🇮🇶\nA 3D-printed map of Iraq in the flag colours (red, white, black), with the Tigris and Euphrates raised in blue. Hang it on the wall, put it on your desk, or give it as a gift.\n\nSize:\n27.6 cm wide × 28 cm tall\n5 mm thick (rivers raised 1.4 mm)\nMade of 3 pieces that fit together easily, no glue needed.",
+   "tag_en": "New",
+   "customLabel_en": "",
+   "options_en": [],
+   "size": "27.6 × 28 سم",
+   "size_en": "27.6 × 28 cm",
+   "gallery": [
+    "img/iraq-map.jpg"
+   ]
+  },
+  {
    "id": "iqplate",
    "name": "ميدالية لوحة سيارة عراقية برقمك",
    "cat": "السيارات",
