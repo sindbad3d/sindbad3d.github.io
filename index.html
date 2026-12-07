@@ -481,10 +481,35 @@ function renderStatic(){
   $("#faqList").innerHTML=D.faq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
   if(cat!=="الكل"&&!D.cats.includes(cat))cat="الكل";
 }
+/* ===== search that forgives spelling: مقله = مقلمة, ساعه = ساعة/ساعات, اسم = إسم =====
+   Arabic letters are normalised (أإآ→ا، ة→ه، ى→ي، ؤ→و، ئ→ي، no tashkeel/tatweel, no "ال"),
+   then every word of the search must match a word of the product exactly, as a part of it,
+   or with one letter different (two for long words) in the name or category. Best matches (in the name) come first. */
+const arNorm=t=>String(t||"").toLowerCase().replace(/[ً-ٰٟـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+  .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const stem=w=>w.length>4&&w.startsWith("ال")?w.slice(2):w.length>5&&/^(وال|بال|لل)/.test(w)?w.slice(w.startsWith("لل")?2:3):w;
+const words=t=>arNorm(t).split(" ").filter(Boolean).map(stem);
+function editDist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()],pp=null;
+  for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v;if(v<lo)lo=v}if(lo>max)return max+1;pp=p;p=c}return p[b.length]}
+const sfx=w=>w.length>=5&&/(ات|ين|ون)$/.test(w)?w.slice(0,-2):w.length>=4&&w.endsWith("ه")?w.slice(0,-1):w;   // ساعات/ساعه → ساع
+function wordHit(qw,list,fz=true){let best=0;const qs=sfx(qw),n=qw.length,m=qs.length,tol=m>=7?2:m>=4?1:0;
+  for(const w of list){if(w===qw||sfx(w)===qs)return 3;
+    if(n<=2?w.startsWith(qw):w.includes(qw)||(m>=3&&m<n&&w.includes(qs))){best=Math.max(best,2.5);continue}
+    if(!fz||!tol||(m<=4&&w[0]!==qw[0]))continue;                       // short words: first letter must match, to avoid noise
+    const ws=sfx(w);
+    if(editDist(qs,ws,tol)<=tol||(ws.length>qs.length&&editDist(qs,ws.slice(0,m),tol)<=tol))best=Math.max(best,1.5)}
+  return best}
+const sIdx=new WeakMap();
+function sDoc(p){let d=sIdx.get(p);if(!d){const en=(D.en||{}).cats||{};d={n:words(p.name+" "+(p.name_en||"")),c:words([p.cat,en[p.cat],p.tag].join(" ")),o:words([p.desc,p.desc_en,p.size].join(" "))};sIdx.set(p,d)}return d}
+function searchList(list,term){const qs=words(term);if(!qs.length)return list;
+  const scored=list.map(p=>{const d=sDoc(p);let all=true,sc=0;for(const w of qs){const h=Math.max(wordHit(w,d.n)*2,wordHit(w,d.c),wordHit(w,d.o,false)*.8);if(!h)all=false;sc+=h}return {p,sc,all}});
+  let hits=scored.filter(x=>x.all);if(!hits.length&&qs.length>1)hits=scored.filter(x=>x.sc>0);   // several words, none matches all: show the closest
+  return hits.sort((a,b)=>b.sc-a.sc).map(x=>x.p)}
 function renderGrid(){
   if(!D)return;
-  const qq=q.trim().toLowerCase();
-  let list=visible().filter(p=>(cat==="الكل"||p.cat===cat)&&(!qq||(p.name+" "+p.cat+" "+p.desc+" "+(p.name_en||"")+" "+(p.desc_en||"")+" "+((D.en||{}).cats||{})[p.cat]).toLowerCase().includes(qq)));
+  let list=visible().filter(p=>cat==="الكل"||p.cat===cat);
+  if(q.trim())list=searchList(list,q);
   if(sort==="low")list.sort((a,b)=>a.price-b.price);
   if(sort==="high")list.sort((a,b)=>b.price-a.price);
   if(sort==="new")list.sort((a,b)=>(b.added||0)-(a.added||0));
