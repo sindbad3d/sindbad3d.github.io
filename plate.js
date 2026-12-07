@@ -8,7 +8,7 @@ const TYPES = [["private","خصوصي","Private","#ffffff"],["taxi","أجرة","
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 const FONT = "Barlow Condensed";
 // geometry (mm) — total length 65 incl. the key-ring lug
-const G = { W: 56, H: 12.5, R: 1.6, frame: 0.9, band: 6.2, div: 0.55, lugR: 5, lugC: 4, hole: 2, fil: 1.25, base: 2.2, top: 1.0, PX: 20 };
+const G = { W: 56, H: 12.5, R: 1.6, frame: 0.9, band: 6.2, div: 0.55, lugR: 5, lugC: 4, hole: 2, fil: 1.25, base: 2.2, top: 1.0, relief: 0.8, PX: 20 };
 const defaults = { gov: "11", letter: "A", num: "12345", type: "private" };
 const typeOf = t => TYPES.find(x => x[0] === t) || TYPES[0];
 const govOf = g => GOVS.find(x => x[0] === g) || GOVS[0];
@@ -92,7 +92,8 @@ function build(p0, colors) {
     build(_, M) {
       const B = paint(p, "base"), T = paint(p, "top"), z1 = G.base, z2 = G.base + G.top;
       L.gridBoxes(M.P(0), B.grids.black, B.ox, B.oy, 0, z1);
-      L.gridBoxes(M.P(0), T.grids.black, T.ox, T.oy, z1, z2);
+      // black letters, frame, divider and lug stand proud of the white face by G.relief
+      L.gridBoxes(M.P(0), T.grids.black, T.ox, T.oy, z1, z2 + G.relief);
       L.gridBoxes(M.P(1), T.grids.white, T.ox, T.oy, z1, z2);
       L.gridBoxes(M.P(2), T.grids.band, T.ox, T.oy, z1, z2);
     }
@@ -108,7 +109,7 @@ async function files(p0) {
   const out = [[base + ".3mf", L.threemf(m.parts, "Sindbad3D plate " + label(p))], [base + "_all-parts.stl", L.stl(m.parts)]];
   m.parts.forEach(q => out.push([`${base}_${q.name.toLowerCase()}.stl`, L.stl([q])]));
   const slots = m.parts.map((q, i) => `${i + 1}: ${q.name} ${q.color}`).join("\n");
-  out.push(["README.txt", `Sindbad3D — Iraqi plate keychain\nPlate: ${label(p)}\nGovernorate: ${g[2]} (${g[0]})\nType: ${t[2]}\nSize: ${m.size.map(v => v.toFixed(1)).join(" x ")} mm\n\nFilament slots in ${base}.3mf:\n${slots}\n\nPrint flat as it opens, no supports, 0.2 mm layers (0.12 mm for sharper letters), 100% top layers.\nColour changes happen only in the top 1 mm.\n`]);
+  out.push(["README.txt", `Sindbad3D — Iraqi plate keychain\nPlate: ${label(p)}\nGovernorate: ${g[2]} (${g[0]})\nType: ${t[2]}\nSize: ${m.size.map(v => v.toFixed(1)).join(" x ")} mm\n\nFilament slots in ${base}.3mf:\n${slots}\n\nPrint flat as it opens, no supports, 0.2 mm layers (0.12 mm for sharper letters), 100% top layers.\nColour changes happen only in the top 1 mm; black letters and frame are raised 0.8 mm above the white face.\n`]);
   return { name: base + ".zip", data: L.zip(out), size: m.size };
 }
 // order line <-> params ("اللوحة: 11 A 12345 · النوع: خصوصي")
