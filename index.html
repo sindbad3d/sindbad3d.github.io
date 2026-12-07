@@ -443,7 +443,7 @@ body.admin .toast{bottom:90px}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="cuneiform.js?v=5"></script>
+<script src="cuneiform.js?v=6"></script>
 <script>
 
 const $=s=>document.querySelector(s);
@@ -580,7 +580,7 @@ function galWatch(){if(gObs)gObs.disconnect();const tr=$("#gtrack");gObs=new Int
 /* ===== cuneiform name plate customiser ===== */
 let cz=null;
 const CZ_DET=[["Man \u{12079}","رجل 𒁹"],["Woman \u{122A9}","امرأة 𒊩"],["None","بدون علامة"]];
-const CZ_LAY=[["Desk stand","حامل مكتب (18×10 سم)"],["Plaque","لوحة باب / جدارية (20×10 سم)"]];
+const CZ_LAY=[["Desk stand","حامل مكتب (20×10 سم)"],["Plaque","لوحة باب / جدارية (20×10 سم)"]];
 const CZ_SIZE=[[12,"صغير"],[16,"وسط"],[22,"كبير"]];
 const CZ_UNDER=[["Name","نعم"],["None","لا"]];
 const CZ_COMBO=[["أبيض","أسود","بسيط وعصري"],["أسود","أصفر","فخم وكلاسيكي"],["أزرق","أصفر","ألوان بوابة عشتار"],["أسود","أبيض","رسمي للمكاتب"],["وردي","أبيض","للبنات والأطفال"],["أبيض","أزرق","هادئ للبيوت"]];
@@ -642,7 +642,7 @@ function czClick(t){
     if(!cz.model||cz.busy&&$("#czp").textContent==="…")return;er.hidden=true;
     const th=document.createElement("canvas");th.width=th.height=200;const g=th.getContext("2d");g.fillStyle="#1b1e22";g.fillRect(0,0,200,200);Cune.draw(th,cz.model,{yaw:-0.45,pitch:0.45,zoom:1.2},{});
     let thumb="";try{thumb=th.toDataURL("image/jpeg",0.7)}catch(e){}
-    const s=cz.size,info=[`القراءة: ${cz.reading.replace(/^[ᵐᶠ]/,"")}`,`العلامة: ${czLab(CZ_DET,cz.prm.det)}`,`الحجم: ${cz.prm.layout==="Plaque"?"20×10 سم":"18×10 سم"}`,`الاسم تحته: ${czLab(CZ_UNDER,cz.prm.under)}`,`الوزن ≈ ${Math.round(cz.g)} غ`,`المقاس ${s[0].toFixed(0)}×${s[1].toFixed(0)}×${s[2].toFixed(0)} ملم`].join(" · ");
+    const s=cz.size,info=[`القراءة: ${cz.reading.replace(/^[ᵐᶠ]/,"")}`,`العلامة: ${czLab(CZ_DET,cz.prm.det)}`,`الحجم: ${cz.prm.layout==="Plaque"?"20×10 سم":"20×10 سم"}`,`الاسم تحته: ${czLab(CZ_UNDER,cz.prm.under)}`,`الوزن ≈ ${Math.round(cz.g)} غ`,`المقاس ${s[0].toFixed(0)}×${s[1].toFixed(0)}×${s[2].toFixed(0)} ملم`].join(" · ");
     ev("cz_add",czLab(CZ_LAY,cz.prm.layout)+" · "+cz.c1+" + "+cz.c2);
     addToCart({id:cz.p.id,color:`اللوحة: ${cz.c1} · الكتابة: ${cz.c2}`,opt:czLab(CZ_LAY,cz.prm.layout),text:cz.prm.text.trim(),qty:cz.qty,price:cz.price,thumb,info});closeAll();
   }
@@ -962,7 +962,7 @@ const UI={
 "هذا المنتج مو متوفر حالياً.":"This product isn't available right now.","تصفّح كل المنتجات":"Browse all products","المسار":"Breadcrumb","المتجر":"Store",
 "صمّم لوحتك وشوفها قبل الطلب":"Design your plate and preview it before ordering","شارك المنتج ويا صديق أو زبون":"Share this product with a friend",
 "نسخ الرابط":"Copy link","مشاركة…":"Share…","ممكن يعجبك أيضاً":"You might also like",
-"رجل 𒁹":"Man 𒁹","امرأة 𒊩":"Woman 𒊩","بدون علامة":"No sign","حامل مكتب (18×10 سم)":"Desk stand (18×10 cm)","لوحة باب / جدارية (20×10 سم)":"Door / wall plate (20×10 cm)",
+"رجل 𒁹":"Man 𒁹","امرأة 𒊩":"Woman 𒊩","بدون علامة":"No sign","حامل مكتب (20×10 سم)":"Desk stand (20×10 cm)","لوحة باب / جدارية (20×10 سم)":"Door / wall plate (20×10 cm)",
 "صغير":"Small","وسط":"Medium","كبير":"Large","نعم":"Yes","لا":"No",
 "بسيط وعصري":"Simple and modern","فخم وكلاسيكي":"Classy and classic","ألوان بوابة عشتار":"Ishtar Gate colours","رسمي للمكاتب":"Formal, for offices","للبنات والأطفال":"For girls and kids","هادئ للبيوت":"Calm, for homes",
 "معاينة ثلاثية الأبعاد، اسحب حتى تدوّرها":"3D preview, drag to rotate","اسحب حتى تدوّر اللوحة":"Drag to rotate the plate",
@@ -971,7 +971,7 @@ const UI={
 "الاسم بالعربي تحت المسماري":"Name in Arabic under the cuneiform","الألوان":"Colours","لون اللوحة":"Plate colour","لون الكتابة":"Text colour",
 "ينقرا:":"Reads:","هذا مثال، اكتب اسمك حتى تشوف لوحتك.":"This is an example. Type your name to see your plate.","اكتب الاسم أولاً":"Type the name first",
 "القراءة:":"Reading:","العلامة:":"Sign:","الحجم:":"Size:","الاسم تحته:":"Name underneath:","اللوحة:":"Plate:","الكتابة:":"Text:","اللون:":"Colour:","الاسم:":"Name:","النص:":"Text:",
-"20×10 سم":"20×10 cm","18×10 سم":"18×10 cm","انضاف للسلة ✓":"Added to cart ✓","السلة فارغة.":"Your cart is empty.","تصفّح المنتجات":"Browse products",
+"20×10 سم":"20×10 cm","20×10 سم":"20×10 cm","انضاف للسلة ✓":"Added to cart ✓","السلة فارغة.":"Your cart is empty.","تصفّح المنتجات":"Browse products",
 "المجموع":"Subtotal","مجاني":"Free","الإجمالي":"Total","حذف":"Remove","إتمام الطلب":"Checkout","معلومات التوصيل":"Delivery details",
 "الاسم الكامل":"Full name","المحافظة":"Governorate","العنوان (المنطقة، أقرب نقطة دالة)":"Address (area and nearest landmark)",
 "ملاحظات (اختياري)":"Notes (optional)","لون مختلف، وقت التوصيل…":"A different colour, delivery time…","رجوع":"Back","تأكيد الطلب":"Confirm order",
