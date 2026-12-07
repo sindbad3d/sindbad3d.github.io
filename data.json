@@ -67,7 +67,7 @@
    "id": "pmxdncas7",
    "name": "رأس حفر PDC Drilling Bit بتفاصيل وابعاد حقيقية",
    "cat": "السيارات",
-   "price": 45000,
+   "price": 15000,
    "oldPrice": 60000,
    "img": "img/u-mxdnj989omcw.jpg",
    "tag": "",
@@ -78,11 +78,10 @@
    "options": [
     "3-1/2 إنج",
     "4-1/2 إنج",
-    "6 إنج",
-    "8-1/2 إنج"
+    "6 إنج"
    ],
    "customLabel": "",
-   "featured": false,
+   "featured": true,
    "hidden": false,
    "inStock": true,
    "added": 1796670692503,
@@ -106,7 +105,17 @@
     "img/u-mxdnj99ba8v8.jpg"
    ],
    "optLabel": "القياس",
-   "optLabel_en": "Size"
+   "optLabel_en": "Size",
+   "optPrices": {
+    "3-1/2 إنج": 15000,
+    "4-1/2 إنج": 25000,
+    "6 إنج": 35000
+   },
+   "optOld": {
+    "3-1/2 إنج": 20000,
+    "4-1/2 إنج": 30000,
+    "6 إنج": 50000
+   }
   },
   {
    "id": "pmxcba47c",
