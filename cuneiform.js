@@ -285,8 +285,8 @@ function cuneify(p) {
 const ITEM = { colors: [["Tablet", "#222222"], ["Signs", "#f5d21c"]],
   build(p, M) {
     const B = M.P(0), C = M.P(1), r = cuneify(p), res = 0.2, plaque = p.layout === "Plaque", hw = plaque && p.holes ? 11 : 0;
-    // fixed plate sizes (mm): door/wall plaque and desk stand face; writing is scaled to fill the plate
-    const PLATE = { "Plaque": [200, 100], "Desk stand": [180, 50] }, FIX = p.plate || PLATE[p.layout] || PLATE["Desk stand"];
+    // fixed plate sizes (mm): door/wall plaque and desk stand face (111 mm face at 65° = ~10 cm tall); writing is scaled to fill the plate
+    const PLATE = { "Plaque": [200, 100], "Desk stand": [180, 111] }, FIX = p.plate || PLATE[p.layout] || PLATE["Desk stand"];
     const mk = (cs, ns, maxW) => {
       let Gc = textGrid(r.glyphs || "𒀀", CUNE_FONT, cs, res);
       if (gw(Gc) > maxW) Gc = textGrid(r.glyphs || "𒀀", CUNE_FONT, cs * maxW / gw(Gc) * 0.97, res);
