@@ -465,6 +465,10 @@ const optHTML=p=>!(p.options||[]).length?"":hasOP(p)
   ?`<div><b style="display:block;margin-bottom:6px">${esc(p.optLabel||"القياس")}</b><div class="swatches">${p.options.map(o=>`<button class="sw opt" data-opt="${esc(o)}" aria-pressed="${o===sel.opt}"><span>${esc(o)}</span><small>${money(oPrice(p,o))}</small></button>`).join("")}</div></div>`
   :`<label>${esc(p.optLabel||"النوع")}<select id="m_opt">${p.options.map(o=>`<option>${esc(o)}</option>`).join("")}</select></label>`;
 const hex=v=>/^#[0-9a-f]{3,8}$/i.test(v)?v:"#999";
+/* colour choices of a product: single filament colours (D.colors) + multi-part combos ({n, n_en, c:[head, middle, base]}) */
+const pCols=p=>(p.colors||[]).filter(c=>D.colors[c]).concat((p.combos||[]).filter(k=>k&&k.n).map(k=>k.n));
+const swBg=(p,c)=>{const k=(p.combos||[]).find(x=>x&&x.n===c);if(!k)return hex(D.colors[c]);const h=(k.c||[]).map(hex);if(h.length<2)return h[0]||"#999";
+  return h.length===2?`linear-gradient(135deg,${h[0]} 0 55%,${h[1]} 55%)`:`linear-gradient(135deg,${h[0]} 0 50%,${h[1]} 50% 75%,${h[2]} 75%)`};
 const imgOk=v=>typeof v==="string"&&/^img\/[\w.-]+\.(jpg|jpeg|png|webp)$/i.test(v)?v:"img/mark.png";
 const clone=o=>JSON.parse(JSON.stringify(o));
 let D=null,saved=null,blobs={},previews={};
@@ -539,7 +543,7 @@ const cardHTML=p=>`<article class="card${p.inStock?"":" out"}">
 const modal=$("#modal"),shade=$("#shade"),drawer=$("#drawer");
 let sel={};
 function openProduct(id){
-  const p=byId(id);if(!p)return;ev(p.special==="cuneiform"?"cz_open":"view",id);$("#mbox").classList.remove("cz");cz=null;if(p.special==="cuneiform"&&window.Cune){openCune(p);return}const cols=(p.colors||[]).filter(c=>D.colors[c]);
+  const p=byId(id);if(!p)return;ev(p.special==="cuneiform"?"cz_open":"view",id);$("#mbox").classList.remove("cz");cz=null;if(p.special==="cuneiform"&&window.Cune){openCune(p);return}const cols=pCols(p);
   sel={id,color:cols[0]||"",opt:minOpt(p),qty:1,text:""};
   const pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.map(u=>previews[u]||imgOk(u)):[src(p)]);
   const media=pics.length>1?`<div class="gal"><div class="gtrack" id="gtrack">${pics.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.name)} - صورة ${i+1}" data-gidx="${i}"${i?' loading="lazy"':""}>`).join("")}</div><span class="gcnt" id="gcnt">1 / ${pics.length}</span><button class="gnav gprev" data-g="-1" aria-label="الصورة السابقة">‹</button><button class="gnav gnext" data-g="1" aria-label="الصورة التالية">›</button><div class="gthumbs">${pics.map((u,i)=>`<button data-gi="${i}" aria-label="صورة ${i+1}" aria-current="${!i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div></div>`:`<img src="${esc(pics[0])}" alt="${esc(p.name)}">`;
@@ -547,7 +551,7 @@ function openProduct(id){
    <button class="x" data-close aria-label="إغلاق">×</button>
    <span class="cat note">${esc(p.cat)}</span><h2 style="font-size:26px">${esc(p.name)}</h2>
    <span id="m_price">${priceHTML(p,hasOP(p)?sel.opt:null,22)}</span><p>${esc(p.desc)}</p>${specsHTML(p)}
-   ${cols.length?`<div><b style="display:block;margin-bottom:6px">اللون</b><div class="swatches">${cols.map(c=>`<button class="sw" data-color="${esc(c)}" aria-pressed="${c===sel.color}"><i style="background:${hex(D.colors[c])}"></i>${esc(c)}</button>`).join("")}</div></div>`:`<p class="note">الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.</p>`}
+   ${cols.length?`<div><b style="display:block;margin-bottom:6px">اللون</b><div class="swatches">${cols.map(c=>`<button class="sw" data-color="${esc(c)}" aria-pressed="${c===sel.color}"><i style="background:${swBg(p,c)}"></i>${esc(c)}</button>`).join("")}</div></div>`:`<p class="note">الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.</p>`}
    ${optHTML(p)}
    ${p.customLabel?`<label>${esc(p.customLabel)}<input id="m_text" maxlength="40"></label>`:""}
    ${p.inStock?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="qty" style="margin:0"><button data-mq="1" aria-label="زيادة">+</button><span id="m_q">1</span><button data-mq="-1" aria-label="نقصان">−</button></div><button class="btn p" id="m_add" style="flex:1">أضف للسلة</button></div>`:`<p class="err">نفدت الكمية حالياً. راسلنا بالدايركت حتى نبلغك أول ما يتوفر.</p>`}</div>`;
@@ -571,7 +575,7 @@ function goHome(hash){history.pushState({},"",location.pathname+(hash||""));pRou
 function renderPV(id){
   const p=byId(id),v=$("#pview");
   if(!p||p.hidden){v.innerHTML=`<div class="wrap"><div class="empty" style="margin:30px 0">هذا المنتج مو متوفر حالياً.<br><a class="btn p" href="./" data-home style="margin-top:14px">تصفّح كل المنتجات</a></div></div>`;document.title=baseTitle;return}
-  const cols=(p.colors||[]).filter(c=>D.colors[c]);
+  const cols=pCols(p);
   sel={id:p.id,color:cols[0]||"",opt:minOpt(p),qty:1,text:""};
   const pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.map(u=>previews[u]||imgOk(u)):[src(p)]);
   const cune=p.special==="cuneiform";
@@ -583,7 +587,7 @@ function renderPV(id){
    <span id="m_price">${priceHTML(p,hasOP(p)?sel.opt:null,26)}</span>
    <p>${esc(p.desc)}</p>${specsHTML(p)}
    ${cune?`<button class="btn p" data-cune="${esc(p.id)}">صمّم لوحتك وشوفها قبل الطلب</button>`:`
-   ${cols.length?`<div><b style="display:block;margin-bottom:6px">اللون</b><div class="swatches">${cols.map(c=>`<button class="sw" data-color="${esc(c)}" aria-pressed="${c===sel.color}"><i style="background:${hex(D.colors[c])}"></i>${esc(c)}</button>`).join("")}</div></div>`:`<p class="note" style="margin:0">الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.</p>`}
+   ${cols.length?`<div><b style="display:block;margin-bottom:6px">اللون</b><div class="swatches">${cols.map(c=>`<button class="sw" data-color="${esc(c)}" aria-pressed="${c===sel.color}"><i style="background:${swBg(p,c)}"></i>${esc(c)}</button>`).join("")}</div></div>`:`<p class="note" style="margin:0">الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.</p>`}
    ${optHTML(p)}
    ${p.customLabel?`<label>${esc(p.customLabel)}<input id="m_text" maxlength="40"></label>`:""}
    ${p.inStock?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="qty" style="margin:0"><button data-mq="1" aria-label="زيادة">+</button><span id="m_q">1</span><button data-mq="-1" aria-label="نقصان">−</button></div><button class="btn p" id="m_add" style="flex:1">أضف للسلة</button></div>`:`<p class="err">نفدت الكمية حالياً. راسلنا بالدايركت حتى نبلغك أول ما يتوفر.</p>`}`}
@@ -775,7 +779,7 @@ async function checkToken(){if(!token){isOwner=false;return false}try{const r=aw
 const dirty=()=>JSON.stringify(D)!==JSON.stringify(saved)||Object.keys(blobs).length>0;
 
 /* the owner's admin page lives in admin.js (+ receipt.js) and only loads on #admin, so shoppers don't download it */
-const ADMIN_V="4";let adminP=null;
+const ADMIN_V="5";let adminP=null;
 const loadJS=u=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
 const loadAdmin=()=>adminP||(adminP=Promise.all([loadJS("admin.js?v="+ADMIN_V),window.Rcpt?0:loadJS("receipt.js?v=7").catch(()=>0)]).catch(e=>{adminP=null;throw e}));
 function showAdmin(){const v=$("#adminView");if(typeof renderAdmin!=="function"&&v)v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;
@@ -1057,7 +1061,7 @@ function buildTR(){TR={...UI};if(!D)return;const E=D.en||{},s=D.settings||{},put
   [E.cats,E.colors,E.gov].forEach(o=>Object.entries(o||{}).forEach(([a,b])=>put(a,b)));
   put(s.heroTitle,s.heroTitle_en);put(s.heroText,s.heroText_en);put(s.announce,s.announce_en);put(s.prep,s.prep_en);(s.facts||[]).forEach((f,i)=>put(f,(s.facts_en||[])[i]));
   (D.faq||[]).forEach(f=>{put(f.q,f.q_en);put(f.a,f.a_en)});
-  D.products.forEach(p=>{put(p.name,p.name_en);put(p.desc,p.desc_en);put(p.tag,p.tag_en);put(p.customLabel,p.customLabel_en);put(p.optLabel,p.optLabel_en);put(p.size,p.size_en);put(p.prep,p.prep_en);(p.options||[]).forEach((o,i)=>put(o,(p.options_en||[])[i]))})}
+  D.products.forEach(p=>{put(p.name,p.name_en);(p.combos||[]).forEach(k=>k&&put(k.n,k.n_en));put(p.desc,p.desc_en);put(p.tag,p.tag_en);put(p.customLabel,p.customLabel_en);put(p.optLabel,p.optLabel_en);put(p.size,p.size_en);put(p.prep,p.prep_en);(p.options||[]).forEach((o,i)=>put(o,(p.options_en||[])[i]))})}
 function tr(s){if(TR[s]!=null)return TR[s];for(const [re,f] of RULES){const m=s.match(re);if(m)return f(m)}
   if(s.includes(" · "))return s.split(" · ").map(T).join(" · ");
   const kv=s.match(/^([^:]{1,30}):\s*(.+)$/);if(kv&&TR[kv[1]+":"])return TR[kv[1]+":"]+" "+T(kv[2]);return null}
