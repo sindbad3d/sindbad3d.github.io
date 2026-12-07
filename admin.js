@@ -108,7 +108,7 @@ function tOrders(){
    <select data-st="${esc(o.id)}" aria-label="حالة الطلب">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
    ${oEdit===o.id?oeForm(o):`<div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">محادثة واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
    <div><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>${czBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:isCustom(o)?`<p class="note" style="margin:6px 0 0">بعده ما متسعّر.</p>`:""}${isCustom(o)?`<button class="btn c" data-a="oeOpen" data-id="${esc(o.id)}" style="margin-top:8px;height:40px">✏️ تعديل التفاصيل والسعر</button>`:""}</div></div>`}
-   <div class="inl" style="margin:0 0 10px"><button class="btn c" data-a="rcpt" data-id="${esc(o.id)}" style="height:40px">🧾 طباعة الوصل</button></div>
+   <div class="inl" style="margin:0 0 10px"><button class="btn c" data-a="rcpt" data-id="${esc(o.id)}" style="height:40px">🧾 طباعة الوصل</button>${pdfBtns(o)}</div>
    ${waBox(o)}
    <div class="inl"><input data-in="${esc(o.id)}" value="${esc(o.internal)}" placeholder="ملاحظة داخلية (تشوفها انت بس)"><button class="btn g" data-a="saveNote" data-id="${esc(o.id)}" style="height:46px">حفظ الملاحظة</button></div></article>`).join(""):`<div class="empty">${orders.length?"ماكو طلبات بهذا الفلتر.":"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>`;
 }
@@ -234,6 +234,17 @@ async function saveAll(){
     $("#saveMsg").textContent=e.status===401||e.status===403?"مفتاح الدخول غير صالح أو منتهي، سجّل خروج وادخل بمفتاح جديد":e.status===409?"صار تعارض، حاول مرة ثانية":"صار خطأ بالحفظ، تأكد من الإنترنت وحاول مرة ثانية";
   }finally{btn.disabled=false}
 }
+/* ---- receipt as PDF, sent to the customer's WhatsApp ---- */
+const rcptSt=()=>{const base=location.origin+location.pathname.replace(/[^/]*$/,""),ins=S().insta||"sindbad3d";return {logo:base+"img/logo-r.png",insta:ins,phone:S().whatsapp,site:location.host,qr:"https://instagram.com/"+ins}};
+const pdfs={},pdfBusy={};
+const pdfFile=o=>new File([pdfs[o.id]],"وصل-"+o.id+".pdf",{type:"application/pdf"});
+const pdfMsg=o=>`مرحبا ${o.name||""} 🌸\nهذا وصل طلبك رقم ${o.id} من سندباد ثري دي 🧾\nشكراً لثقتك بينا.`;
+const canShareFiles=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"t.pdf",{type:"application/pdf"})]}))}catch(e){return false}};
+function pdfBtns(o){
+  if(pdfBusy[o.id])return `<button class="btn g" disabled style="height:40px">⏳ جاري تجهيز الـ PDF…</button>`;
+  if(!pdfs[o.id])return `<button class="btn c" data-a="rcptPdf" data-id="${esc(o.id)}" style="height:40px">📄 وصل PDF للواتساب</button>`;
+  return `${canShareFiles()?`<button class="btn p" data-a="pdfShare" data-id="${esc(o.id)}" style="height:40px">📤 إرسال الـ PDF (اختار واتساب)</button>`:""}<button class="btn ${canShareFiles()?"g":"p"}" data-a="pdfChat" data-id="${esc(o.id)}" style="height:40px">⬇️ تنزيل الـ PDF + فتح محادثة الزبون</button>`;
+}
 function adminAction(a,t){
   if(a==="lkCopy"){const u=$("#lkOut").textContent;if(u)copy(u);else toast("اكتب اسم للرابط أولاً");return}
   const i=+t.dataset.i,id=t.dataset.id,P=D.products;
@@ -256,10 +267,21 @@ function adminAction(a,t){
   if(a==="oeSave"){oeSave(id,t);return}
   if(a==="rcpt"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;
     if(!window.Rcpt){toast("ما تحمّل ملف الوصل، حدّث الصفحة");return}
-    const base=location.origin+location.pathname.replace(/[^/]*$/,""),ins=S().insta||"sindbad3d";
-    const st={logo:base+"img/logo-r.png",insta:ins,phone:S().whatsapp,site:location.host,qr:"https://instagram.com/"+ins};
+    const st=rcptSt();
     const bad=Rcpt.check(o,st);if(bad){toast(bad,6000);return}
     if(!Rcpt.open(o,st))toast("المتصفح منع النافذة، اسمح بالنوافذ المنبثقة");return}
+  if(a==="rcptPdf"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;
+    if(!window.Rcpt||!Rcpt.pdf){toast("ما تحمّل ملف الوصل، حدّث الصفحة");return}
+    const st=rcptSt(),bad=Rcpt.check(o,st);if(bad){toast(bad,6000);return}
+    pdfBusy[id]=1;tOrders();
+    Rcpt.pdf(o,st).then(b=>{pdfs[id]=b;toast("الـ PDF جاهز ✓ دوس إرسال",3500)}).catch(()=>toast("ما كدرت أسوي الـ PDF، تأكد من الإنترنت وحاول مرة ثانية",5000)).finally(()=>{delete pdfBusy[id];tOrders()});return}
+  if(a==="pdfShare"){const o=orders&&orders.find(x=>x.id===id);if(!o||!pdfs[id])return;
+    navigator.share({files:[pdfFile(o)],text:pdfMsg(o)}).catch(e=>{if(e&&e.name!=="AbortError")toast("ما انفتحت المشاركة، استخدم «تنزيل + فتح محادثة الزبون»",5000)});return}
+  if(a==="pdfChat"){const o=orders&&orders.find(x=>x.id===id);if(!o||!pdfs[id])return;const num=waNum(o.phone);
+    const u=URL.createObjectURL(pdfFile(o)),dl=document.createElement("a");dl.href=u;dl.download="وصل-"+o.id+".pdf";document.body.appendChild(dl);dl.click();dl.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    if(num.length<10){toast("انزل الـ PDF، بس رقم الزبون مو صحيح حتى أفتح المحادثة");return}
+    window.open("https://wa.me/"+num+"?text="+encodeURIComponent(pdfMsg(o)+"\n\n(الوصل مرفق كملف PDF)"),"_blank","noopener");
+    toast("انزل الوصل. اسحب الملف لمحادثة الزبون أو أرفقه من 📎",6000);return}
   if(a==="czFile"){czDownload(t.dataset.code,t);return}
   if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
   if(a==="picMain"){const [x]=pics.splice(i,1);pics.unshift(x);renderPics();return}

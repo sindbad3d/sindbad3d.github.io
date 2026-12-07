@@ -245,5 +245,30 @@ function open(o,st){
   w.document.open();w.document.write(page(o,st));w.document.close();
   return true;
 }
-window.Rcpt={open,page,check,parseItems,words,localPhone,barcode};
+/* ---- PDF of the A5 receipt (to send to the customer on WhatsApp). Libraries are self-hosted in /vendor and load only when needed. ---- */
+const BASE=((document.currentScript&&document.currentScript.src)||location.href).replace(/[?#].*$/,"").replace(/[^/]*$/,"");
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const loadIn=(doc,src)=>new Promise((ok,no)=>{const sc=doc.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error("load "+src));doc.head.appendChild(sc)});
+async function pdf(o,st){
+  const fr=document.createElement("iframe");fr.setAttribute("aria-hidden","true");
+  fr.style.cssText="position:fixed;left:-10000px;top:0;width:900px;height:1300px;border:0;visibility:hidden";
+  const ready=new Promise(r=>fr.onload=r);fr.srcdoc=page(o,st);document.body.appendChild(fr);
+  try{
+    await ready;const w=fr.contentWindow,d=fr.contentDocument;
+    const libs=[loadIn(d,BASE+"vendor/html-to-image.js")];if(!window.jspdf)libs.push(loadIn(document,BASE+"vendor/jspdf.umd.min.js"));
+    await Promise.all(libs);
+    for(let i=0;i<40&&w.qrcode===undefined;i++)await sleep(100);      // QR library (from the CDN) — wait up to 4 s
+    try{w.qr&&w.qr()}catch(e){}
+    try{await d.fonts.ready}catch(e){}await sleep(300);try{w.fit&&w.fit()}catch(e){}await sleep(100);
+    const rc=d.querySelector(".rc");if(!rc)throw new Error("no receipt");
+    rc.style.boxShadow="none";
+    const W=rc.offsetWidth,H=rc.offsetHeight;
+    const url=await w.htmlToImage.toJpeg(rc,{quality:.92,pixelRatio:3,backgroundColor:"#ffffff",width:W,height:H});
+    const pw=148,ph=210,ih=pw*H/W,doc=new window.jspdf.jsPDF({unit:"mm",format:"a5",compress:true});
+    doc.setProperties({title:"وصل "+o.id+" - سندباد ثري دي",creator:"Sindbad3D"});
+    for(let y=0,n=0;y<ih-0.5;y+=ph,n++){if(n)doc.addPage();doc.addImage(url,"JPEG",0,-y,pw,ih,"rc","FAST")}
+    return doc.output("blob");
+  }finally{fr.remove()}
+}
+window.Rcpt={open,page,check,parseItems,words,localPhone,barcode,pdf};
 })();
