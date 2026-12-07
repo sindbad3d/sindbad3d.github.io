@@ -58,6 +58,16 @@ async function czDownload(line,btn){
   catch(e){toast("ما كدرت أجهز الملف")}
   btn.disabled=false;btn.textContent=old;
 }
+/* Iraqi plate keychain orders: one print-file button per plate line */
+const plLines=t=>window.Plate?String(t||"").split("\n").filter(l=>Plate.fromLine(l)):[];
+function plBtns(t){const c=plLines(t);return c.length?`<div class="inl" style="margin-top:8px">${c.map(x=>`<button class="btn c" data-a="plFile" data-code="${esc(x)}">⬇ ملف طباعة الميدالية ${esc(Plate.label(Plate.fromLine(x)))}</button>`).join("")}</div>`:""}
+async function plDownload(line,btn){
+  const o=window.Plate&&Plate.fromLine(line);if(!o){toast("هذا مو سطر ميدالية لوحة");return}
+  const old=btn.textContent;btn.disabled=true;btn.textContent="جاري التجهيز…";
+  try{const f=await Plate.files(o);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f.data],{type:"application/zip"}));a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast("نزل الملف: "+f.name)}
+  catch(e){toast("ما كدرت أجهز الملف")}
+  btn.disabled=false;btn.textContent=old;
+}
 const isCustom=o=>o.kind==="تصميم خاص";
 const dig=v=>+String(v??"").replace(/\D/g,"")||0;
 function oeParse(o){const L=String(o.items||"").split("\n"),m=(L[0]||"").match(/^•\s*(.+?)\s*×(\d+)\s*$/);
@@ -107,7 +117,7 @@ function tOrders(){
    <div class="ohead"><div><b dir="ltr">${esc(o.id)}</b> <span class="pill">${esc(o.kind)}</span><br><small class="note">${esc(o.date)}</small></div>
    <select data-st="${esc(o.id)}" aria-label="حالة الطلب">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
    ${oEdit===o.id?oeForm(o):`<div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">محادثة واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
-   <div><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>${czBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:isCustom(o)?`<p class="note" style="margin:6px 0 0">بعده ما متسعّر.</p>`:""}${isCustom(o)?`<button class="btn c" data-a="oeOpen" data-id="${esc(o.id)}" style="margin-top:8px;height:40px">✏️ تعديل التفاصيل والسعر</button>`:""}</div></div>`}
+   <div><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>${czBtns(o.items)}${plBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:isCustom(o)?`<p class="note" style="margin:6px 0 0">بعده ما متسعّر.</p>`:""}${isCustom(o)?`<button class="btn c" data-a="oeOpen" data-id="${esc(o.id)}" style="margin-top:8px;height:40px">✏️ تعديل التفاصيل والسعر</button>`:""}</div></div>`}
    <div class="inl" style="margin:0 0 10px"><button class="btn c" data-a="rcpt" data-id="${esc(o.id)}" style="height:40px">🧾 طباعة الوصل</button>${pdfBtns(o)}</div>
    ${waBox(o)}
    <div class="inl"><input data-in="${esc(o.id)}" value="${esc(o.internal)}" placeholder="ملاحظة داخلية (تشوفها انت بس)"><button class="btn g" data-a="saveNote" data-id="${esc(o.id)}" style="height:46px">حفظ الملاحظة</button></div></article>`).join(""):`<div class="empty">${orders.length?"ماكو طلبات بهذا الفلتر.":"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>`;
@@ -309,6 +319,7 @@ function adminAction(a,t){
     window.open("https://wa.me/"+num+"?text="+encodeURIComponent(pdfMsg(o)+"\n\n(الوصل مرفق كملف PDF)"),"_blank","noopener");
     toast("انزل الوصل. اسحب الملف لمحادثة الزبون أو أرفقه من 📎",6000);return}
   if(a==="czFile"){czDownload(t.dataset.code,t);return}
+  if(a==="plFile"){plDownload(t.dataset.code,t);return}
   if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
   if(a==="picMain"){const [x]=pics.splice(i,1);pics.unshift(x);renderPics();return}
   if(a==="picL"){if(i<pics.length-1)[pics[i],pics[i+1]]=[pics[i+1],pics[i]];renderPics();return}

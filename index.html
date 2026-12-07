@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#1f74b1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"سندباد ثري دي","alternateName":"Sindbad3D","url":"https://sindbad3d.github.io/","logo":"https://sindbad3d.github.io/img/logo.png","image":"https://sindbad3d.github.io/img/logo.png","description":"متجر طباعة ثلاثية الأبعاد في العراق: ساعات، مقالم، ميداليات، ألعاب وهدايا حسب الطلب","sameAs":["https://www.instagram.com/sindbad3d/"],"areaServed":{"@type":"Country","name":"Iraq"},"currenciesAccepted":"IQD","paymentAccepted":"Cash on delivery"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Lalezar&family=Noto+Sans+Cuneiform&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Lalezar&family=Noto+Sans+Cuneiform&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday shop, friendly and clean, Iraqi Arabic copy
    IDEA Sindbad's voyage: a sail-blue harbour where printed things arrive, layer on layer
@@ -446,7 +446,8 @@ body.admin .toast{bottom:90px}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="cuneiform.js?v=6"></script>
+<script src="cuneiform.js?v=7"></script>
+<script src="plate.js?v=1"></script>
 <script>
 
 const $=s=>document.querySelector(s);
@@ -458,7 +459,7 @@ const oPrice=(p,o)=>{const v=+(p.optPrices||{})[o];return v>0?v:+p.price||0};
 const oOld=(p,o)=>{if(!hasOP(p))return +p.oldPrice||0;const v=+(p.optOld||{})[o];return v>0?v:0};
 const minOpt=p=>hasOP(p)?p.options.reduce((b,o)=>oPrice(p,o)<oPrice(p,b)?o:b,p.options[0]):(p.options||[])[0]||"";
 const minP=p=>hasOP(p)?oPrice(p,minOpt(p)):+p.price||0;
-const fromP=p=>p.special||(hasOP(p)&&new Set(p.options.map(o=>oPrice(p,o))).size>1);
+const fromP=p=>(p.special&&p.special!=="iqplate")||(hasOP(p)&&new Set(p.options.map(o=>oPrice(p,o))).size>1);
 const priceHTML=(p,o,fs)=>{const pr=o==null?minP(p):oPrice(p,o),old=o==null?oOld(p,minOpt(p)):oOld(p,o);
   return `<span class="price"${fs?` style="font-size:${fs}px"`:""}>${o==null&&fromP(p)?`<small style="font-weight:400;font-size:${fs?Math.round(fs*.55):12}px">يبدأ من </small>`:""}${money(pr)}</span>${old>pr?`<span class="old">${money(old)}</span>`:""}`};
 const optHTML=p=>!(p.options||[]).length?"":hasOP(p)
@@ -543,7 +544,7 @@ const cardHTML=p=>`<article class="card${p.inStock?"":" out"}">
 const modal=$("#modal"),shade=$("#shade"),drawer=$("#drawer");
 let sel={};
 function openProduct(id){
-  const p=byId(id);if(!p)return;ev(p.special==="cuneiform"?"cz_open":"view",id);$("#mbox").classList.remove("cz");cz=null;if(p.special==="cuneiform"&&window.Cune){openCune(p);return}const cols=pCols(p);
+  const p=byId(id);if(!p)return;ev(p.special==="cuneiform"?"cz_open":"view",id);$("#mbox").classList.remove("cz");cz=null;if(p.special==="cuneiform"&&window.Cune){openCune(p);return}if(p.special==="iqplate"&&window.Plate){openPlate(p);return}const cols=pCols(p);
   sel={id,color:cols[0]||"",opt:minOpt(p),qty:1,text:""};
   const pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.map(u=>previews[u]||imgOk(u)):[src(p)]);
   const media=pics.length>1?`<div class="gal"><div class="gtrack" id="gtrack">${pics.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.name)} - صورة ${i+1}" data-gidx="${i}"${i?' loading="lazy"':""}>`).join("")}</div><span class="gcnt" id="gcnt">1 / ${pics.length}</span><button class="gnav gprev" data-g="-1" aria-label="الصورة السابقة">‹</button><button class="gnav gnext" data-g="1" aria-label="الصورة التالية">›</button><div class="gthumbs">${pics.map((u,i)=>`<button data-gi="${i}" aria-label="صورة ${i+1}" aria-current="${!i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div></div>`:`<img src="${esc(pics[0])}" alt="${esc(p.name)}">`;
@@ -586,7 +587,7 @@ function renderPV(id){
    <h1>${esc(p.name)}</h1>
    <span id="m_price">${priceHTML(p,hasOP(p)?sel.opt:null,26)}</span>
    <p>${esc(p.desc)}</p>${specsHTML(p)}
-   ${cune?`<button class="btn p" data-cune="${esc(p.id)}">صمّم لوحتك وشوفها قبل الطلب</button>`:`
+   ${cune||p.special==="iqplate"?`<button class="btn p" data-cune="${esc(p.id)}">${cune?"صمّم لوحتك وشوفها قبل الطلب":"اكتب رقم سيارتك وشوف ميداليتك"}</button>`:`
    ${cols.length?`<div><b style="display:block;margin-bottom:6px">اللون</b><div class="swatches">${cols.map(c=>`<button class="sw" data-color="${esc(c)}" aria-pressed="${c===sel.color}"><i style="background:${swBg(p,c)}"></i>${esc(c)}</button>`).join("")}</div></div>`:`<p class="note" style="margin:0">الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.</p>`}
    ${optHTML(p)}
    ${p.customLabel?`<label>${esc(p.customLabel)}<input id="m_text" maxlength="40"></label>`:""}
@@ -693,6 +694,59 @@ function czClick(t){
 }
 document.addEventListener("input",e=>{if(!cz)return;const t=e.target;if(t.id==="cz_name"){cz.prm.text=t.value.trim();czRebuild()}else if(t.id==="cz_rd"){cz.prm.reading=t.value.trim();czRebuild()}});
 window.addEventListener("resize",()=>{if(cz)czDraw()});
+/* ===== Iraqi plate keychain customiser (plate.js) ===== */
+let pz=null;
+function openPlate(p){
+  const P=Plate;pz={p,prm:{...P.defaults},qty:1,cam:{yaw:-0.32,pitch:0.62,zoom:1.5},model:null,timer:0,busy:0};
+  const mb=$("#mbox");mb.classList.add("cz");
+  mb.innerHTML=`<div class="czv" id="pzv" aria-label="معاينة ثلاثية الأبعاد، اسحب حتى تدوّرها"><canvas id="pzc"></canvas><div class="hint">اسحب حتى تدوّر الميدالية</div><div class="dims" id="pzd"></div></div>
+   <div class="mbody"><button class="x" data-close aria-label="إغلاق">×</button>
+   <span class="cat note">${esc(p.cat)}</span><h2 style="font-size:26px">${esc(p.name)}</h2><p>${esc(p.desc)}</p>${specsHTML(p)}
+   <label>المحافظة<select id="pz_gov">${P.GOVS.map(([c,a])=>`<option value="${c}"${c===pz.prm.gov?" selected":""}>${c} – ${esc(a)}</option>`).join("")}</select></label>
+   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px">
+    <label>الحرف<select id="pz_let" dir="ltr">${P.LETTERS.map(l=>`<option${l===pz.prm.letter?" selected":""}>${l}</option>`).join("")}</select></label>
+    <label>الرقم<input id="pz_num" dir="ltr" inputmode="numeric" maxlength="5" placeholder="12345" autocomplete="off"></label></div>
+   <div><b style="display:block;margin-bottom:6px">نوع اللوحة</b><div class="seg">${P.TYPES.map(([v,a,,c])=>`<button type="button" data-pzt="${v}" aria-pressed="${v===pz.prm.type}"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0003;background:${c};margin-inline-end:6px;vertical-align:-1px"></i>${esc(a)}</button>`).join("")}</div></div>
+   <div class="czprice"><span class="note" id="pzl" dir="ltr">…</span><span class="price">${money(p.price)}</span></div>
+   ${p.inStock?`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="qty" style="margin:0"><button data-pzq="1" aria-label="زيادة">+</button><span id="pz_q">1</span><button data-pzq="-1" aria-label="نقصان">−</button></div><button class="btn p" id="pz_add" style="flex:1">أضف للسلة</button></div>`:`<p class="err">نفدت الكمية حالياً.</p>`}
+   <div class="err" id="pz_err" hidden></div></div>`;
+  modal.classList.add("on");shade.classList.add("on");setTimeout(()=>$("#pz_num")?.focus(),50);
+  const v=$("#pzv");let drag=null;
+  v.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];v.setPointerCapture(e.pointerId)});
+  v.addEventListener("pointermove",e=>{if(!drag||!pz)return;pz.cam.yaw-=(e.clientX-drag[0])*0.01;pz.cam.pitch=Math.max(-0.2,Math.min(1.5,pz.cam.pitch+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY];pzDraw()});
+  v.addEventListener("pointerup",()=>drag=null);v.addEventListener("pointercancel",()=>drag=null);
+  pzRebuild(true);
+}
+function pzParams(){const p={...pz.prm};if(!p.num)p.num="12345";return Plate.clean(p)}
+function pzRebuild(now){
+  if(!pz)return;clearTimeout(pz.timer);
+  pz.timer=setTimeout(async()=>{
+    if(!pz)return;const my=++pz.busy;await Plate.fonts();if(!pz||my!==pz.busy)return;
+    try{pz.model=Plate.build(pzParams())}catch(e){return}
+    const s=pz.model.size;$("#pzd").textContent=`المقاس ${s[0].toFixed(0)} × ${s[1].toFixed(1)} × ${s[2].toFixed(1)} ملم`;
+    $("#pzl").textContent=Plate.label(pzParams());pzDraw();
+  },now?0:200);
+}
+function pzDraw(){
+  const c=$("#pzc");if(!c||!pz||!pz.model)return;const v=$("#pzv"),d=Math.min(2,devicePixelRatio||1),W=Math.round(v.clientWidth*d),H=Math.round(v.clientHeight*d);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  Cune.draw(c,pz.model,pz.cam,{});
+}
+function pzClick(t){
+  if(t.dataset.pzt){pz.prm.type=t.dataset.pzt;document.querySelectorAll("[data-pzt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pzt===pz.prm.type));pzRebuild(true);return}
+  if(t.dataset.pzq){pz.qty=Math.max(1,pz.qty+ +t.dataset.pzq);$("#pz_q").textContent=pz.qty;return}
+  if(t.id==="pz_add"){
+    const er=$("#pz_err");if(!pz.prm.num){er.textContent="اكتب رقم السيارة أولاً";er.hidden=false;$("#pz_num").focus();return}
+    if(!pz.model)return;er.hidden=true;
+    const th=document.createElement("canvas");th.width=th.height=200;const g=th.getContext("2d");g.fillStyle="#1b1e22";g.fillRect(0,0,200,200);Cune.draw(th,pz.model,{yaw:-0.32,pitch:0.7,zoom:1.45},{});
+    let thumb="";try{thumb=th.toDataURL("image/jpeg",0.7)}catch(e){}
+    const prm=pzParams();ev("pz_add",Plate.label(prm));
+    addToCart({id:pz.p.id,color:"",opt:"",text:"",qty:pz.qty,price:+pz.p.price||0,thumb,info:Plate.toLine(prm)});closeAll();
+  }
+}
+document.addEventListener("input",e=>{if(!pz)return;const t=e.target;if(t.id==="pz_num"){const v=t.value.replace(/\D/g,"").slice(0,5);if(v!==t.value)t.value=v;pz.prm.num=v;pzRebuild()}});
+document.addEventListener("change",e=>{if(!pz)return;const t=e.target;if(t.id==="pz_gov"){pz.prm.gov=t.value;pzRebuild(true)}else if(t.id==="pz_let"){pz.prm.letter=t.value;pzRebuild(true)}});
+window.addEventListener("resize",()=>{if(pz)pzDraw()});
 async function cuneThumb(){
   const p=D.products.find(x=>x.special==="cuneiform"&&x.img==="img/cuneiform.jpg");if(!p||!window.Cune)return;
   const prm={...Cune.defaults,text:"محمد",under:"None"};await Cune.fonts(prm);
@@ -708,7 +762,7 @@ function addToCart(o){ev("add",o.id);
   if(ex)ex.qty+=o.qty;else cart.push({key,id:o.id,color:o.color,opt:o.opt,text:o.text,qty:o.qty,price:o.price,thumb:o.thumb,info:o.info});
   save();renderCount();toast("انضاف للسلة ✓");
 }
-function closeAll(){cz=null;modal.classList.remove("on");drawer.classList.remove("on");shade.classList.remove("on")}
+function closeAll(){cz=null;pz=null;modal.classList.remove("on");drawer.classList.remove("on");shade.classList.remove("on")}
 const live=()=>cart.filter(l=>{const p=byId(l.id);return p&&!p.hidden&&p.inStock});
 const lp=l=>l.price!=null?+l.price:oPrice(byId(l.id),l.opt);
 const sub=()=>live().reduce((s,l)=>s+lp(l)*l.qty,0);
@@ -779,7 +833,7 @@ async function checkToken(){if(!token){isOwner=false;return false}try{const r=aw
 const dirty=()=>JSON.stringify(D)!==JSON.stringify(saved)||Object.keys(blobs).length>0;
 
 /* the owner's admin page lives in admin.js (+ receipt.js) and only loads on #admin, so shoppers don't download it */
-const ADMIN_V="5";let adminP=null;
+const ADMIN_V="6";let adminP=null;
 const loadJS=u=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
 const loadAdmin=()=>adminP||(adminP=Promise.all([loadJS("admin.js?v="+ADMIN_V),window.Rcpt?0:loadJS("receipt.js?v=7").catch(()=>0)]).catch(e=>{adminP=null;throw e}));
 function showAdmin(){const v=$("#adminView");if(typeof renderAdmin!=="function"&&v)v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;
@@ -849,6 +903,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t||!D)return;const a=t.dataset.a;
   if(a){adminAction(a,t);return}
   if(cz&&(t.dataset.cz||t.dataset.czc||t.dataset.czk!==undefined||t.dataset.czq||t.id==="cz_add")){czClick(t);return}
+  if(pz&&(t.dataset.pzt||t.dataset.pzq||t.id==="pz_add")){pzClick(t);return}
   if(t.dataset.tab){tab=t.dataset.tab;editId=null;renderAdmin();return}
   if(t.dataset.of){ordFilter=t.dataset.of;tOrders();return}
   if(t.dataset.nav!=null){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();navTo(t.dataset.nav);return}
@@ -1002,7 +1057,7 @@ const UI={
 "ما لكينا منتج بهذا الاسم. جرّب كلمة ثانية":"No product matches that. Try another word","أو":"or","اطلبه تصميم خاص":"order it as a custom design",
 "نفدت الكمية":"Sold out","يبدأ من":"From","الصورة السابقة":"Previous photo","الصورة التالية":"Next photo","اللون":"Colour",
 "الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.":"Colours as shown in the photo. You can ask for changes in the order notes.",
-"النوع":"Type","زيادة":"Increase","نقصان":"Decrease","أضف للسلة":"Add to cart",
+"النوع":"Type","الحرف":"Letter","الرقم":"Number","نوع اللوحة":"Plate type","خصوصي":"Private","أجرة":"Taxi","حمل":"Truck","حكومي":"Government","زراعي":"Agricultural","اسحب حتى تدوّر الميدالية":"Drag to rotate the keychain","اكتب رقم سيارتك وشوف ميداليتك":"Type your car number and see your keychain","اكتب رقم السيارة أولاً":"Enter the car number first","زيادة":"Increase","نقصان":"Decrease","أضف للسلة":"Add to cart",
 "نفدت الكمية حالياً. راسلنا بالدايركت حتى نبلغك أول ما يتوفر.":"Sold out for now. Message us on Instagram and we'll let you know as soon as it's back.",
 "هذا المنتج مو متوفر حالياً.":"This product isn't available right now.","تصفّح كل المنتجات":"Browse all products","المسار":"Breadcrumb","المتجر":"Store",
 "صمّم لوحتك وشوفها قبل الطلب":"Design your plate and preview it before ordering","شارك المنتج ويا صديق أو زبون":"Share this product with a friend",

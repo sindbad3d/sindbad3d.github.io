@@ -459,7 +459,9 @@ async function files(o) {
   out.push(["README.txt", `Sindbad3D — cuneiform name plate\nName: ${p.text}\nReading: ${r.reading}\nSigns: ${r.glyphs}\nLayout: ${p.layout} · sign height ${p.csize} mm · name under: ${p.under}\nColours: Tablet ${o.n1 || ""} ${cols[0]} · Signs ${o.n2 || ""} ${cols[1]}\nSize: ${s.map(v => v.toFixed(1)).join(" x ")} mm\n\n${base}.3mf: Tablet is set to filament 1 and Signs to filament 2 (Creality Print / Orca / Bambu).\nLoad ${o.n1 || "the tablet colour"} in slot 1 and ${o.n2 || "the signs colour"} in slot 2, or change the part's filament in the slicer.\nDesign code: ${toCode(o)}\n`]);
   return { name: base + ".zip", data: zip(out), size: s };
 }
-const api = { cuneify, fonts, stats, draw: drawModel, toCode, fromCode, params, files, build: (p, colors) => { const m = runBuild(ITEM, p); m.parts.forEach((q, i) => q.color = colors[i] || q.color); return m; },
+// shared low-level helpers for other in-browser product engines (e.g. plate.js)
+const lib = { runBuild, gridBoxes, box, prism, band, circle, rrect, drawModel, stats, zip, stl, threemf };
+const api = { lib, cuneify, fonts, stats, draw: drawModel, toCode, fromCode, params, files, build: (p, colors) => { const m = runBuild(ITEM, p); m.parts.forEach((q, i) => q.color = colors[i] || q.color); return m; },
   defaults: { text: "", reading: "", det: "Man \u{12079}", layout: "Desk stand", under: "Name", font: "Lalezar", csize: 16, bold: 1, nsize: 9, pad: 9, angle: 65, thick: 3, relief: 1.2, border: true, holes: false } };
 if (typeof window !== "undefined") window.Cune = api;
 if (typeof module !== "undefined") module.exports = api;

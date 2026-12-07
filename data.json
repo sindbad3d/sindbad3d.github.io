@@ -64,6 +64,38 @@
  },
  "products": [
   {
+   "id": "iqplate",
+   "name": "ميدالية لوحة سيارة عراقية برقمك",
+   "cat": "السيارات",
+   "price": 4000,
+   "oldPrice": 0,
+   "img": "img/iqplate-main.jpg",
+   "tag": "جديد",
+   "special": "iqplate",
+   "desc": "ميدالية بشكل لوحة السيارة العراقية الجديدة، تنطبع برقم سيارتك أنت.\n\nاختار المحافظة والحرف واكتب الرقم ونوع اللوحة (خصوصي، أجرة، حمل، حكومي، زراعي)، وشوف ميداليتك قدامك قبل ما تطلب.\n\nمطبوعة بثلاث ألوان بخامة PLA، والألوان جزء من القطعة نفسها مو ستيكر، فما تنمسح. ومكان التعليق عريض وقوي ويركب بيه أي حلقة ميداليات.\n\nهدية حلوة لصاحب السيارة الجديدة، وتصلح توزيعات لمعارض ومكاتب السيارات.",
+   "colors": [],
+   "options": [],
+   "customLabel": "",
+   "featured": true,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796680000000,
+   "name_en": "Iraqi car plate keychain with your number",
+   "tag_en": "New",
+   "desc_en": "A keychain shaped like the new Iraqi licence plate, printed with your own car number.\n\nPick the governorate, letter, number and plate type (private, taxi, truck, government, agricultural) and see your keychain before you order.\n\nPrinted in three colours of PLA. The colours are part of the piece, not a sticker, so they never rub off. The wide, strong lug fits any key ring.",
+   "customLabel_en": "",
+   "options_en": [],
+   "size": "6.5 × 1.25 سم",
+   "size_en": "6.5 × 1.25 cm",
+   "gallery": [
+    "img/iqplate-main.jpg",
+    "img/iqplate-v1.jpg",
+    "img/iqplate-v0.jpg",
+    "img/iqplate-v2.jpg",
+    "img/iqplate-v3.jpg"
+   ]
+  },
+  {
    "id": "pmxdncas7",
    "name": "رأس حفر PDC Drilling Bit بتفاصيل وابعاد حقيقية",
    "cat": "السيارات",
