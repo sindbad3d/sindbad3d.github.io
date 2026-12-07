@@ -737,7 +737,7 @@ const dirty=()=>JSON.stringify(D)!==JSON.stringify(saved)||Object.keys(blobs).le
 /* the owner's admin page lives in admin.js (+ receipt.js) and only loads on #admin, so shoppers don't download it */
 const ADMIN_V="3";let adminP=null;
 const loadJS=u=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
-const loadAdmin=()=>adminP||(adminP=Promise.all([loadJS("admin.js?v="+ADMIN_V),window.Rcpt?0:loadJS("receipt.js?v=6").catch(()=>0)]).catch(e=>{adminP=null;throw e}));
+const loadAdmin=()=>adminP||(adminP=Promise.all([loadJS("admin.js?v="+ADMIN_V),window.Rcpt?0:loadJS("receipt.js?v=7").catch(()=>0)]).catch(e=>{adminP=null;throw e}));
 function showAdmin(){const v=$("#adminView");if(typeof renderAdmin!=="function"&&v)v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;
   loadAdmin().then(()=>{if(location.hash==="#admin")renderAdmin()}).catch(()=>{if(v)v.innerHTML=`<div class="denied"><p>ما تحمّلت لوحة الإدارة. تأكد من الإنترنت وحدّث الصفحة.</p></div>`})}
 function route(){

@@ -197,7 +197,7 @@ function page(o,st){
   const M=money(o);
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>وصل ${E(o.id)} - سندباد ثري دي</title>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style><style id="sz"></style></head><body>
 <div class="tools"><button class="p" id="pr">🖨 طباعة</button><button id="mA5" aria-pressed="true">ورقة A5 (نص A4)</button><button id="mA4" aria-pressed="false">نسختين على A4</button><button id="eco" aria-pressed="false">توفير الحبر</button>
 <label>خصم (د.ع)<input id="dc" type="number" min="0" step="250" inputmode="numeric" value="${M.disc||""}" placeholder="0"></label><button id="d10">10%</button><button id="cl">إغلاق</button>
