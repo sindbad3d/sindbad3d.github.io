@@ -136,7 +136,7 @@
    "cat": "هدايا ومناسبات",
    "price": 15000,
    "oldPrice": 0,
-   "img": "img/cuneiform-white-black.jpg",
+   "img": "img/cuneiform20-white-black.jpg",
    "tag": "جديد",
    "desc": "اكتب اسمك بالعربي أو الإنكليزي ونطبعه إلك بالكتابة المسمارية، كتابة أجدادنا السومريين والبابليين، وتحته اسمك بالعربي. متوفرة لوحة مكتبية (حامل مكتب) بقياس 20 × 10 سم، أو لوحة للباب أو الحايط بنفس القياس 20 × 10 سم. تختار من 6 تركيبات ألوان: أبيض وأسود، أسود وأصفر، أزرق وأصفر (ألوان بوابة عشتار)، أسود وأبيض، وردي وأبيض، أبيض وأزرق. شوف شكل لوحتك قبل لا تطلب. السعر 15,000 د.ع للوحة الباب أو الحايط، و20,000 د.ع لحامل المكتب.",
    "colors": [
@@ -155,12 +155,12 @@
    "perGram": 400,
    "infill": 15,
    "gallery": [
-    "img/cuneiform-white-black.jpg",
-    "img/cuneiform-black-yellow.jpg",
-    "img/cuneiform-blue-yellow.jpg",
-    "img/cuneiform-black-white.jpg",
-    "img/cuneiform-pink-white.jpg",
-    "img/cuneiform-white-blue.jpg"
+    "img/cuneiform20-white-black.jpg",
+    "img/cuneiform20-black-yellow.jpg",
+    "img/cuneiform20-blue-yellow.jpg",
+    "img/cuneiform20-black-white.jpg",
+    "img/cuneiform20-pink-white.jpg",
+    "img/cuneiform20-white-blue.jpg"
    ],
    "layoutPrices": {
     "Plaque": 15000,
