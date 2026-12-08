@@ -853,16 +853,16 @@
    "id": "keychains",
    "name": "ميداليات مطبوعة",
    "cat": "هدايا ومناسبات",
-   "price": 3000,
+   "price": 4000,
    "oldPrice": 0,
    "img": "img/p24.jpg",
    "tag": "",
    "desc": "ميداليات مفاتيح مطبوعة بألوان مختلفة، مناسبة كهدايا وتوزيعات.",
    "colors": [
-    "أحمر",
-    "أزرق",
     "أسود",
-    "أبيض"
+    "أبيض",
+    "أحمر",
+    "أزرق"
    ],
    "options": [],
    "customLabel": "",
@@ -871,7 +871,10 @@
    "inStock": true,
    "added": 1700000000020,
    "name_en": "Printed Keychains",
-   "desc_en": "Keychains printed in different colours, great as gifts and party favours."
+   "desc_en": "Keychains printed in different colours, great as gifts and party favours.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "options_en": []
   }
  ],
  "faq": [
