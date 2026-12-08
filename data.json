@@ -69,6 +69,28 @@
  },
  "products": [
   {
+   "id": "pmxf92dph",
+   "name": "حصالة نقود ستايل ماينكرافت كريبر",
+   "cat": "ماينكرافت Minecraft",
+   "price": 10000,
+   "oldPrice": 0,
+   "img": "img/mark.png",
+   "tag": "",
+   "desc": "",
+   "colors": [],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796767647461,
+   "name_en": "",
+   "desc_en": "",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "12 سم * 12 سم * 12 سم"
+  },
+  {
    "id": "pmxf8ufe0",
    "name": "حصالة نقود ستايل ماينكرافت الخروف",
    "cat": "ماينكرافت Minecraft",
