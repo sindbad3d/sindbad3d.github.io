@@ -139,13 +139,14 @@ function tNotify(){
 function newProduct(){return {id:"p"+Date.now().toString(36),name:"",cat:D.cats[0]||"",price:0,oldPrice:0,img:"img/mark.png",tag:"",desc:"",colors:[],options:[],customLabel:"",featured:false,hidden:false,inStock:true,added:Date.now()}}
 function productForm(p){
   draft=clone(p);pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.slice():[p.img]).filter(Boolean);if(!pics.length)pics=["img/mark.png"];
-  setTimeout(()=>{renderPics();renderOptPrices();$("#e_opts")?.addEventListener("input",renderOptPrices);renderCombos(draft.combos||[])},0);
+  setTimeout(()=>{$("#e_cat")?.addEventListener("change",e=>{const on=e.target.value==="__new";$("#e_newcat").hidden=!on;if(on)$("#e_newcat_ar").focus()});renderPics();renderOptPrices();$("#e_opts")?.addEventListener("input",renderOptPrices);renderCombos(draft.combos||[])},0);
   return `<div class="ed" id="ed"><h2 style="font-size:24px">${editId==="new"?"منتج جديد":"تعديل المنتج"}</h2>
   <div><b style="display:block;margin-bottom:4px">صور المنتج</b><p class="note" style="margin:0 0 8px">أول صورة هي الرئيسية وتطلع بالكارت. رتّب الصور بالأسهم، وكل الصور تطلع للزبون بصفحة المنتج.</p>
   <div class="pics" id="e_pics"></div>
   <div class="inl" style="margin-top:10px"><label class="btn g" style="cursor:pointer">+ إضافة صور<input id="e_imgs" type="file" accept="image/*" multiple hidden></label><span class="note" style="align-self:center">تكدر تختار أكثر من صورة مرة وحدة. الصور تنضغط تلقائياً.</span></div></div>
   <label>اسم المنتج<input id="e_name" value="${esc(p.name)}"></label>
-  <div class="row3"><label>السعر (د.ع)<input id="e_price" type="number" min="0" step="250" value="${+p.price||0}"></label><label>السعر قبل الخصم (اختياري)<input id="e_old" type="number" min="0" step="250" value="${+p.oldPrice||""}"></label><label>القسم<select id="e_cat">${D.cats.map(c=>`<option${c===p.cat?" selected":""}>${esc(c)}</option>`).join("")}</select></label></div>
+  <div class="row3"><label>السعر (د.ع)<input id="e_price" type="number" min="0" step="250" value="${+p.price||0}"></label><label>السعر قبل الخصم (اختياري)<input id="e_old" type="number" min="0" step="250" value="${+p.oldPrice||""}"></label><label>القسم<select id="e_cat">${D.cats.map(c=>`<option${c===p.cat?" selected":""}>${esc(c)}</option>`).join("")}<option value="__new">+ قسم جديد…</option></select></label></div>
+  <div class="row3" id="e_newcat" hidden style="align-items:end"><label>اسم القسم الجديد<input id="e_newcat_ar" placeholder="مثلاً: توزيعات ومناسبات"></label><label>الاسم بالإنكليزي (اختياري)<input id="e_newcat_en" dir="ltr" placeholder="e.g. Giveaways"></label><p class="note" style="margin:0">القسم ينضاف للمتجر وياه المنتج لما تضغط «تم» وبعدين «حفظ ونشر».</p></div>
   ${p.special==="cuneiform"?`<div class="row3"><label>سعر لوحة الباب / الجدارية (د.ع)<input id="e_lpP" type="number" min="0" step="250" value="${+(p.layoutPrices||{}).Plaque||0}"></label><label>سعر حامل المكتب (د.ع)<input id="e_lpD" type="number" min="0" step="250" value="${+(p.layoutPrices||{})["Desk stand"]||0}"></label><p class="note" style="margin:0;align-self:center">سعر ثابت لكل شكل. إذا تخليه 0 ينحسب السعر بالوزن.</p></div><div class="row3"><label>سعر الغرام (د.ع)<input id="e_pg" type="number" min="0" step="10" value="${+p.perGram||250}"></label><label>نسبة الحشوة % (لحساب الوزن)<input id="e_inf" type="number" min="5" max="100" step="5" value="${+p.infill||15}"></label><p class="note" style="margin:0;align-self:center">سعر اللوحة = الوزن التقريبي × سعر الغرام، ويتقرب لأقرب 250 د.ع. «السعر» فوك يظهر بالمتجر كـ «يبدأ من».</p></div>`:""}
   <label>الوصف<textarea id="e_desc">${esc(p.desc)}</textarea></label>
   <div class="row2"><label>القياس (اختياري)<input id="e_size" value="${esc(p.size)}" placeholder="مثلاً 20 × 10 سم"></label><label>مدة التجهيز (فارغ = ${esc(S().prep||"الافتراضية")})<input id="e_prep" value="${esc(p.prep)}" placeholder="${esc(S().prep||"مثلاً 1 إلى 2 يوم")}"></label></div>
@@ -183,6 +184,13 @@ function renderCombos(list){const box=$("#e_combos");if(!box)return;
    $("#e_comboAdd").addEventListener("click",()=>{const l=comboRows();l.push({n:"",n_en:"",c:["#d8312c","#222222","#4a4f55"]});renderCombos(l)})}}
 function applyProd(){
   const n=$("#e_name").value.trim();if(!n){const e=$("#e_err");e.textContent="اكتب اسم المنتج";e.hidden=false;return}
+  if($("#e_cat").value==="__new"){ // new category typed while adding/editing the product
+    const c=$("#e_newcat_ar").value.trim(),ce=$("#e_newcat_en").value.trim();
+    if(!c){const e=$("#e_err");e.textContent="اكتب اسم القسم الجديد";e.hidden=false;$("#e_newcat_ar").focus();return}
+    if(!D.cats.includes(c))D.cats.push(c);
+    if(ce){D.en=D.en||{};D.en.cats=D.en.cats||{};D.en.cats[c]=ce}
+    const o=document.createElement("option");o.textContent=c;$("#e_cat").insertBefore(o,$("#e_cat").lastElementChild);$("#e_cat").value=c;$("#e_newcat").hidden=true;
+  }
   Object.assign(draft,{name:n,price:Math.max(0,+$("#e_price").value||0),oldPrice:Math.max(0,+$("#e_old").value||0),cat:$("#e_cat").value,desc:$("#e_desc").value.trim(),tag:$("#e_tag").value.trim(),
    options:$("#e_opts").value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),customLabel:$("#e_custom").value.trim(),
    colors:[...document.querySelectorAll(".e_col:checked")].map(c=>c.value),name_en:$("#e_name_en").value.trim(),desc_en:$("#e_desc_en").value.trim(),tag_en:$("#e_tag_en").value.trim(),customLabel_en:$("#e_custom_en").value.trim(),options_en:$("#e_opts_en").value.split(",").map(s=>s.trim()).filter(Boolean),inStock:$("#e_stock").checked,featured:$("#e_feat").checked,hidden:$("#e_hid").checked,size:$("#e_size").value.trim(),prep:$("#e_prep").value.trim()});
