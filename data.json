@@ -69,6 +69,37 @@
  },
  "products": [
   {
+   "id": "pmxf8o2ki",
+   "name": "مقلمة مكتبية ستايل ماينكرافت كريبر",
+   "cat": "ماينكرافت Minecraft",
+   "price": 8000,
+   "oldPrice": 0,
+   "img": "img/u-mxf8r4ppmzdt.jpg",
+   "tag": "",
+   "desc": "",
+   "colors": [
+    "أخضر"
+   ],
+   "options": [
+    "صغير  (8 سم * 8 سم * 8 سم)",
+    "كبير (12 سم * 12 سم * 12 سم)"
+   ],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796766979842,
+   "name_en": "",
+   "desc_en": "",
+   "tag_en": "",
+   "customLabel_en": "",
+   "optLabel": "القياس",
+   "optPrices": {
+    "صغير  (8 سم * 8 سم * 8 سم)": 8000,
+    "كبير (12 سم * 12 سم * 12 سم)": 15000
+   }
+  },
+  {
    "id": "xmas-sweater",
    "name": "زينة الكريسمس باسمك – بلوزة شتوية",
    "cat": "هدايا ومناسبات",
