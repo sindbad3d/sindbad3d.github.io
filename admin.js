@@ -139,7 +139,7 @@ function tNotify(){
 function newProduct(){return {id:"p"+Date.now().toString(36),name:"",cat:D.cats[0]||"",price:0,oldPrice:0,img:"img/mark.png",tag:"",desc:"",colors:[],options:[],customLabel:"",featured:false,hidden:false,inStock:true,added:Date.now()}}
 function productForm(p){
   draft=clone(p);pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.slice():[p.img]).filter(Boolean);if(!pics.length)pics=["img/mark.png"];
-  setTimeout(()=>{$("#e_cat")?.addEventListener("change",e=>{const on=e.target.value==="__new";$("#e_newcat").hidden=!on;if(on)$("#e_newcat_ar").focus()});renderPics();renderOptPrices();$("#e_opts")?.addEventListener("input",renderOptPrices);renderCombos(draft.combos||[])},0);
+  setTimeout(()=>{$("#e_cat")?.addEventListener("change",e=>{const on=e.target.value==="__new";$("#e_newcat").hidden=!on;if(on)$("#e_newcat_ar").focus()});renderPics();renderVars(varInit(draft));renderCombos(draft.combos||[])},0);
   return `<div class="ed" id="ed"><h2 style="font-size:24px">${editId==="new"?"منتج جديد":"تعديل المنتج"}</h2>
   <div><b style="display:block;margin-bottom:4px">صور المنتج</b><p class="note" style="margin:0 0 8px">أول صورة هي الرئيسية وتطلع بالكارت. رتّب الصور بالأسهم، وكل الصور تطلع للزبون بصفحة المنتج.</p>
   <div class="pics" id="e_pics"></div>
@@ -155,27 +155,31 @@ function productForm(p){
    <div id="e_combos" style="display:grid;gap:8px"></div>
    <div class="inl"><button type="button" class="btn g" id="e_comboAdd">+ إضافة لون مركّب</button></div>
    <p class="note" style="margin:0">تطلع للزبون ويا «الألوان المتوفرة» فوك، كل وحدة بدائرة بيها ألوانها. مربعات الألوان بالترتيب: الجزء العلوي، الوسط، الأسفل.</p></div>
-  <div class="row3"><label>شارة على الصورة<input id="e_tag" value="${esc(p.tag)}" placeholder="مثلاً: الأكثر مبيعاً"></label><label>خيارات النوع (افصل بفاصلة)<input id="e_opts" value="${esc((p.options||[]).join("، "))}" placeholder="صغير، وسط، كبير"></label><label>حقل نص للزبون (اختياري)<input id="e_custom" value="${esc(p.customLabel)}" placeholder="الاسم المطلوب على القطعة"></label></div>
-  <div class="ed" style="padding:12px 14px;margin:0;gap:10px"><b>سعر كل خيار <span class="note">(اختياري: مثلاً سعر لكل قياس)</span></b>
-   <label>عنوان الخيار للزبون<input id="e_optlab" value="${esc(p.optLabel||"")}" placeholder="مثلاً: القياس (فارغ = «النوع»)"></label>
-   <div id="e_optbox"></div>
-   <p class="note" style="margin:0">إذا تكتب سعر لخيار، الزبون يختار من أزرار ويتغير السعر حسب اختياره، والكارت يكتب «يبدأ من» أرخص سعر. الخيار اللي تخلي سعره فارغ ياخذ «السعر» العام فوك.</p></div>
+  <div class="row2"><label>شارة على الصورة<input id="e_tag" value="${esc(p.tag)}" placeholder="مثلاً: الأكثر مبيعاً"></label><label>حقل نص للزبون (اختياري)<input id="e_custom" value="${esc(p.customLabel)}" placeholder="الاسم المطلوب على القطعة"></label></div>
+  <div class="ed vbox" style="padding:12px 14px;margin:0;gap:10px"><b>📏 القياسات والأسعار <span class="note">(إذا المنتج عنده أكثر من قياس أو أكثر من سعر)</span></b>
+   <label>عنوان الاختيار للزبون<input id="e_optlab" value="${esc(p.optLabel||"")}" placeholder="القياس"></label>
+   <div id="e_vars" style="display:grid;gap:8px"></div>
+   <div class="inl"><button type="button" class="btn g" id="e_varAdd">+ إضافة قياس وسعر</button></div>
+   <p class="note" style="margin:0">كل سطر = قياس بسعره. الزبون يختار القياس من أزرار ويتغير السعر حسب اختياره، والكارت يكتب «يبدأ من» أرخص سعر. إذا تخلي سعر قياس فارغ ياخذ «السعر» العام فوك. إذا المنتج بقياس واحد، خلي هذا القسم فارغ.</p></div>
   <details class="ed" style="padding:12px 14px;margin:0"${p.name_en?"":" open"}><summary style="cursor:pointer;font-weight:600">بالإنكليزي (للزبائن اللي يختارون English)</summary><div style="display:grid;gap:12px;margin-top:12px" dir="ltr">
    <label>English name<input id="e_name_en" value="${esc(p.name_en)}"></label>
    <label>English description<textarea id="e_desc_en">${esc(p.desc_en)}</textarea></label>
-   <div class="row3"><label>English badge<input id="e_tag_en" value="${esc(p.tag_en)}" placeholder="e.g. Best seller"></label><label>English options (comma separated)<input id="e_opts_en" value="${esc((p.options_en||[]).join(", "))}"></label><label>English text-field label<input id="e_custom_en" value="${esc(p.customLabel_en)}"></label></div>
+   <div class="row2"><label>English badge<input id="e_tag_en" value="${esc(p.tag_en)}" placeholder="e.g. Best seller"></label><label>English text-field label<input id="e_custom_en" value="${esc(p.customLabel_en)}"></label></div>
    <label>English option title<input id="e_optlab_en" value="${esc(p.optLabel_en||"")}" placeholder="e.g. Size"></label>
+   <p class="note" style="margin:0" dir="rtl">اسم كل قياس بالإنكليزي تكتبه بسطره بقسم «القياسات والأسعار».</p>
    <p class="note" style="margin:0" dir="rtl">إذا تتركها فارغة، يظهر النص العربي للزبون حتى بالإنكليزي.</p></div></details>
   <div class="checks"><label class="tog"><input type="checkbox" id="e_stock"${p.inStock?" checked":""}>متوفر</label><label class="tog"><input type="checkbox" id="e_feat"${p.featured?" checked":""}>يظهر بواجهة المتجر</label><label class="tog"><input type="checkbox" id="e_hid"${p.hidden?" checked":""}>مخفي عن الزبائن</label></div>
   <div class="err" id="e_err" hidden></div>
   <div class="inl"><button class="btn p" data-a="applyProd">تم</button><button class="btn g" data-a="cancelEdit">إلغاء</button></div></div>`;
 }
-/* one row per option: price + price before discount; keeps typed values while the option list is edited */
-function optParse(){return ($("#e_opts")?.value||"").split(/[،,]/).map(s=>s.trim()).filter(Boolean)}
-function optRead(){const P={...(draft.optPrices||{})},O={...(draft.optOld||{})};document.querySelectorAll("#e_optbox [data-op]").forEach(r=>{const o=r.dataset.op;P[o]=Math.max(0,+r.querySelector(".e_op").value||0);O[o]=Math.max(0,+r.querySelector(".e_oo").value||0)});return {P,O}}
-function renderOptPrices(){const box=$("#e_optbox");if(!box)return;const {P,O}=optRead();draft.optPrices=P;draft.optOld=O;const os=optParse();
-  box.innerHTML=os.length?os.map(o=>`<div class="row3" data-op="${esc(o)}" style="align-items:end"><b style="align-self:center">${esc(o)}</b><label>السعر (د.ع)<input class="e_op" type="number" min="0" step="250" value="${+P[o]||""}" placeholder="${+$("#e_price").value||0}"></label><label>قبل الخصم (اختياري)<input class="e_oo" type="number" min="0" step="250" value="${+O[o]||""}"></label></div>`).join("")
-  :`<p class="note" style="margin:0">اكتب الخيارات أولاً بخانة «خيارات النوع» (مثلاً: 3-1/2 إنج، 4-1/2 إنج، 6 إنج، 8-1/2 إنج) وتطلع هنا خانة سعر لكل خيار.</p>`}
+/* sizes & prices: one row per option (name, price, price before discount, English name) -> options / optPrices / optOld / options_en */
+function varInit(p){return (p.options||[]).map((o,i)=>({n:o,p:+(p.optPrices||{})[o]||0,o:+(p.optOld||{})[o]||0,e:(p.options_en||[])[i]||""}))}
+function varRows(){return [...document.querySelectorAll("#e_vars [data-var]")].map(r=>({n:r.querySelector(".v_n").value.trim(),p:Math.max(0,+r.querySelector(".v_p").value||0),o:Math.max(0,+r.querySelector(".v_o").value||0),e:r.querySelector(".v_e").value.trim()}))}
+function renderVars(list){const box=$("#e_vars");if(!box)return;
+  box.innerHTML=list.length?list.map((v,i)=>`<div data-var="${i}" class="vrow2"><label>القياس<input class="v_n" value="${esc(v.n)}" placeholder="مثلاً: 20 × 10 سم أو صغير"></label><label>السعر (د.ع)<input class="v_p" type="number" min="0" step="250" inputmode="numeric" value="${v.p||""}" placeholder="${+($("#e_price")?.value)||0}"></label><label>قبل الخصم<input class="v_o" type="number" min="0" step="250" inputmode="numeric" value="${v.o||""}" placeholder="اختياري"></label><label>English<input class="v_e" dir="ltr" value="${esc(v.e)}" placeholder="e.g. Small"></label><button type="button" class="btn g" data-vdel="${i}" aria-label="حذف القياس">×</button></div>`).join("")
+  :`<p class="note" style="margin:0">المنتج بقياس وسعر واحد. اضغط «+ إضافة قياس وسعر» إذا عندك أكثر من قياس.</p>`;
+  if(!box.dataset.on){box.dataset.on=1;box.addEventListener("click",e=>{const b=e.target.closest("[data-vdel]");if(!b)return;const l=varRows();l.splice(+b.dataset.vdel,1);renderVars(l)});
+   $("#e_varAdd").addEventListener("click",()=>{const l=varRows();if(!l.length&&(draft.size||$("#e_size")?.value.trim()))l.push({n:$("#e_size").value.trim(),p:+$("#e_price").value||0,o:+$("#e_old").value||0,e:""});l.push({n:"",p:0,o:0,e:""});renderVars(l);const q=box.querySelectorAll(".v_n");q[q.length-1].focus()})}}
 function comboRows(){return [...document.querySelectorAll("#e_combos [data-combo]")].map(r=>({n:r.querySelector(".k_n").value.trim(),n_en:r.querySelector(".k_e").value.trim(),c:[...r.querySelectorAll(".k_c")].map(i=>i.value)}))}
 function renderCombos(list){const box=$("#e_combos");if(!box)return;
   box.innerHTML=list.length?list.map((k,i)=>`<div data-combo="${i}" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="k_n" value="${esc(k.n||"")}" placeholder="الاسم، مثلاً: أحمر × أسود" style="flex:2;min-width:150px"><input class="k_e" dir="ltr" value="${esc(k.n_en||"")}" placeholder="English name" style="flex:1;min-width:110px">${[0,1,2].map(j=>`<input type="color" class="k_c" value="${esc(hex((k.c||[])[j]||"#222222"))}" title="${["الجزء العلوي","الوسط","الأسفل"][j]}" style="width:44px;height:40px;padding:2px">`).join("")}<button type="button" class="btn g" data-kdel="${i}" aria-label="حذف اللون">×</button></div>`).join("")
@@ -184,6 +188,9 @@ function renderCombos(list){const box=$("#e_combos");if(!box)return;
    $("#e_comboAdd").addEventListener("click",()=>{const l=comboRows();l.push({n:"",n_en:"",c:["#d8312c","#222222","#4a4f55"]});renderCombos(l)})}}
 function applyProd(){
   const n=$("#e_name").value.trim();if(!n){const e=$("#e_err");e.textContent="اكتب اسم المنتج";e.hidden=false;return}
+  const vr=varRows().filter(v=>v.n||v.p||v.o||v.e);
+  {const bad=vr.find(v=>!v.n),seen=new Set(),dup=vr.find(v=>seen.size===seen.add(v.n).size);
+   if(bad||dup){const e=$("#e_err");e.textContent=bad?"اكتب اسم القياس بكل سطر بقسم «القياسات والأسعار» (أو احذف السطر الفارغ)":"القياس «"+dup.n+"» مكرر، كل قياس لازم يكون مختلف";e.hidden=false;return}}
   if($("#e_cat").value==="__new"){ // new category typed while adding/editing the product
     const c=$("#e_newcat_ar").value.trim(),ce=$("#e_newcat_en").value.trim();
     if(!c){const e=$("#e_err");e.textContent="اكتب اسم القسم الجديد";e.hidden=false;$("#e_newcat_ar").focus();return}
@@ -192,11 +199,12 @@ function applyProd(){
     const o=document.createElement("option");o.textContent=c;$("#e_cat").insertBefore(o,$("#e_cat").lastElementChild);$("#e_cat").value=c;$("#e_newcat").hidden=true;
   }
   Object.assign(draft,{name:n,price:Math.max(0,+$("#e_price").value||0),oldPrice:Math.max(0,+$("#e_old").value||0),cat:$("#e_cat").value,desc:$("#e_desc").value.trim(),tag:$("#e_tag").value.trim(),
-   options:$("#e_opts").value.split(/[،,]/).map(s=>s.trim()).filter(Boolean),customLabel:$("#e_custom").value.trim(),
-   colors:[...document.querySelectorAll(".e_col:checked")].map(c=>c.value),name_en:$("#e_name_en").value.trim(),desc_en:$("#e_desc_en").value.trim(),tag_en:$("#e_tag_en").value.trim(),customLabel_en:$("#e_custom_en").value.trim(),options_en:$("#e_opts_en").value.split(",").map(s=>s.trim()).filter(Boolean),inStock:$("#e_stock").checked,featured:$("#e_feat").checked,hidden:$("#e_hid").checked,size:$("#e_size").value.trim(),prep:$("#e_prep").value.trim()});
+   customLabel:$("#e_custom").value.trim(),
+   colors:[...document.querySelectorAll(".e_col:checked")].map(c=>c.value),name_en:$("#e_name_en").value.trim(),desc_en:$("#e_desc_en").value.trim(),tag_en:$("#e_tag_en").value.trim(),customLabel_en:$("#e_custom_en").value.trim(),inStock:$("#e_stock").checked,featured:$("#e_feat").checked,hidden:$("#e_hid").checked,size:$("#e_size").value.trim(),prep:$("#e_prep").value.trim()});
   if(!draft.size)delete draft.size;if(!draft.prep)delete draft.prep;
   {const k=comboRows().filter(x=>x.n);if(k.length)draft.combos=k.map(x=>x.n_en?x:{n:x.n,c:x.c});else delete draft.combos}
-  {const {P,O}=optRead(),op={},oo={};draft.options.forEach(o=>{if(P[o]>0)op[o]=P[o];if(O[o]>0)oo[o]=O[o]});
+  draft.options=vr.map(v=>v.n);if(vr.some(v=>v.e))draft.options_en=vr.map(v=>v.e);else delete draft.options_en;
+  {const op={},oo={};vr.forEach(v=>{if(v.p>0)op[v.n]=v.p;if(v.o>0)oo[v.n]=v.o});
    draft.optLabel=$("#e_optlab").value.trim();draft.optLabel_en=$("#e_optlab_en").value.trim();if(!draft.optLabel)delete draft.optLabel;if(!draft.optLabel_en)delete draft.optLabel_en;
    if(Object.keys(op).length){draft.optPrices=op;draft.price=Math.min(...draft.options.map(o=>op[o]||draft.price))}else delete draft.optPrices;
    if(Object.keys(oo).length)draft.optOld=oo;else delete draft.optOld}
