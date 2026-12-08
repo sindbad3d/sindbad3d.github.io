@@ -68,35 +68,129 @@
  },
  "products": [
   {
-   "id": "malwiya",
-   "name": "مجسم الملوية – منارة سامراء",
+   "id": "xmas-sweater",
+   "name": "زينة الكريسمس باسمك – بلوزة شتوية",
    "cat": "هدايا ومناسبات",
-   "price": 15000,
-   "oldPrice": 0,
-   "img": "img/malwiya-main.jpg",
-   "tag": "جديد",
-   "desc": "مجسم لمنارة الملوية بسامراء، أشهر معالم العراق، بدرجها الحلزوني وقاعدتها المزينة بالأقواس مثل جامع سامراء الكبير.\n\nقطعة ديكور أنيقة للمكتب أو المكتبة أو صالة الاستقبال، وهدية مميزة تحمل روح العراق: للأصدقاء والضيوف، وللعراقيين بالغربة، وللتخرج والمناسبات وهدايا الشركات.\n\nمطبوع بخامة PLA بلمسة مطفية ناعمة، ومتوفر بلونين: بيجي هادئ، أو جوزي دافئ بلون الخشب.",
+   "price": 5000,
+   "oldPrice": 7000,
+   "img": "img/u-mxbujgxx6hlk.jpg",
+   "tag": "الاكثر طلبا",
+   "desc": "بلوزة شتوية صغيرة مطبوعة بطابعة ثري دي، عليها غزلان ونقشات والاسم اللي تريده. تعلّگها على شجرة الكريسمس أو بالجنطة، أو تنطيها هدية لراس السنة. القياس: العرض ١١ سم × الطول ٩٫٩ سم (ويا حلقة التعليق)، والسمك ٢٫٨ ملم. لونين: البلوزة باللون اللي تختاره والنقشة والاسم أبيض.",
    "colors": [
-    "بيجي",
-    "جوزي"
+    "أحمر",
+    "أزرق",
+    "أخضر"
    ],
    "options": [],
+   "customLabel": "الاسم المطلوب (عربي أو إنكليزي)",
+   "featured": true,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796130138278,
+   "name_en": "Christmas Ornament with Your Name – Winter Sweater",
+   "desc_en": "A small 3D-printed winter sweater with reindeer, patterns and any name you want. Hang it on the Christmas tree or your bag, or give it as a New Year gift. Size: 11 cm wide × 9.9 cm tall (including the hanging loop), 2.8 mm thick. Two colours: the sweater in the colour you pick, with the pattern and name in white.",
+   "tag_en": "New",
+   "customLabel_en": "Name to print (Arabic or English)",
+   "options_en": [],
+   "gallery": [
+    "img/u-mxbujgxx6hlk.jpg",
+    "img/xmas-sweater.jpg",
+    "img/u-mxbujgwhfa61.jpg",
+    "img/u-mxbujgyx81ds.jpg"
+   ]
+  },
+  {
+   "id": "pmxdncas7",
+   "name": "رأس حفر PDC Drilling Bit بتفاصيل وابعاد حقيقية",
+   "cat": "مجسمات تعليمية",
+   "price": 15000,
+   "oldPrice": 20000,
+   "img": "img/u-mxdnj989omcw.jpg",
+   "tag": "",
+   "desc": "مجسم رأس حفر PDC – طباعة ثلاثية الأبعاد\n\nمجسم مفصّل لرأس حفر آبار النفط من نوع PDC، مصمم لأهل المهنة. هدية مميزة لمهندسي النفط وفرق الحفر وشركات النفط والغاز، وقطعة أنيقة لمكتبك أو صالة العرض، أو للتدريب والعروض التقديمية.\n\nالمميزات:\n\nتفاصيل قريبة من رأس الحفر الحقيقي: شفرات منحنية مع صفوف القواطع، نتوءات جانبية، وفتحة الفوهة في المنتصف\nتصميم بثلاثة ألوان: رأس أحمر، جسم أسود مع مواضع المفتاح، ووصلة مسننة رمادية\nمطبوع بخامة PLA عالية الجودة بلمسة نهائية مطفية وناعمة\nمتين وخفيف الوزن، ويقف بثبات على قاعدته\n\nالقياسات المتوفرة:\n3-1/2 إنج: قطر 8.9 سم × ارتفاع 14.3 سم\n4-1/2 إنج: قطر 11.4 سم × ارتفاع 18.3 سم\n6 إنج: قطر 15.2 سم × ارتفاع 24.4 سم",
+   "colors": [
+    "أسود"
+   ],
+   "options": [
+    "3-1/2 إنج",
+    "4-1/2 إنج",
+    "6 إنج"
+   ],
    "customLabel": "",
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1796723933723,
-   "name_en": "Malwiya Minaret model – Samarra",
-   "tag_en": "New",
-   "desc_en": "A model of the Malwiya Minaret of Samarra, one of Iraq's most famous landmarks, with its spiral ramp and an arched base inspired by the Great Mosque of Samarra.\n\nAn elegant decor piece for the office, bookshelf or living room, and a meaningful gift with an Iraqi soul: for friends and guests, Iraqis abroad, graduations, occasions and corporate gifts.\n\nPrinted in PLA with a soft matte finish. Available in two colours: calm beige or warm walnut brown.",
+   "added": 1796670692503,
+   "name_en": "",
+   "desc_en": "",
+   "tag_en": "",
    "customLabel_en": "",
-   "options_en": [],
-   "size": "ارتفاع 18 سم · القاعدة 12 × 12 سم",
-   "size_en": "Height 18 cm · Base 12 × 12 cm",
+   "options_en": [
+    "3-1/2\"",
+    "4-1/2\"",
+    "6\"",
+    "8-1/2\""
+   ],
+   "prep": "3-4 يوم",
    "gallery": [
-    "img/malwiya-main.jpg",
-    "img/malwiya-home.jpg",
-    "img/malwiya-office.jpg"
+    "img/u-mxdnj989omcw.jpg",
+    "img/u-mxds6q7u2iea.jpg",
+    "img/u-mxdnj8rll4l0.jpg",
+    "img/u-mxdnj8xg56ct.jpg",
+    "img/u-mxdnj92e549w.jpg",
+    "img/u-mxdnj97c00rb.jpg",
+    "img/u-mxdnj99ba8v8.jpg"
+   ],
+   "optLabel": "القياس",
+   "optLabel_en": "Size",
+   "optPrices": {
+    "3-1/2 إنج": 15000,
+    "4-1/2 إنج": 25000,
+    "6 إنج": 35000
+   },
+   "optOld": {
+    "3-1/2 إنج": 20000,
+    "4-1/2 إنج": 30000,
+    "6 إنج": 50000
+   }
+  },
+  {
+   "id": "eidiya",
+   "name": "توزيعات عيدية",
+   "cat": "رمضان والعيد",
+   "price": 2000,
+   "oldPrice": 0,
+   "img": "img/u-mxei514jwo94.jpg",
+   "tag": "",
+   "desc": "طريقة مختلفة لتقديم العيدية، القطعة تمسك الفلوس بشكل حلو. السعر للقطعة الواحدة ومتوفرة بألوان متعددة.",
+   "colors": [
+    "أسود",
+    "أبيض",
+    "أحمر",
+    "أزرق",
+    "سماوي",
+    "برتقالي",
+    "أخضر",
+    "أصفر",
+    "وردي",
+    "بنفسجي"
+   ],
+   "options": [],
+   "customLabel": "الاسم أو العبارة (اختياري)",
+   "featured": true,
+   "hidden": false,
+   "inStock": true,
+   "added": 1700000000013,
+   "name_en": "Eid Money Gift Holders",
+   "desc_en": "A different way to give Eid money: each piece holds the cash nicely. The price is per piece, and they come in many colours.",
+   "customLabel_en": "Name or phrase (optional)",
+   "tag_en": "",
+   "options_en": [],
+   "gallery": [
+    "img/u-mxei514jwo94.jpg",
+    "img/u-mxeifykuhpb9.jpg",
+    "img/u-mxei3z61mab2.jpg",
+    "img/u-mxei8vyuijul.jpg"
    ]
   },
   {
@@ -159,59 +253,36 @@
    ]
   },
   {
-   "id": "pmxdncas7",
-   "name": "رأس حفر PDC Drilling Bit بتفاصيل وابعاد حقيقية",
-   "cat": "مجسمات تعليمية",
+   "id": "malwiya",
+   "name": "مجسم الملوية – منارة سامراء",
+   "cat": "هدايا ومناسبات",
    "price": 15000,
-   "oldPrice": 20000,
-   "img": "img/u-mxdnj989omcw.jpg",
-   "tag": "",
-   "desc": "مجسم رأس حفر PDC – طباعة ثلاثية الأبعاد\n\nمجسم مفصّل لرأس حفر آبار النفط من نوع PDC، مصمم لأهل المهنة. هدية مميزة لمهندسي النفط وفرق الحفر وشركات النفط والغاز، وقطعة أنيقة لمكتبك أو صالة العرض، أو للتدريب والعروض التقديمية.\n\nالمميزات:\n\nتفاصيل قريبة من رأس الحفر الحقيقي: شفرات منحنية مع صفوف القواطع، نتوءات جانبية، وفتحة الفوهة في المنتصف\nتصميم بثلاثة ألوان: رأس أحمر، جسم أسود مع مواضع المفتاح، ووصلة مسننة رمادية\nمطبوع بخامة PLA عالية الجودة بلمسة نهائية مطفية وناعمة\nمتين وخفيف الوزن، ويقف بثبات على قاعدته\n\nالقياسات المتوفرة:\n3-1/2 إنج: قطر 8.9 سم × ارتفاع 14.3 سم\n4-1/2 إنج: قطر 11.4 سم × ارتفاع 18.3 سم\n6 إنج: قطر 15.2 سم × ارتفاع 24.4 سم",
+   "oldPrice": 0,
+   "img": "img/malwiya-home.jpg",
+   "tag": "جديد",
+   "desc": "مجسم لمنارة الملوية بسامراء، أشهر معالم العراق، بدرجها الحلزوني وقاعدتها المزينة بالأقواس مثل جامع سامراء الكبير.\n\nقطعة ديكور أنيقة للمكتب أو المكتبة أو صالة الاستقبال، وهدية مميزة تحمل روح العراق: للأصدقاء والضيوف، وللعراقيين بالغربة، وللتخرج والمناسبات وهدايا الشركات.\n\nمطبوع بخامة PLA بلمسة مطفية ناعمة، ومتوفر بلونين: بيجي هادئ، أو جوزي دافئ بلون الخشب.",
    "colors": [
-    "أسود"
+    "بيجي",
+    "جوزي"
    ],
-   "options": [
-    "3-1/2 إنج",
-    "4-1/2 إنج",
-    "6 إنج"
-   ],
+   "options": [],
    "customLabel": "",
    "featured": true,
    "hidden": false,
    "inStock": true,
-   "added": 1796670692503,
-   "name_en": "",
-   "desc_en": "",
-   "tag_en": "",
+   "added": 1796723933723,
+   "name_en": "Malwiya Minaret model – Samarra",
+   "tag_en": "New",
+   "desc_en": "A model of the Malwiya Minaret of Samarra, one of Iraq's most famous landmarks, with its spiral ramp and an arched base inspired by the Great Mosque of Samarra.\n\nAn elegant decor piece for the office, bookshelf or living room, and a meaningful gift with an Iraqi soul: for friends and guests, Iraqis abroad, graduations, occasions and corporate gifts.\n\nPrinted in PLA with a soft matte finish. Available in two colours: calm beige or warm walnut brown.",
    "customLabel_en": "",
-   "options_en": [
-    "3-1/2\"",
-    "4-1/2\"",
-    "6\"",
-    "8-1/2\""
-   ],
-   "prep": "3-4 يوم",
+   "options_en": [],
+   "size": "ارتفاع 18 سم · القاعدة 12 × 12 سم",
+   "size_en": "Height 18 cm · Base 12 × 12 cm",
    "gallery": [
-    "img/u-mxdnj989omcw.jpg",
-    "img/u-mxds6q7u2iea.jpg",
-    "img/u-mxdnj8rll4l0.jpg",
-    "img/u-mxdnj8xg56ct.jpg",
-    "img/u-mxdnj92e549w.jpg",
-    "img/u-mxdnj97c00rb.jpg",
-    "img/u-mxdnj99ba8v8.jpg"
-   ],
-   "optLabel": "القياس",
-   "optLabel_en": "Size",
-   "optPrices": {
-    "3-1/2 إنج": 15000,
-    "4-1/2 إنج": 25000,
-    "6 إنج": 35000
-   },
-   "optOld": {
-    "3-1/2 إنج": 20000,
-    "4-1/2 إنج": 30000,
-    "6 إنج": 50000
-   }
+    "img/malwiya-home.jpg",
+    "img/malwiya-main.jpg",
+    "img/malwiya-office.jpg"
+   ]
   },
   {
    "id": "pmxcba47c",
@@ -245,77 +316,6 @@
    "gallery": [
     "img/u-mxcc0d4jaue6.jpg",
     "img/u-mxcc0dbntl33.jpg"
-   ]
-  },
-  {
-   "id": "xmas-sweater",
-   "name": "زينة الكريسمس باسمك – بلوزة شتوية",
-   "cat": "هدايا ومناسبات",
-   "price": 5000,
-   "oldPrice": 7000,
-   "img": "img/u-mxbujgxx6hlk.jpg",
-   "tag": "الاكثر طلبا",
-   "desc": "بلوزة شتوية صغيرة مطبوعة بطابعة ثري دي، عليها غزلان ونقشات والاسم اللي تريده. تعلّگها على شجرة الكريسمس أو بالجنطة، أو تنطيها هدية لراس السنة. القياس: العرض ١١ سم × الطول ٩٫٩ سم (ويا حلقة التعليق)، والسمك ٢٫٨ ملم. لونين: البلوزة باللون اللي تختاره والنقشة والاسم أبيض.",
-   "colors": [
-    "أحمر",
-    "أزرق",
-    "أخضر"
-   ],
-   "options": [],
-   "customLabel": "الاسم المطلوب (عربي أو إنكليزي)",
-   "featured": true,
-   "hidden": false,
-   "inStock": true,
-   "added": 1796130138278,
-   "name_en": "Christmas Ornament with Your Name – Winter Sweater",
-   "desc_en": "A small 3D-printed winter sweater with reindeer, patterns and any name you want. Hang it on the Christmas tree or your bag, or give it as a New Year gift. Size: 11 cm wide × 9.9 cm tall (including the hanging loop), 2.8 mm thick. Two colours: the sweater in the colour you pick, with the pattern and name in white.",
-   "tag_en": "New",
-   "customLabel_en": "Name to print (Arabic or English)",
-   "options_en": [],
-   "gallery": [
-    "img/u-mxbujgxx6hlk.jpg",
-    "img/xmas-sweater.jpg",
-    "img/u-mxbujgwhfa61.jpg",
-    "img/u-mxbujgyx81ds.jpg"
-   ]
-  },
-  {
-   "id": "eidiya",
-   "name": "توزيعات عيدية",
-   "cat": "رمضان والعيد",
-   "price": 2000,
-   "oldPrice": 0,
-   "img": "img/u-mxei514jwo94.jpg",
-   "tag": "",
-   "desc": "طريقة مختلفة لتقديم العيدية، القطعة تمسك الفلوس بشكل حلو. السعر للقطعة الواحدة ومتوفرة بألوان متعددة.",
-   "colors": [
-    "أسود",
-    "أبيض",
-    "أحمر",
-    "أزرق",
-    "سماوي",
-    "برتقالي",
-    "أخضر",
-    "أصفر",
-    "وردي",
-    "بنفسجي"
-   ],
-   "options": [],
-   "customLabel": "الاسم أو العبارة (اختياري)",
-   "featured": true,
-   "hidden": false,
-   "inStock": true,
-   "added": 1700000000013,
-   "name_en": "Eid Money Gift Holders",
-   "desc_en": "A different way to give Eid money: each piece holds the cash nicely. The price is per piece, and they come in many colours.",
-   "customLabel_en": "Name or phrase (optional)",
-   "tag_en": "",
-   "options_en": [],
-   "gallery": [
-    "img/u-mxei514jwo94.jpg",
-    "img/u-mxeifykuhpb9.jpg",
-    "img/u-mxei3z61mab2.jpg",
-    "img/u-mxei8vyuijul.jpg"
    ]
   },
   {
