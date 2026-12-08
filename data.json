@@ -244,6 +244,45 @@
    ]
   },
   {
+   "id": "eidiya",
+   "name": "توزيعات عيدية",
+   "cat": "هدايا ومناسبات",
+   "price": 2000,
+   "oldPrice": 0,
+   "img": "img/u-mxei514jwo94.jpg",
+   "tag": "",
+   "desc": "طريقة مختلفة لتقديم العيدية، القطعة تمسك الفلوس بشكل حلو. السعر للقطعة الواحدة ومتوفرة بألوان متعددة.",
+   "colors": [
+    "أسود",
+    "أبيض",
+    "أحمر",
+    "أزرق",
+    "سماوي",
+    "برتقالي",
+    "أخضر",
+    "أصفر",
+    "وردي",
+    "بنفسجي"
+   ],
+   "options": [],
+   "customLabel": "الاسم أو العبارة (اختياري)",
+   "featured": true,
+   "hidden": false,
+   "inStock": true,
+   "added": 1700000000013,
+   "name_en": "Eid Money Gift Holders",
+   "desc_en": "A different way to give Eid money: each piece holds the cash nicely. The price is per piece, and they come in many colours.",
+   "customLabel_en": "Name or phrase (optional)",
+   "tag_en": "",
+   "options_en": [],
+   "gallery": [
+    "img/u-mxei514jwo94.jpg",
+    "img/u-mxeifykuhpb9.jpg",
+    "img/u-mxei3z61mab2.jpg",
+    "img/u-mxei8vyuijul.jpg"
+   ]
+  },
+  {
    "id": "cuneiform-name",
    "special": "cuneiform",
    "name": "اسمك بالخط المسماري",
@@ -613,45 +652,6 @@
    "added": 1700000000012,
    "name_en": "Heart Phone Stand",
    "desc_en": "A heart-shaped phone stand. A sweet gift that's also practical on a desk."
-  },
-  {
-   "id": "eidiya",
-   "name": "توزيعات عيدية",
-   "cat": "هدايا ومناسبات",
-   "price": 2000,
-   "oldPrice": 0,
-   "img": "img/u-mxei514jwo94.jpg",
-   "tag": "",
-   "desc": "طريقة مختلفة لتقديم العيدية، القطعة تمسك الفلوس بشكل حلو. السعر للقطعة الواحدة ومتوفرة بألوان متعددة.",
-   "colors": [
-    "أسود",
-    "أبيض",
-    "أحمر",
-    "أزرق",
-    "سماوي",
-    "برتقالي",
-    "أخضر",
-    "أصفر",
-    "وردي",
-    "بنفسجي"
-   ],
-   "options": [],
-   "customLabel": "الاسم أو العبارة (اختياري)",
-   "featured": true,
-   "hidden": false,
-   "inStock": true,
-   "added": 1700000000013,
-   "name_en": "Eid Money Gift Holders",
-   "desc_en": "A different way to give Eid money: each piece holds the cash nicely. The price is per piece, and they come in many colours.",
-   "customLabel_en": "Name or phrase (optional)",
-   "tag_en": "",
-   "options_en": [],
-   "gallery": [
-    "img/u-mxei514jwo94.jpg",
-    "img/u-mxeifykuhpb9.jpg",
-    "img/u-mxei3z61mab2.jpg",
-    "img/u-mxei8vyuijul.jpg"
-   ]
   },
   {
    "id": "dr-plate",
