@@ -62,9 +62,43 @@
   "أخضر": "#3faa4a",
   "أصفر": "#f5d21c",
   "وردي": "#f27a97",
-  "بنفسجي": "#8e44c9"
+  "بنفسجي": "#8e44c9",
+  "بيجي": "#e8dcc0",
+  "جوزي": "#6b4423"
  },
  "products": [
+  {
+   "id": "malwiya",
+   "name": "مجسم الملوية – منارة سامراء",
+   "cat": "هدايا ومناسبات",
+   "price": 15000,
+   "oldPrice": 0,
+   "img": "img/malwiya-main.jpg",
+   "tag": "جديد",
+   "desc": "مجسم لمنارة الملوية بسامراء، أشهر معالم العراق، بدرجها الحلزوني وقاعدتها المزينة بالأقواس مثل جامع سامراء الكبير.\n\nقطعة ديكور أنيقة للمكتب أو المكتبة أو صالة الاستقبال، وهدية مميزة تحمل روح العراق: للأصدقاء والضيوف، وللعراقيين بالغربة، وللتخرج والمناسبات وهدايا الشركات.\n\nمطبوع بخامة PLA بلمسة مطفية ناعمة، ومتوفر بلونين: بيجي هادئ، أو جوزي دافئ بلون الخشب.",
+   "colors": [
+    "بيجي",
+    "جوزي"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": true,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796723933723,
+   "name_en": "Malwiya Minaret model – Samarra",
+   "tag_en": "New",
+   "desc_en": "A model of the Malwiya Minaret of Samarra, one of Iraq's most famous landmarks, with its spiral ramp and an arched base inspired by the Great Mosque of Samarra.\n\nAn elegant decor piece for the office, bookshelf or living room, and a meaningful gift with an Iraqi soul: for friends and guests, Iraqis abroad, graduations, occasions and corporate gifts.\n\nPrinted in PLA with a soft matte finish. Available in two colours: calm beige or warm walnut brown.",
+   "customLabel_en": "",
+   "options_en": [],
+   "size": "ارتفاع 18 سم · القاعدة 12 × 12 سم",
+   "size_en": "Height 18 cm · Base 12 × 12 cm",
+   "gallery": [
+    "img/malwiya-main.jpg",
+    "img/malwiya-home.jpg",
+    "img/malwiya-office.jpg"
+   ]
+  },
   {
    "id": "iraq-map",
    "name": "خارطة العراق بألوان العلم ونهري دجلة والفرات",
@@ -884,7 +918,9 @@
    "أخضر": "Green",
    "أصفر": "Yellow",
    "وردي": "Pink",
-   "بنفسجي": "Purple"
+   "بنفسجي": "Purple",
+   "بيجي": "Beige",
+   "جوزي": "Walnut brown"
   },
   "gov": {
    "بغداد": "Baghdad",
