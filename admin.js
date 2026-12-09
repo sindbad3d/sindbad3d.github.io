@@ -98,29 +98,77 @@ function oeSave(id,btn){const box=document.querySelector(`[data-oe="${CSS.escape
   btn.disabled=true;btn.textContent="جاري الحفظ…";
   api({action:"edit",token,id,order:ch}).then(r=>{btn.disabled=false;btn.textContent="حفظ الطلب";
     if(r.ok){const f=n=>n.toLocaleString("en");Object.assign(o,{name:e.name,phone:e.phone,gov:e.gov,addr:e.addr,items,sub:f(sub),fee:f(e.fee),total:f(sub+e.fee)});
-      oEdit=null;waSel[id]=o.status;waAsk=id;tOrders();toast("انحفظ الطلب ✓ — دوس «إرسال واتساب» حتى يوصل الزبون السعر")}
+      oEdit=null;oOpen=id;tOrders();toast("انحفظ الطلب ✓ — هسه دوس «راسل الزبون» حتى يوصله السعر",5000)}
     else bad(r.error==="unknown"?"خادم الطلبات يحتاج تحديث صغير حتى يقبل التعديل (الخطوات بالمحادثة ويه Claude).":r.error==="auth"?"المفتاح ما عنده صلاحية":r.error==="invalid"?"تأكد من الاسم ورقم الهاتف":"ما انحفظ، حاول مرة ثانية")})
    .catch(()=>{btn.disabled=false;btn.textContent="حفظ الطلب";bad("ما كدرت أوصل لخادم الطلبات")})}
+/* ===== Orders: simple list → tap an order → one big "next step" button ===== */
+let oOpen=null,oTab="new",oListY=0;
+const OTABS=[["new","جديدة",["جديد"]],["work","بالشغل",["مؤكد","قيد الطباعة"]],["road","بالطريق",["تم الشحن"]],["done","خلصت",["تم التسليم","ملغي"]],["all","الكل",STAT]];
+const OCOL={"جديد":"#e0362c","مؤكد":"#1f74b1","قيد الطباعة":"#8e44c9","تم الشحن":"#e07b00","تم التسليم":"#16803c","ملغي":"#7a8590"};
+const stPill=s=>`<span class="ost" style="--c:${OCOL[s]||"#7a8590"}">${esc(s)}</span>`;
+const oTot=o=>+String(o.total||"").replace(/\D/g,"")||0;
+/* what the owner should do next for this order */
+function oNext(o){
+  if(o.status==="جديد"&&isCustom(o)&&!oTot(o))return {k:"price",label:"✏️ اكتب سعر الطلب",hint:"طلب تصميم خاص، بعده ما متسعّر"};
+  if(o.status==="جديد"&&!waSent[waKey(o.id,"جديد")])return {k:"wa",st:"جديد",label:"📲 راسل الزبون حتى يأكد",hint:"تنفتح رسالة واتساب جاهزة، بس دوس إرسال"};
+  const m={"جديد":["مؤكد","✅ الزبون أكد الطلب","تتغير الحالة لـ «مؤكد» وتنفتح رسالة للزبون"],"مؤكد":["قيد الطباعة","🖨️ بديت الطباعة","تتغير الحالة لـ «قيد الطباعة» وتنفتح رسالة للزبون"],"قيد الطباعة":["تم الشحن","🚚 سلّمته للمندوب","تتغير الحالة لـ «تم الشحن» وتنفتح رسالة للزبون"],"تم الشحن":["تم التسليم","🎉 وصل للزبون","تتغير الحالة لـ «تم التسليم» وتنفتح رسالة شكر"]}[o.status];
+  return m?{k:"st",st:m[0],label:m[1],hint:m[2]}:null}
+function waOpen(o,st){const num=waNum(o.phone);if(num.length<10){toast("رقم الزبون مو صحيح");return false}
+  window.open("https://wa.me/"+num+"?text="+encodeURIComponent(waFill(waTpl(st),o)),"_blank","noopener");waMark(o.id,st);return true}
+function setStatus(o,v,quiet){const old=o.status;if(old===v)return;o.status=v;tOrders();
+  api({action:"update",token,id:o.id,status:v}).then(r=>{if(r.ok){if(!quiet)toast("الحالة صارت: "+v+" ✓")}else{o.status=old;tOrders();toast("ما تغيّرت الحالة، حاول مرة ثانية",4000)}})
+   .catch(()=>{o.status=old;tOrders();toast("ما تغيّرت الحالة، تأكد من الإنترنت",4000)})}
+function doNext(id){const o=orders&&orders.find(x=>x.id===id);if(!o)return;const n=oNext(o);if(!n)return;
+  if(n.k==="price"){oOpen=id;oEdit=id;tOrders();document.querySelector(`[data-oe="${CSS.escape(id)}"]`)?.scrollIntoView({block:"start"});return}
+  if(n.k==="wa"){if(waOpen(o,"جديد"))tOrders();return}
+  waOpen(o,n.st);setStatus(o,n.st)}   /* WhatsApp opens first (same tap) so the browser doesn't block it */
+function oRow(o){const n=oNext(o),first=String(o.items||"").split("\n")[0].replace(/^•\s*/,"");
+  return `<article class="orow${o.status==="جديد"?" isnew":""}">
+   <button class="omain" data-a="oOpen" data-id="${esc(o.id)}">
+    <span class="o1"><b>${esc(o.name||"بدون اسم")}</b><b class="omoney">${oTot(o)?money(oTot(o)):"بدون سعر"}</b></span>
+    <span class="o2">${esc(first)}${String(o.items||"").split("\n").length>1?" …":""}</span>
+    <span class="o3">${stPill(o.status)}<small>${esc(o.gov||"")}${o.gov?" · ":""}${esc(o.date||"")}</small></span>
+   </button>
+   ${n?`<button class="btn onext" data-a="oNext" data-id="${esc(o.id)}">${n.label}</button>`:""}
+  </article>`}
+function oDetail(o){const n=oNext(o),id=esc(o.id);
+  return `<div class="odet">
+  <div class="otop"><button class="btn g oback" data-a="oBack">→ رجوع للطلبات</button><span><b dir="ltr">${id}</b> ${stPill(o.status)}</span></div>
+  ${n?`<div class="obig"><button class="btn onext big" data-a="oNext" data-id="${id}">${n.label}</button><small>${n.hint}</small></div>`:`<div class="obig"><small>${o.status==="ملغي"?"هذا الطلب ملغي.":"هذا الطلب خلص ووصل للزبون 🎉"}</small></div>`}
+  ${oEdit===o.id?oeForm(o):`
+  <section class="osec"><h3>👤 الزبون</h3><b style="font-size:18px">${esc(o.name)}</b>
+   ${o.gov?`<div>${esc(o.gov)} - ${esc(o.addr)}</div>`:""}${o.note?`<p class="note" style="margin:0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}
+   <div class="ogrid"><a class="btn g" href="tel:${esc(o.phone)}" dir="ltr">📞 ${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener">💬 محادثة واتساب</a></div></section>
+  <section class="osec"><h3>📦 الطلب</h3><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>
+   ${oTot(o)?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:""}
+   ${czBtns(o.items)}${plBtns(o.items)}${isCustom(o)?`<button class="btn g" data-a="oeOpen" data-id="${id}" style="margin-top:8px">✏️ تعديل التفاصيل والسعر</button>`:""}</section>
+  <section class="osec"><h3>🧾 الوصل</h3><div class="ogrid"><button class="btn g" data-a="rcpt" data-id="${id}">🖨️ طباعة الوصل</button>${pdfBtns(o)}</div></section>
+  <section class="osec"><h3>📝 ملاحظة إلك</h3><textarea data-in="${id}" rows="2" placeholder="تشوفها انت بس">${esc(o.internal||"")}</textarea><button class="btn g" data-a="saveNote" data-id="${id}" style="justify-self:start">حفظ الملاحظة</button></section>
+  <details class="osec"><summary>⚙️ خيارات ثانية</summary>
+   <label>تغيير الحالة يدوياً<select data-st="${id}">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></label>
+   ${waBox(o)}
+   ${o.status!=="ملغي"&&o.status!=="تم التسليم"?`<button class="btn g" data-a="oCancel" data-id="${id}" style="color:#c0283b;justify-self:start">إلغاء الطلب</button>`:""}
+  </details>`}
+  </div>`}
 function tOrders(){
   const b=$("#tabBody");if(!b)return;
   if(!orders){b.innerHTML=`<div class="empty">${ordErr?esc(ordErr)+` <br><button class="btn g" data-a="reloadOrders" style="margin-top:10px">حاول مرة ثانية</button>`:"جاري تحميل الطلبات…"}</div>`;if(!ordErr)loadOrders();return}
-  const cnt=s=>orders.filter(o=>o.status===s).length;
-  const delivered=orders.filter(o=>o.status==="تم التسليم").reduce((a,o)=>a+(+String(o.total).replace(/\D/g,"")||0),0);
+  const open=oOpen&&orders.find(x=>x.id===oOpen);
+  if(open){b.innerHTML=oDetail(open);return}
+  oOpen=null;
+  const inTab=(o,k)=>OTABS.find(t=>t[0]===k)[2].includes(o.status);
+  const cnt=k=>orders.filter(o=>inTab(o,k)).length;
   const qq=ordQ.trim();
-  const list=orders.filter(o=>(ordFilter==="الكل"||o.status===ordFilter)&&(!qq||(o.id+" "+o.name+" "+o.phone).includes(qq)));
-  b.innerHTML=`<div class="ostats"><div><b>${cnt("جديد")}</b><span>طلبات جديدة</span></div><div><b>${cnt("مؤكد")+cnt("قيد الطباعة")}</b><span>قيد التنفيذ</span></div><div><b>${cnt("تم الشحن")}</b><span>بالطريق</span></div><div><b>${money(delivered)}</b><span>مبيعات مسلّمة</span></div></div>
-  <div class="bar" style="margin:14px 0"><div class="chips">${["الكل",...STAT].map(s=>`<button class="chip" data-of="${s}" aria-pressed="${s===ordFilter}">${s}${s==="الكل"?"":" ("+cnt(s)+")"}</button>`).join("")}</div>
-  <div class="inl"><input id="ordQ" type="search" placeholder="بحث بالاسم أو الرقم أو رقم الطلب" value="${esc(ordQ)}" style="min-width:220px"><button class="btn g" data-a="reloadOrders">تحديث</button>${sheetUrl&&/^https:\/\//.test(sheetUrl)?`<a class="btn g" href="${esc(sheetUrl)}" target="_blank" rel="noopener">فتح الجدول</a>`:""}</div></div>
-  <div class="inl" style="margin:0 0 12px"><input id="czCode" dir="ltr" placeholder="لوحة مسمارية: الصق سطر اللوحة من رسالة الطلب (التلكرام أو الإنستغرام)" style="min-width:260px"><button class="btn g" data-a="czPaste">تنزيل ملف الطباعة</button></div>
+  const list=orders.filter(o=>qq?(o.id+" "+o.name+" "+o.phone).includes(qq):inTab(o,oTab));
+  b.innerHTML=`<div class="otabs">${OTABS.map(([k,l])=>`<button class="otab" data-a="oTab" data-k="${k}" aria-pressed="${k===oTab&&!qq}">${l}${k!=="all"&&k!=="done"?` <i${k==="new"&&cnt(k)?' class="hot"':""}>${cnt(k)}</i>`:""}</button>`).join("")}</div>
+  <div class="otools"><input id="ordQ" type="search" placeholder="🔍 ابحث بالاسم أو الرقم" value="${esc(ordQ)}"><button class="btn g" data-a="reloadOrders" aria-label="تحديث">↻</button></div>
   ${tgOn===false?`<p class="note">إشعارات التلكرام مو مربوطة بعد. <a href="#admin" data-a="goNotify">اربطها من هنا</a>.</p>`:""}
-  <div class="olist">${list.length?list.map(o=>`<article class="ocard${o.status==="جديد"?" onew":""}">
-   <div class="ohead"><div><b dir="ltr">${esc(o.id)}</b> <span class="pill">${esc(o.kind)}</span><br><small class="note">${esc(o.date)}</small></div>
-   <select data-st="${esc(o.id)}" aria-label="حالة الطلب">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></div>
-   ${oEdit===o.id?oeForm(o):`<div class="obody"><div><b>${esc(o.name)}</b><div class="inl" style="margin:6px 0"><a class="btn g" href="tel:${esc(o.phone)}" style="height:38px" dir="ltr">${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener" style="height:38px">محادثة واتساب</a></div>${o.gov?`<small>${esc(o.gov)} - ${esc(o.addr)}</small>`:""}${o.note?`<p class="note" style="margin:6px 0 0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}</div>
-   <div><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>${czBtns(o.items)}${plBtns(o.items)}${+String(o.total).replace(/\D/g,"")?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:isCustom(o)?`<p class="note" style="margin:6px 0 0">بعده ما متسعّر.</p>`:""}${isCustom(o)?`<button class="btn c" data-a="oeOpen" data-id="${esc(o.id)}" style="margin-top:8px;height:40px">✏️ تعديل التفاصيل والسعر</button>`:""}</div></div>`}
-   <div class="inl" style="margin:0 0 10px"><button class="btn c" data-a="rcpt" data-id="${esc(o.id)}" style="height:40px">🧾 طباعة الوصل</button>${pdfBtns(o)}</div>
-   ${waBox(o)}
-   <div class="inl"><input data-in="${esc(o.id)}" value="${esc(o.internal)}" placeholder="ملاحظة داخلية (تشوفها انت بس)"><button class="btn g" data-a="saveNote" data-id="${esc(o.id)}" style="height:46px">حفظ الملاحظة</button></div></article>`).join(""):`<div class="empty">${orders.length?"ماكو طلبات بهذا الفلتر.":"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>`;
+  <div class="olist">${list.length?list.map(oRow).join(""):`<div class="empty">${qq?"ماكو طلب بهذا البحث.":orders.length?{new:"ماكو طلبات جديدة 👌",work:"ماكو شي بالشغل هسه.",road:"ماكو طلبات بالطريق.",done:"بعد ماكو طلبات مخلّصة.",all:""}[oTab]:"ماكو طلبات لحد هسه. أول ما يطلب زبون راح يطلع هنا."}</div>`}</div>
+  <details class="osec" style="margin-top:16px"><summary>أدوات إضافية</summary>
+   ${sheetUrl&&/^https:\/\//.test(sheetUrl)?`<a class="btn g" href="${esc(sheetUrl)}" target="_blank" rel="noopener" style="justify-self:start">فتح جدول الطلبات</a>`:""}
+   <div class="inl"><input id="czCode" dir="ltr" placeholder="لوحة مسمارية: الصق سطر اللوحة من رسالة الطلب" style="min-width:240px"><button class="btn g" data-a="czPaste">تنزيل ملف الطباعة</button></div>
+  </details>`;
+  if(oListY){scrollTo(0,oListY);oListY=0}
 }
 function tNotify(){
   const b=$("#tabBody");if(!b)return;
@@ -319,6 +367,11 @@ function adminAction(a,t){
   const i=+t.dataset.i,id=t.dataset.id,P=D.products;
   if(a==="logout"){token="";try{localStorage.removeItem("sb3d-gh")}catch(x){}isOwner=false;document.body.classList.remove("owner");renderAdmin();return}
   if(a==="reloadOrders"){orders=null;ordErr="";tOrders();return}
+  if(a==="oOpen"){oListY=scrollY;oOpen=id;oEdit=null;tOrders();scrollTo(0,0);return}
+  if(a==="oBack"){const y=oListY;oOpen=null;oEdit=null;tOrders();scrollTo(0,y);return}
+  if(a==="oTab"){oTab=t.dataset.k;ordQ="";tOrders();return}
+  if(a==="oNext"){doNext(id);return}
+  if(a==="oCancel"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="متأكد؟ دوس مرة ثانية للإلغاء";return}waOpen(o,"ملغي");setStatus(o,"ملغي");return}
   if(a==="goNotify"){tab="notify";renderAdmin();return}
   if(a==="saveNote"){const id2=t.dataset.id,v=document.querySelector(`[data-in="${CSS.escape(id2)}"]`).value;t.disabled=true;api({action:"update",token,id:id2,internal:v}).then(r=>{t.disabled=false;if(r.ok){const o=orders.find(x=>x.id===id2);if(o)o.internal=v;toast("انحفظت الملاحظة ✓")}else toast("ما انحفظت، حاول مرة ثانية")}).catch(()=>{t.disabled=false;toast("ما انحفظت، حاول مرة ثانية")});return}
   if(a==="tgSave"||a==="tgTest"||a==="tgOff"){const er=$("#tgErr");er.hidden=true;t.disabled=true;
