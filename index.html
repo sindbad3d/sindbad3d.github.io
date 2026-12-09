@@ -323,6 +323,12 @@ body.admin .toast{bottom:90px}
 .ostats b{display:block;font-family:"Readex Pro",sans-serif;font-size:24px;color:var(--sea);white-space:nowrap}
 .ostats span{color:var(--mute);font-size:14px}
 .olist{display:grid;gap:12px}
+.promo{display:flex;gap:8px;margin-bottom:8px}.promo input{flex:1;height:46px;text-transform:uppercase}.promo .btn{height:46px;min-width:84px}
+.promomsg{margin:-2px 0 8px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.cgrid .ed{margin:0}
+.crow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ccode{font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:.5px}
+.cnew{border-color:#1fa855}
 .otabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .otab{flex:1 0 auto;height:48px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:600 15px "IBM Plex Sans Arabic",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .otab[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:#fff}
@@ -800,13 +806,32 @@ const lineInfo=l=>[l.color&&(l.thumb||l.info?l.color:"اللون: "+l.color),l.o
 /* returning customer: 10% off, checked by phone number on the server (no public code) */
 let disc={pct:0,phone:""},discT=0,discQ="";
 const discAmt=()=>disc.pct&&phoneOk(form.phone||"")&&normPh(form.phone)===disc.phone?Math.round(sub()*disc.pct/100/250)*250:0;
+/* discount codes (generated in admin → D.codes) */
+const normCode=v=>String(v||"").trim().toUpperCase().replace(/\s+/g,"");
+async function sha256hex(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const codeExpired=c=>c.exp&&new Date().toISOString().slice(0,10)>c.exp;
+let promo=null,promoMsg="";
+const codeAmt=()=>{if(!promo)return 0;const c=promo.c;if(c.min&&sub()<c.min)return 0;return c.type==="ship"?fee():c.type==="pct"?Math.round(sub()*c.val/100/250)*250:Math.min(c.val,sub())};
+const useCode=()=>promo&&codeAmt()>0&&codeAmt()>=discAmt();
+const totDisc=()=>useCode()?codeAmt():discAmt();
+async function applyCode(raw){const code=normCode(raw);promo=null;
+  if(!code){promoMsg="";renderSum();return}
+  const L=D.codes||[];let c=L.find(x=>x.code&&x.code===code);
+  if(!c){const h=await sha256hex(code);c=L.find(x=>x.h===h)}
+  if(!c||!c.on)promoMsg="❌ الكود غير صحيح";
+  else if(codeExpired(c))promoMsg="❌ الكود منتهي";
+  else if(c.max&&(c.used||0)>=c.max)promoMsg="❌ الكود مستخدم من قبل";
+  else{promo={code,c};promoMsg=c.min&&sub()<c.min?`ℹ️ الكود يشتغل للطلبات من ${money(c.min)} وفوك`:""}
+  renderSum()}
 const normPh=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("964"))d=d.slice(3);if(d[0]==="0")d=d.slice(1);return d.slice(-10)};
-function totalsHTML(){const left=(+S().freeOver||0)-sub(),d=discAmt();
-  return `<div><span>المجموع</span><span>${money(sub())}</span></div>${d?`<div class="dline"><span>خصم الزبون الراجع (${disc.pct}%)</span><span>−${money(d)}</span></div>`:""}<div><span>التوصيل (${esc(gov())})</span><span>${fee()?money(fee()):"مجاني"}</span></div>${S().freeOver&&left>0?`<div class="note">باقي ${money(left)} وتحصل توصيل مجاني</div>`:""}${d&&step==="form"?`<div class="discok">🎉 أهلاً بيك مرة ثانية! خصم ${disc.pct}% انحسب تلقائياً لأنك زبون راجع.</div>`:""}<div class="tot"><span>الإجمالي</span><span>${money(sub()+fee()-d)}</span></div>`}
+const codeTxtC=c=>c.type==="ship"?"توصيل مجاني":c.type==="pct"?"خصم "+c.val+"%":"خصم "+money(c.val);
+const discLabel=()=>useCode()?`كود الخصم ${promo.code}`:`خصم الزبون الراجع (${disc.pct}%)`;
+function totalsHTML(){const left=(+S().freeOver||0)-sub(),d=totDisc();
+  return `<div><span>المجموع</span><span>${money(sub())}</span></div>${d?`<div class="dline"><span>${esc(discLabel())}</span><span>−${money(d)}</span></div>`:""}<div><span>التوصيل (${esc(gov())})</span><span>${fee()?money(fee()):"مجاني"}</span></div>${S().freeOver&&left>0?`<div class="note">باقي ${money(left)} وتحصل توصيل مجاني</div>`:""}${d&&step==="form"?`<div class="discok">${useCode()?`🎉 انطبق الكود: ${esc(codeTxtC(promo.c))}`:`🎉 أهلاً بيك مرة ثانية! خصم ${disc.pct}% انحسب تلقائياً لأنك زبون راجع.`}</div>`:""}<div class="tot"><span>الإجمالي</span><span>${money(sub()+fee()-d)}</span></div>`}
 function discCheck(ph){const k=normPh(ph);if(!phoneOk(ph)){if(disc.phone){disc={pct:0,phone:""};renderSum()}return}
   if(k===disc.phone||k===discQ)return;discQ=k;clearTimeout(discT);
   discT=setTimeout(()=>api({action:"disc",phone:ph}).then(r=>{if(discQ!==k)return;discQ="";disc={pct:r&&r.ok&&+r.pct>0?+r.pct:0,phone:k};renderSum()}).catch(()=>{discQ=""}),400)}
-function renderSum(){if(step!=="form")return;const sm=$("#dSum");if(sm)sm.innerHTML=totalsHTML()+`<div class="row2"><button class="btn g" id="back">رجوع</button><button class="btn p" id="confirm">تأكيد الطلب</button></div>`}
+function renderSum(){if(step!=="form")return;const sm=$("#dSum");if(sm)sm.innerHTML=`<div class="promo"><input id="f_code" dir="ltr" placeholder="كود الخصم (إذا عندك)" value="${esc(promo?promo.code:normCode($("#f_code")?.value))}" autocapitalize="characters"><button class="btn g" id="applyCode" type="button">${promo?"✓":"تطبيق"}</button></div>${promoMsg?`<div class="note promomsg">${promoMsg}</div>`:""}`+totalsHTML()+`<div class="row2"><button class="btn g" id="back">رجوع</button><button class="btn p" id="confirm">تأكيد الطلب</button></div>`}
 document.addEventListener("input",e=>{if(e.target.id==="f_phone"){form.phone=e.target.value.trim();discCheck(form.phone)}});
 function renderDrawer(){
   const body=$("#dBody"),sm=$("#dSum");
@@ -839,7 +864,7 @@ function renderDrawer(){
 }
 function orderText(){
   const lines=(lastOrder?["رقم الطلب: "+lastOrder]:[]).concat(cart.map(l=>{const p=byId(l.id);const info=lineInfo(l);return `• ${p.name} ×${l.qty}${info?" ("+info+")":""} = ${money(lp(l)*l.qty)}`}));
-  return `طلب جديد من متجر سندباد ثري دي\n\n${lines.join("\n")}\n\nالمجموع: ${money(sub())}${discAmt()?`\nخصم الزبون الراجع (${disc.pct}%): −${money(discAmt())}`:""}\nالتوصيل: ${fee()?money(fee()):"مجاني"}\nالإجمالي: ${money(sub()+fee()-discAmt())}\n\nالاسم: ${form.name}\nالهاتف: ${form.phone}\nالمحافظة: ${gov()}\nالعنوان: ${form.addr}${form.note?"\nملاحظات: "+form.note:""}`;
+  return `طلب جديد من متجر سندباد ثري دي\n\n${lines.join("\n")}\n\nالمجموع: ${money(sub())}${totDisc()?`\n${discLabel()}: −${money(totDisc())}`:""}\nالتوصيل: ${fee()?money(fee()):"مجاني"}\nالإجمالي: ${money(sub()+fee()-totDisc())}\n\nالاسم: ${form.name}\nالهاتف: ${form.phone}\nالمحافظة: ${gov()}\nالعنوان: ${form.addr}${form.note?"\nملاحظات: "+form.note:""}`;
 }
 function readForm(){form={name:$("#f_name").value.trim(),phone:$("#f_phone").value.trim(),gov:$("#f_gov").value,addr:$("#f_addr").value.trim(),note:$("#f_note").value.trim()};save()}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("تم النسخ ✓")}catch(e){toast("حدد النص وانسخه يدوياً")}}
@@ -922,13 +947,14 @@ let pics=[];
 async function submitOrder(){
   if(sending)return;sending=true;const b=$("#confirm");if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
   const items=cart.map(l=>{const p=byId(l.id);return {name:p.name,qty:l.qty,price:lp(l),info:lineInfo(l)}});
-  try{const r=await api({action:"order",order:{kind:"shop",name:form.name,phone:form.phone,gov:gov(),addr:form.addr,note:form.note,items,sub:sub(),fee:fee(),disc:discAmt(),total:sub()+fee()-discAmt()}});lastOrder=r&&r.ok?r.id:null;if(lastOrder){disc={pct:+r.pct||0,phone:+r.pct?normPh(form.phone):""};ev("order",cart.map(l=>l.id).join(",")+"|"+(sub()+fee()-discAmt()))}}catch(e){lastOrder=null}
+  try{const r=await api({action:"order",order:{kind:"shop",name:form.name,phone:form.phone,gov:gov(),addr:form.addr,note:(form.note?form.note+"\n":"")+(useCode()?`🏷️ كود الخصم: ${promo.code} (−${totDisc().toLocaleString("en")})`:""),items,sub:sub(),fee:fee(),disc:totDisc(),total:sub()+fee()-totDisc()}});lastOrder=r&&r.ok?r.id:null;if(lastOrder){disc={pct:+r.pct||0,phone:+r.pct?normPh(form.phone):""};ev("order",cart.map(l=>l.id).join(",")+"|"+(sub()+fee()-totDisc()));promo=null;promoMsg=""}}catch(e){lastOrder=null}
   sending=false;step="done";renderDrawer();
 }
 /* ================= EVENTS ================= */
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a");if(!t||!D)return;const a=t.dataset.a;
   if(a){adminAction(a,t);return}
+  if(t.id==="applyCode"){applyCode($("#f_code").value);return}
   if(cz&&(t.dataset.cz||t.dataset.czc||t.dataset.czk!==undefined||t.dataset.czq||t.id==="cz_add")){czClick(t);return}
   if(pz&&(t.dataset.pzt||t.dataset.pzq||t.id==="pz_add")){pzClick(t);return}
   if(t.dataset.tab){tab=t.dataset.tab;editId=null;renderAdmin();return}

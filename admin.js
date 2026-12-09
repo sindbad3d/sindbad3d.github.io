@@ -7,10 +7,10 @@ function renderAdmin(){
   const v=$("#adminView");
   if(!D){v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;return}
   if(!isOwner){v.innerHTML=`<div class="denied"><h1 style="font-size:30px">دخول صاحب المتجر</h1><p class="note">هاي الصفحة لصاحب المتجر فقط. الصق مفتاح الدخول (GitHub token) حتى تكدر تعدّل المتجر. المفتاح ينحفظ بهذا المتصفح بس.</p><form class="form" id="loginForm" style="text-align:start;margin-top:16px"><label>مفتاح الدخول<input id="tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></label><div class="err" id="tokErr" hidden></div><button class="btn p" type="submit">دخول</button></form><p><a class="btn g" href="#top" style="margin-top:12px">ارجع للمتجر</a></p></div>`;return}
-  const T=[["orders","الطلبات"],["visits","الزوار"],["notify","الإشعارات"],["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
+  const T=[["orders","الطلبات"],["codes","أكواد الخصم"],["visits","الزوار"],["notify","الإشعارات"],["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
   v.innerHTML=`<div class="adm"><div class="admtop"><div><h1>لوحة إدارة المتجر</h1><p class="note" style="margin:4px 0 0">تشوفها انت بس. التعديلات تظهر للزبائن خلال دقيقة بعد «حفظ ونشر».</p></div><div class="inl"><a class="btn g" href="#top">عرض المتجر</a><button class="btn g" data-a="logout">تسجيل خروج</button></div></div>
    <div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div><div id="tabBody"></div></div>`;
-  ({orders:tOrders,visits:tVisits,notify:tNotify,products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
+  ({orders:tOrders,codes:tCodes,visits:tVisits,notify:tNotify,products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
 }
 function tProducts(){
   const b=$("#tabBody");const p=editId&&(editId==="new"?null:byId(editId));
@@ -21,7 +21,7 @@ function tProducts(){
   if(editId)$("#ed")?.scrollIntoView({block:"start"});
 }
 const STAT=["جديد","مؤكد","قيد الطباعة","تم الشحن","تم التسليم","ملغي"];
-async function loadOrders(){ordErr="";try{const r=await api({action:"list",token});if(r.ok)orders=r.orders;else ordErr=r.error==="auth"?"المفتاح ما عنده صلاحية":"ما كدرت أجيب الطلبات"}catch(e){ordErr="ما كدرت أوصل لخادم الطلبات، تأكد من الإنترنت"}
+async function loadOrders(){ordErr="";try{const r=await api({action:"list",token});if(r.ok){orders=r.orders;codeSync().catch(()=>{})}else ordErr=r.error==="auth"?"المفتاح ما عنده صلاحية":"ما كدرت أجيب الطلبات"}catch(e){ordErr="ما كدرت أوصل لخادم الطلبات، تأكد من الإنترنت"}
   if(tab==="orders"&&document.body.classList.contains("admin"))tOrders();
   if(!sheetUrl)api({action:"info",token}).then(r=>{if(r.ok){sheetUrl=r.sheetUrl;tgOn=r.telegram;if(tab==="orders")tOrders();if(tab==="notify")tNotify()}}).catch(()=>{})}
 const waNum=p=>{let d=String(p).replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.startsWith("0"))d="964"+d.slice(1);else if(d.startsWith("7")&&d.length===10)d="964"+d;return d};
@@ -170,6 +170,65 @@ function tOrders(){
   </details>`;
   if(oListY){scrollTo(0,oListY);oListY=0}
 }
+/* ===== Discount codes =====
+   one-time codes are stored only as a SHA-256 hash in data.json (the site is public), the readable code stays on the owner's device;
+   promo codes (meant to be shared publicly) are stored as typed. Uses are counted from the orders (the code is written in the order note). */
+const CK="sb3d-codes";let ckMap={};try{ckMap=JSON.parse(localStorage.getItem(CK)||"{}")}catch(x){}
+const ckSave=()=>{try{localStorage.setItem(CK,JSON.stringify(ckMap))}catch(x){}};
+const genCode=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint32Array(10));let c="";for(let i=0;i<10;i++)c+=A[r[i]%A.length];return "SB-"+c.slice(0,5)+"-"+c.slice(5)};
+const codeTxt=c=>c.type==="ship"?"توصيل مجاني":c.type==="pct"?"خصم "+c.val+"%":"خصم "+money(c.val);
+const codeOf=c=>c.code||ckMap[c.h]||"";
+const codeState=c=>!c.on?["موقوف","#7a8590"]:codeExpired(c)?["منتهي","#7a8590"]:c.max&&(c.used||0)>=c.max?["مستخدم","#7a8590"]:["فعّال","#16803c"];
+let newCodes=[];
+function codeMsg(c,code){return `هلا 🌊 هذا كود ${codeTxt(c)} من سندباد ثري دي:\n\n${code}\n\nاكتبه بخانة «كود الخصم» وقت تطلب من الموقع: https://${location.host}${c.min?`\n(للطلبات من ${money(c.min)} وفوك)`:""}${c.exp?`\nصالح لحد ${c.exp}`:""}`}
+function codeFormRow(p){return `<div class="row3"><label>نوع الخصم<select id="${p}_type"><option value="pct">نسبة %</option><option value="amt">مبلغ ثابت (د.ع)</option><option value="ship">توصيل مجاني</option></select></label>
+  <label>القيمة<input id="${p}_val" type="number" min="1" inputmode="numeric" placeholder="10 أو 5000"></label>
+  <label>صالح لمدة<select id="${p}_days"><option value="7">أسبوع</option><option value="30" selected>شهر</option><option value="90">3 أشهر</option><option value="0">بدون انتهاء</option></select></label></div>
+  <label>أقل مبلغ للطلب حتى يشتغل الكود (اختياري)<input id="${p}_min" type="number" min="0" step="1000" inputmode="numeric" placeholder="مثلاً 20000"></label>`}
+function tCodes(){
+  const b=$("#tabBody");if(!b)return;const C=D.codes||[];
+  b.innerHTML=`<div class="cgrid">
+  <div class="ed"><h2 style="font-size:20px;margin:0">🎟️ كود لزبون واحد</h2><p class="note" style="margin:0">كود عشوائي ينطي لزبون واحد، ويشتغل لطلب واحد بس. تدزه للزبون بالواتساب.</p>
+   ${codeFormRow("c1")}
+   <label>كم كود تريد؟<input id="c1_n" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+   <div class="err" id="c1_err" hidden></div>
+   <button class="btn p" data-a="codeGen" data-k="one">سوّي الكود</button></div>
+  <div class="ed"><h2 style="font-size:20px;margin:0">📣 كود عرض عام</h2><p class="note" style="margin:0">كود تختاره انت (مثل EID10) وتنشره بالإنستغرام، يشتغل لعدد طلبات محدد.</p>
+   <label>الكود (حروف إنكليزي وأرقام)<input id="c2_code" dir="ltr" maxlength="20" placeholder="EID10" style="text-transform:uppercase"></label>
+   ${codeFormRow("c2")}
+   <label>كم طلب يكدر يستخدمه؟ (0 = بلا حد)<input id="c2_max" type="number" min="0" value="50" inputmode="numeric"></label>
+   <div class="err" id="c2_err" hidden></div>
+   <button class="btn p" data-a="codeGen" data-k="promo">سوّي الكود</button></div></div>
+  ${newCodes.length?`<div class="ed cnew"><h2 style="font-size:20px;margin:0">✅ الأكواد الجديدة جاهزة</h2>${newCodes.map(([c,code])=>`<div class="crow"><b dir="ltr" class="ccode">${esc(code)}</b><span>${codeTxt(c)}</span><div class="inl"><button class="btn g" data-a="codeCopy" data-code="${esc(code)}">نسخ</button><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(codeMsg(c,code))}" target="_blank" rel="noopener">إرسال واتساب</a></div></div>`).join("")}</div>`:""}
+  <h2 style="font-size:20px;margin:18px 0 8px">كل الأكواد</h2>
+  <div class="olist">${C.length?C.slice().reverse().map(c=>{const code=codeOf(c),[st,col]=codeState(c);return `<div class="crow">
+   <div><b dir="ltr" class="ccode">${code?esc(code):"•••• (انعمل بجهاز ثاني)"}</b> <span class="ost" style="--c:${col}">${st}</span><br>
+   <small class="note">${c.kind==="one"?"لزبون واحد":"عرض عام"} · ${codeTxt(c)}${c.min?" · من "+money(c.min):""} · استُخدم ${c.used||0}${c.max?" من "+c.max:""}${c.exp?" · ينتهي "+c.exp:""}</small></div>
+   <div class="inl">${code?`<button class="btn g" data-a="codeCopy" data-code="${esc(code)}">نسخ</button>`:""}<button class="btn g" data-a="codeToggle" data-h="${esc(c.h||c.code)}">${c.on?"إيقاف":"تفعيل"}</button><button class="btn g" data-a="codeDel" data-h="${esc(c.h||c.code)}" style="color:#c0283b">حذف</button></div></div>`}).join(""):`<div class="empty">بعد ما سويت أي كود.</div>`}</div>
+  <p class="note">الزبون يكتب الكود بخانة «كود الخصم» بصفحة إتمام الطلب. الكود يطلع بملاحظة الطلب عندك، وعدد الاستخدام يتحدث وحده من تفتح الطلبات. إذا الزبون عنده خصم الزبون الراجع ويه كود، ينحسب الخصم الأكبر بس.</p>`;
+}
+async function codeGen(kind){
+  const p=kind==="one"?"c1":"c2",er=$("#"+p+"_err"),bad=m=>{er.textContent=m;er.hidden=false};er.hidden=true;
+  const type=$("#"+p+"_type").value,val=Math.round(+$("#"+p+"_val").value||0),days=+$("#"+p+"_days").value,min=Math.max(0,Math.round(+$("#"+p+"_min").value||0));
+  if(type!=="ship"&&!val)return bad("اكتب قيمة الخصم");
+  if(type==="pct"&&(val<1||val>90))return bad("النسبة لازم بين 1 و 90");
+  const exp=days?new Date(Date.now()+days*864e5).toISOString().slice(0,10):"";
+  const base={kind,type,val:type==="ship"?0:val,min,exp,on:true,used:0,at:Date.now()};
+  D.codes=D.codes||[];newCodes=[];
+  if(kind==="one"){const n=Math.min(20,Math.max(1,Math.round(+$("#c1_n").value||1)));
+    for(let i=0;i<n;i++){const code=genCode(),h=await sha256hex(code);const c={...base,h,max:1};D.codes.push(c);ckMap[h]=code;newCodes.push([c,code])}ckSave()}
+  else{const code=normCode($("#c2_code").value);if(!/^[A-Z0-9-]{3,20}$/.test(code))return bad("الكود لازم 3 حروف أو أكثر، إنكليزي وأرقام بس");
+    if(D.codes.some(c=>c.code===code))return bad("هذا الكود موجود، اختار اسم ثاني");
+    const c={...base,code,max:Math.max(0,Math.round(+$("#c2_max").value||0))};D.codes.push(c);newCodes.push([c,code])}
+  tCodes();$(".cnew")?.scrollIntoView({block:"center",behavior:"smooth"});markDirty();await saveAll();toast("الكود صار شغّال بالموقع خلال دقيقة ✓",4000);
+}
+/* count code uses from order notes and keep data.json in step */
+async function codeSync(){if(!orders||!(D.codes||[]).length)return;const cnt={};
+  for(const o of orders){if(o.status==="ملغي")continue;const m=String(o.note||"").match(/🏷️ كود الخصم: ([A-Z0-9-]+)/);if(!m)continue;
+    const k=m[1],c=D.codes.find(x=>x.code===k);const key=c?k:await sha256hex(k);cnt[key]=(cnt[key]||0)+1}
+  let ch=false;for(const c of D.codes){const u=cnt[c.code||c.h]||0;if(u!==(c.used||0)){c.used=u;ch=true}}
+  if(!ch)return;const other=JSON.stringify({...D,codes:null})!==JSON.stringify({...saved,codes:null});
+  if(other)markDirty();else saveAll().catch(()=>{});if(tab==="codes")tCodes()}
 function tNotify(){
   const b=$("#tabBody");if(!b)return;
   if(tgOn===null)api({action:"info",token}).then(r=>{if(r.ok){tgOn=r.telegram;sheetUrl=r.sheetUrl;if(tab==="notify")tNotify()}}).catch(()=>{});
@@ -371,6 +430,11 @@ function adminAction(a,t){
   if(a==="oBack"){const y=oListY;oOpen=null;oEdit=null;tOrders();scrollTo(0,y);return}
   if(a==="oTab"){oTab=t.dataset.k;ordQ="";tOrders();return}
   if(a==="oNext"){doNext(id);return}
+  if(a==="codeGen"){t.disabled=true;codeGen(t.dataset.k).finally(()=>{t.disabled=false});return}
+  if(a==="codeCopy"){copy(t.dataset.code);return}
+  if(a==="codeToggle"||a==="codeDel"){const k=t.dataset.h,i=(D.codes||[]).findIndex(c=>(c.h||c.code)===k);if(i<0)return;
+    if(a==="codeDel"){if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="متأكد؟";return}D.codes.splice(i,1)}else D.codes[i].on=!D.codes[i].on;
+    newCodes=[];tCodes();markDirty();return}
   if(a==="oCancel"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="متأكد؟ دوس مرة ثانية للإلغاء";return}waOpen(o,"ملغي");setStatus(o,"ملغي");return}
   if(a==="goNotify"){tab="notify";renderAdmin();return}
   if(a==="saveNote"){const id2=t.dataset.id,v=document.querySelector(`[data-in="${CSS.escape(id2)}"]`).value;t.disabled=true;api({action:"update",token,id:id2,internal:v}).then(r=>{t.disabled=false;if(r.ok){const o=orders.find(x=>x.id===id2);if(o)o.internal=v;toast("انحفظت الملاحظة ✓")}else toast("ما انحفظت، حاول مرة ثانية")}).catch(()=>{t.disabled=false;toast("ما انحفظت، حاول مرة ثانية")});return}
