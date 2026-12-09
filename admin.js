@@ -254,6 +254,7 @@ function tSettings(){
    <label>مدة التجهيز الافتراضية للمنتجات (تطلع بصفحة كل منتج)<input data-set="prep" value="${esc(s.prep)}" placeholder="مثلاً 1 إلى 2 يوم"></label>
    <label>شريط إعلان أعلى المتجر (اتركه فارغ لإخفائه)<input data-set="announce" value="${esc(s.announce)}" placeholder="مثلاً: خصم ١٠٪ بمناسبة الجمعة البيضاء"></label>
    <div class="row2"><label>حساب الإنستغرام (بدون @)<input data-set="insta" dir="ltr" value="${esc(s.insta)}"></label><label>رقم الواتساب بالصيغة الدولية<input data-set="whatsapp" dir="ltr" inputmode="numeric" placeholder="9647701234567" value="${esc(s.whatsapp)}"></label></div>
+   <div class="row2"><label>رقم Meta Pixel (لإعلانات إنستغرام وفيسبوك، اتركه فارغ إذا ما عندك)<input data-set="pixelId" dir="ltr" inputmode="numeric" placeholder="123456789012345" value="${esc(s.pixelId||"")}"></label><label>رابط كتالوج المنتجات (حطه بـ Commerce Manager)<input readonly dir="ltr" value="${SITE}/catalog.csv" onclick="this.select()"></label></div>
    <details style="border:1px solid var(--line);border-radius:14px;padding:12px 14px"><summary style="cursor:pointer;font-weight:600">نصوص الواجهة بالإنكليزي</summary><div style="display:grid;gap:12px;margin-top:12px" dir="ltr">
    <label>English hero title<input data-set="heroTitle_en" value="${esc(s.heroTitle_en)}"></label>
    <label>English hero text<textarea data-set="heroText_en">${esc(s.heroText_en)}</textarea></label>
@@ -269,6 +270,21 @@ function tBackup(){
    <textarea id="bk" style="min-height:220px;direction:ltr;font-size:13px">${esc(JSON.stringify(D,null,1))}</textarea>
    <div class="inl"><button class="btn g" data-a="copyBk">نسخ</button><button class="btn p" data-a="restoreBk">استرجاع من النص</button></div><div class="err" id="bkErr" hidden></div></div>`;
 }
+/* ---- Meta (Facebook/Instagram) product catalog feed: catalog.csv, read by Commerce Manager on a schedule ---- */
+const catalogCSV=d=>{
+  const q=v=>{v=String(v??"").replace(/\r?\n+/g," ").replace(/\s+/g," ").trim();return /[",]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const abs=u=>/^https?:/.test(u)?u:SITE+"/"+String(u).replace(/^\//,"");
+  const cols=["id","title","description","availability","condition","price","sale_price","link","image_link","additional_image_link","brand","product_type","google_product_category"];
+  const rows=(d.products||[]).filter(p=>!p.hidden&&!p.noAd&&/^[\w-]+$/.test(p.id)&&p.img&&!/mark\.png|logo/.test(p.img)).map(p=>{
+    const op=p.optPrices&&Object.values(p.optPrices).filter(x=>+x>0),lp=p.layoutPrices&&Object.values(p.layoutPrices).filter(x=>+x>0);
+    let now=+p.price||0;if(op&&op.length)now=Math.min(...op.map(Number));else if(lp&&lp.length)now=Math.min(...lp.map(Number));
+    let was=+p.oldPrice||0;if(p.optOld&&p.optPrices){const k=Object.keys(p.optPrices).find(k=>+p.optPrices[k]===now);if(k&&+p.optOld[k])was=+p.optOld[k]}
+    const sale=was>now&&now>0;
+    const desc=(p.desc||"").trim()||p.name+" – منتج مطبوع بالطباعة ثلاثية الأبعاد من سندباد ثري دي. توصيل لكل محافظات العراق والدفع عند الاستلام.";
+    const gal=(p.gallery||[]).filter(u=>u!==p.img).slice(0,9).map(abs).join(",");
+    return [p.id,(p.name||"").slice(0,150),desc.slice(0,9000),p.inStock===false?"out of stock":"in stock","new",(sale?was:now)+" IQD",sale?now+" IQD":"",SITE+"/?p="+p.id,abs(p.catImg&&p.catSrc===p.img?p.catImg:p.img),gal,"Sindbad3D",p.cat||"","Home & Garden > Decor"].map(q).join(",")});
+  return "﻿"+cols.join(",")+"\n"+rows.join("\n")+"\n";
+};
 const sitemapXML=d=>`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${SITE}/</loc></url>\n`+(d.products||[]).filter(p=>!p.hidden&&/^[\w-]+$/.test(p.id)).map(p=>`<url><loc>${SITE}/?p=${p.id}</loc></url>\n`).join("")+`</urlset>\n`;
 async function saveAll(){
   const btn=$("#saveAll");btn.disabled=true;
@@ -280,6 +296,7 @@ async function saveAll(){
     const old=Object.fromEntries((saved.products||[]).map(x=>[x.id,x]));
     const pages=D.products.filter(p=>/^[\w-]+$/.test(p.id)&&(!old[p.id]||stubFor(old[p.id])!==stubFor(p)));let k=0,pf=0;
     for(const p of pages){$("#saveMsg").textContent="تحديث روابط المنتجات… "+(++k)+"/"+pages.length;try{await putFile("p/"+p.id+".html",await b64txt(stubFor(p)),"رابط منتج: "+p.name)}catch(x){pf++}}
+    const cat=catalogCSV(D);if(cat!==catalogCSV(saved)){try{await putFile("catalog.csv",await b64txt(cat),"تحديث كتالوج إعلانات ميتا")}catch(x){}}
     const smap=sitemapXML(D);if(smap!==sitemapXML(saved)){try{await putFile("sitemap.xml",await b64txt(smap),"تحديث خريطة الموقع")}catch(x){}}
     saved=clone(D);blobs={};$("#savebar").classList.remove("on");toast(pf?"انحفظ المتجر، بس "+pf+" رابط منتج ما تحدّث. احفظ مرة ثانية":"تم الحفظ ✓ التعديلات تظهر للزبائن خلال دقيقة تقريباً");
   }catch(e){

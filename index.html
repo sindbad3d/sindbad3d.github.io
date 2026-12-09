@@ -997,14 +997,29 @@ const VSRC=(()=>{try{const k="sb3d-src",c=(new URLSearchParams(location.search).
 function track(page){
   if(token||location.hash==="#admin")return; // owner's own visits don't count
   page=String(page||"home").replace(/[^\w-]/g,"").slice(0,60)||"home";
+  if(page!=="home"&&byId(page))fbEv("view",page);
   let seen={};try{seen=JSON.parse(sessionStorage.getItem("sb3d-seen")||"{}")}catch(e){}
   if(Date.now()-(seen[page]||0)<30*60e3)return; seen[page]=Date.now();
   try{sessionStorage.setItem("sb3d-seen",JSON.stringify(seen))}catch(e){}
   try{fetch(ORDERS_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify({action:"visit",page,vid:VID,ref:VSRC,lang:document.documentElement.lang,dev:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?"m":"d"})})}catch(e){}
 }
 /* shop events: product view, add to cart, checkout, order, searches with no result, language, name-plate designer */
+/* Meta Pixel: loads only when a Pixel ID is set in admin settings; skipped for the owner */
+let fbOn=false;
+function initPixel(){const id=String((D&&D.settings&&D.settings.pixelId)||"").replace(/\D/g,"");if(fbOn||!id||token||location.hash==="#admin")return;fbOn=true;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+  fbq("init",id);fbq("track","PageView");}
+function fbPrice(id){const p=byId(id);if(!p)return 0;const o=p.optPrices&&Object.values(p.optPrices).filter(x=>+x>0);return o&&o.length?Math.min(...o.map(Number)):+p.price||0}
+function fbEv(name,val){if(!fbOn||!window.fbq)return;try{
+  const one=id=>({content_ids:[id],content_type:"product",value:fbPrice(id),currency:"IQD"});
+  if(name==="view"||name==="cz_open")fbq("track","ViewContent",one(val));
+  else if(name==="add")fbq("track","AddToCart",one(val));
+  else if(name==="checkout")fbq("track","InitiateCheckout",{num_items:+val||1,currency:"IQD"});
+  else if(name==="order"){const [ids,tot]=String(val).split("|");const l=ids.split(",").filter(Boolean);fbq("track","Purchase",{content_ids:[...new Set(l)],content_type:"product",num_items:l.length,value:+tot||0,currency:"IQD"})}
+  else if(name==="custom")fbq("track","Lead");
+}catch(e){}}
 function ev(name,val){
-  if(token||location.hash==="#admin")return;
+  if(token||location.hash==="#admin")return;fbEv(name,val);
   try{fetch(ORDERS_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify({action:"visit",ev:name,val:String(val??"").slice(0,120),vid:VID,ref:VSRC,lang:document.documentElement.lang})})}catch(e){}
 }
 let s0Timer=0;const s0Sent=new Set();
@@ -1150,7 +1165,7 @@ window.addEventListener("beforeunload",e=>{if(isOwner&&D&&dirty()){e.preventDefa
 $("#yr").textContent=new Date().getFullYear();
 
 fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  D=d;saved=clone(d);if(LANG==="en")buildTR();renderStatic();renderGrid();renderCount();route();pRoute();
+  D=d;saved=clone(d);initPixel();if(LANG==="en")buildTR();renderStatic();renderGrid();renderCount();route();pRoute();
   cuneThumb();
 }).catch(()=>{$("#grid").innerHTML=`<div class="empty">ما كدرنا نحمّل المنتجات. حدّث الصفحة.</div>`});
 

@@ -88,7 +88,9 @@
    "desc_en": "",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "12 سم * 12 سم * 12 سم"
+   "size": "12 سم * 12 سم * 12 سم",
+   "catImg": "img/cat/pmxf92dph.jpg",
+   "catSrc": "img/u-mxf93gmp3q3h.jpg"
   },
   {
    "id": "pmxf8ufe0",
@@ -110,7 +112,9 @@
    "desc_en": "",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "12 سم * 12 سم * 12 سم"
+   "size": "12 سم * 12 سم * 12 سم",
+   "catImg": "img/cat/pmxf8ufe0.jpg",
+   "catSrc": "img/u-mxf8vagir502.jpg"
   },
   {
    "id": "pmxf8o2ki",
@@ -141,7 +145,9 @@
    "optPrices": {
     "صغير  (8 سم * 8 سم * 8 سم)": 8000,
     "كبير (12 سم * 12 سم * 12 سم)": 15000
-   }
+   },
+   "catImg": "img/cat/pmxf8o2ki.jpg",
+   "catSrc": "img/u-mxf8r4ppmzdt.jpg"
   },
   {
    "id": "xmas-sweater",
@@ -173,7 +179,9 @@
     "img/xmas-sweater.jpg",
     "img/u-mxbujgwhfa61.jpg",
     "img/u-mxbujgyx81ds.jpg"
-   ]
+   ],
+   "catImg": "img/cat/xmas-sweater.jpg",
+   "catSrc": "img/u-mxbujgxx6hlk.jpg"
   },
   {
    "id": "pmxdncas7",
@@ -228,7 +236,9 @@
     "3-1/2 إنج": 20000,
     "4-1/2 إنج": 30000,
     "6 إنج": 50000
-   }
+   },
+   "catImg": "img/cat/pmxdncas7.jpg",
+   "catSrc": "img/u-mxdnj989omcw.jpg"
   },
   {
    "id": "eidiya",
@@ -267,7 +277,9 @@
     "img/u-mxeifykuhpb9.jpg",
     "img/u-mxei3z61mab2.jpg",
     "img/u-mxei8vyuijul.jpg"
-   ]
+   ],
+   "catImg": "img/cat/eidiya.jpg",
+   "catSrc": "img/u-mxei514jwo94.jpg"
   },
   {
    "id": "iraq-map",
@@ -294,7 +306,9 @@
    "size_en": "27.6 × 28 cm",
    "gallery": [
     "img/iraq-map.jpg"
-   ]
+   ],
+   "catImg": "img/cat/iraq-map.jpg",
+   "catSrc": "img/iraq-map.jpg"
   },
   {
    "id": "iqplate",
@@ -326,7 +340,9 @@
     "img/iqplate-v0.jpg",
     "img/iqplate-v2.jpg",
     "img/iqplate-v3.jpg"
-   ]
+   ],
+   "catImg": "img/cat/iqplate.jpg",
+   "catSrc": "img/iqplate-main.jpg"
   },
   {
    "id": "malwiya",
@@ -358,7 +374,9 @@
     "img/malwiya-home.jpg",
     "img/malwiya-main.jpg",
     "img/malwiya-office.jpg"
-   ]
+   ],
+   "catImg": "img/cat/malwiya.jpg",
+   "catSrc": "img/malwiya-home.jpg"
   },
   {
    "id": "pmxcba47c",
@@ -392,7 +410,9 @@
    "gallery": [
     "img/u-mxcc0d4jaue6.jpg",
     "img/u-mxcc0dbntl33.jpg"
-   ]
+   ],
+   "catImg": "img/cat/pmxcba47c.jpg",
+   "catSrc": "img/u-mxcc0d4jaue6.jpg"
   },
   {
    "id": "cuneiform-name",
@@ -433,7 +453,9 @@
    },
    "name_en": "Your Name in Cuneiform",
    "desc_en": "Type your name in Arabic or English and we print it in cuneiform, the writing of our Sumerian and Babylonian ancestors, with your name in Arabic underneath. Available as a desk plate (20 × 10 cm) or a door/wall plate (20 × 10 cm). Choose from 6 colour combinations: white & black, black & yellow, blue & yellow (Ishtar Gate colours), black & white, pink & white, and white & blue. See your plate before you order. Price: 15,000 IQD for the door/wall plate and 20,000 IQD for the desk stand.",
-   "tag_en": "New"
+   "tag_en": "New",
+   "catImg": "img/cat/cuneiform-name.jpg",
+   "catSrc": "img/cuneiform20-white-black.jpg"
   },
   {
    "id": "brain-keychain",
@@ -465,7 +487,9 @@
    "added": 1796318400000,
    "name_en": "Brain Keychain – USE IT",
    "desc_en": "A brain-shaped keychain with “USE IT” on the back, as in: use your brain 😄. Hang it on your keys or bag. A fun gift for students, doctors and anyone who likes a joke. Size: 4.5 × 3.6 × 2.3 cm, light (about 11 g), and it comes with a metal chain.",
-   "tag_en": "New"
+   "tag_en": "New",
+   "catImg": "img/cat/brain-keychain.jpg",
+   "catSrc": "img/brain-1.jpg"
   },
   {
    "id": "gta-hanger",
@@ -490,7 +514,9 @@
    "added": 1700000000000,
    "name_en": "Don't Disturb Door Hanger – GTA VI",
    "desc_en": "Hang this sign on your door and nobody will bother you while you play. Perfect for a gaming room and a great gift for friends.",
-   "tag_en": "Best seller"
+   "tag_en": "Best seller",
+   "catImg": "img/cat/gta-hanger.jpg",
+   "catSrc": "img/p6.jpg"
   },
   {
    "id": "gta-logo",
@@ -509,7 +535,9 @@
    "inStock": true,
    "added": 1700000000001,
    "name_en": "GTA VI Logo Model",
-   "desc_en": "A model of the game's logo in its signature colours. Hang it up or stand it on a shelf or desk."
+   "desc_en": "A model of the game's logo in its signature colours. Hang it up or stand it on a shelf or desk.",
+   "catImg": "img/cat/gta-logo.jpg",
+   "catSrc": "img/p5.jpg"
   },
   {
    "id": "brembo",
@@ -559,7 +587,9 @@
    "inStock": true,
    "added": 1700000000003,
    "name_en": "Check Engine Light Keychain",
-   "desc_en": "A keychain shaped like the check engine light. The perfect gift for the friend whose car is always broken down."
+   "desc_en": "A keychain shaped like the check engine light. The perfect gift for the friend whose car is always broken down.",
+   "catImg": "img/cat/engine-key.jpg",
+   "catSrc": "img/p9.jpg"
   },
   {
    "id": "bmw-clock",
@@ -578,7 +608,9 @@
    "inStock": true,
    "added": 1700000000004,
    "name_en": "BMW-Themed Wall Clock",
-   "desc_en": "A wall clock with the BMW logo and a silent clock mechanism. Custom made and available now."
+   "desc_en": "A wall clock with the BMW logo and a silent clock mechanism. Custom made and available now.",
+   "catImg": "img/cat/bmw-clock.jpg",
+   "catSrc": "img/p12.jpg"
   },
   {
    "id": "ford-caliper",
@@ -645,7 +677,9 @@
    "inStock": true,
    "added": 1700000000007,
    "name_en": "Check Engine Light Model",
-   "desc_en": "The famous Check Engine light as a décor piece. Send it to your friend who practically lives at the mechanic's 😄"
+   "desc_en": "The famous Check Engine light as a décor piece. Send it to your friend who practically lives at the mechanic's 😄",
+   "catImg": "img/cat/engine-sign.jpg",
+   "catSrc": "img/p7.jpg"
   },
   {
    "id": "cars-shelf",
@@ -669,7 +703,9 @@
    "inStock": true,
    "added": 1700000000008,
    "name_en": "Miniature Car Display Shelf",
-   "desc_en": "A wall shelf that neatly displays your Hot Wheels and miniature car collection."
+   "desc_en": "A wall shelf that neatly displays your Hot Wheels and miniature car collection.",
+   "catImg": "img/cat/cars-shelf.jpg",
+   "catSrc": "img/p11.jpg"
   },
   {
    "id": "st-clock",
@@ -688,7 +724,9 @@
    "inStock": true,
    "added": 1700000000009,
    "name_en": "Stranger Things Wall Clock",
-   "desc_en": "A Stranger Things–themed wall clock, perfect for fans of the show."
+   "desc_en": "A Stranger Things–themed wall clock, perfect for fans of the show.",
+   "catImg": "img/cat/st-clock.jpg",
+   "catSrc": "img/p14.jpg"
   },
   {
    "id": "mc-pens",
@@ -712,7 +750,9 @@
    "desc_en": "A Creeper-cube desk organiser with several compartments for pens, scissors and tools.",
    "tag_en": "",
    "customLabel_en": "",
-   "options_en": []
+   "options_en": [],
+   "catImg": "img/cat/mc-pens.jpg",
+   "catSrc": "img/p13.jpg"
   },
   {
    "id": "mario-brush",
@@ -763,7 +803,9 @@
    "inStock": true,
    "added": 1700000000012,
    "name_en": "Heart Phone Stand",
-   "desc_en": "A heart-shaped phone stand. A sweet gift that's also practical on a desk."
+   "desc_en": "A heart-shaped phone stand. A sweet gift that's also practical on a desk.",
+   "catImg": "img/cat/heart-stand.jpg",
+   "catSrc": "img/p16.jpg"
   },
   {
    "id": "dr-plate",
@@ -788,7 +830,9 @@
    "added": 1700000000014,
    "name_en": "Custom Name Plate",
    "desc_en": "A name plate for a clinic, an office or a bedroom door, with the name, font and colours you want.",
-   "customLabel_en": "Name to put on the plate"
+   "customLabel_en": "Name to put on the plate",
+   "catImg": "img/cat/dr-plate.jpg",
+   "catSrc": "img/p25.jpg"
   },
   {
    "id": "tooth-pens",
@@ -815,7 +859,9 @@
    "desc_en": "A special gift for dentists and dental students.",
    "tag_en": "",
    "customLabel_en": "",
-   "options_en": []
+   "options_en": [],
+   "catImg": "img/cat/tooth-pens.jpg",
+   "catSrc": "img/p26.jpg"
   },
   {
    "id": "octopus",
@@ -870,7 +916,9 @@
    "inStock": true,
    "added": 1700000000017,
    "name_en": "Stress Ball",
-   "desc_en": "A flexible ball you can squeeze and shape in your hand. Available in all colours."
+   "desc_en": "A flexible ball you can squeeze and shape in your hand. Available in all colours.",
+   "catImg": "img/cat/stress-ball.jpg",
+   "catSrc": "img/p17.jpg"
   },
   {
    "id": "spinner",
@@ -900,7 +948,9 @@
    "inStock": true,
    "added": 1700000000018,
    "name_en": "Anti-Boredom Spinner Toy",
-   "desc_en": "Beat boredom with this spinning toy. Available in all colours."
+   "desc_en": "Beat boredom with this spinning toy. Available in all colours.",
+   "catImg": "img/cat/spinner.jpg",
+   "catSrc": "img/p19.jpg"
   },
   {
    "id": "uno-box",
@@ -950,7 +1000,9 @@
    "desc_en": "Keychains printed in different colours, great as gifts and party favours.",
    "tag_en": "",
    "customLabel_en": "",
-   "options_en": []
+   "options_en": [],
+   "catImg": "img/cat/keychains.jpg",
+   "catSrc": "img/p24.jpg"
   }
  ],
  "faq": [
