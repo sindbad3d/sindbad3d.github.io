@@ -54,7 +54,8 @@
   "مجسمات تعليمية",
   "ماينكرافت Minecraft",
   "ديكور وإضاءة",
-  "للمحلات والأعمال"
+  "للمحلات والأعمال",
+  "الكريسمس ورأس السنة"
  ],
  "colors": {
   "أسود": "#222222",
@@ -94,7 +95,8 @@
    "size": "12 سم * 12 سم * 12 سم",
    "catImg": "img/cat/pmxf92dph.jpg",
    "catSrc": "img/u-mxf93gmp3q3h.jpg",
-   "size_en": "12 × 12 × 12 cm"
+   "size_en": "12 × 12 × 12 cm",
+   "code": "SB-001"
   },
   {
    "id": "pmxf8ufe0",
@@ -119,7 +121,8 @@
    "size": "12 سم * 12 سم * 12 سم",
    "catImg": "img/cat/pmxf8ufe0.jpg",
    "catSrc": "img/u-mxf8vagir502.jpg",
-   "size_en": "12 × 12 × 12 cm"
+   "size_en": "12 × 12 × 12 cm",
+   "code": "SB-002"
   },
   {
    "id": "pmxf8o2ki",
@@ -159,7 +162,12 @@
    ],
    "optLabel_en": "Size",
    "size": "صغير 8 × 8 × 8 سم · كبير 12 × 12 × 12 سم",
-   "size_en": "Small 8 × 8 × 8 cm · Large 12 × 12 × 12 cm"
+   "size_en": "Small 8 × 8 × 8 cm · Large 12 × 12 × 12 cm",
+   "code": "SB-003",
+   "optCodes": {
+    "صغير  (8 سم * 8 سم * 8 سم)": "SB-003-A",
+    "كبير (12 سم * 12 سم * 12 سم)": "SB-003-B"
+   }
   },
   {
    "id": "xmas-sweater",
@@ -195,7 +203,8 @@
    "catImg": "img/cat/xmas-sweater.jpg",
    "catSrc": "img/u-mxbujgxx6hlk.jpg",
    "size": "11 × 10 سم",
-   "size_en": "11 × 10 cm"
+   "size_en": "11 × 10 cm",
+   "code": "SB-004"
   },
   {
    "id": "pmxdncas7",
@@ -256,7 +265,14 @@
    "catImg": "img/cat/pmxdncas7.jpg",
    "catSrc": "img/u-mxdnj989omcw.jpg",
    "size": "من قطر 8.9 × ارتفاع 14.3 سم (3-1/2 إنج) إلى قطر 21.6 × ارتفاع 34.7 سم (8-1/2 إنج)",
-   "size_en": "From 8.9 cm dia × 14.3 cm (3-1/2\") to 21.6 cm dia × 34.7 cm (8-1/2\")"
+   "size_en": "From 8.9 cm dia × 14.3 cm (3-1/2\") to 21.6 cm dia × 34.7 cm (8-1/2\")",
+   "code": "SB-005",
+   "optCodes": {
+    "3-1/2 إنج": "SB-005-A",
+    "4-1/2 إنج": "SB-005-B",
+    "6 إنج": "SB-005-C",
+    "8-1/2 إنج": "SB-005-D"
+   }
   },
   {
    "id": "eidiya",
@@ -297,7 +313,8 @@
     "img/u-mxei8vyuijul.jpg"
    ],
    "catImg": "img/cat/eidiya.jpg",
-   "catSrc": "img/u-mxei514jwo94.jpg"
+   "catSrc": "img/u-mxei514jwo94.jpg",
+   "code": "SB-006"
   },
   {
    "id": "iraq-map",
@@ -326,7 +343,8 @@
     "img/iraq-map.jpg"
    ],
    "catImg": "img/cat/iraq-map.jpg",
-   "catSrc": "img/iraq-map.jpg"
+   "catSrc": "img/iraq-map.jpg",
+   "code": "SB-007"
   },
   {
    "id": "iqplate",
@@ -360,7 +378,8 @@
     "img/iqplate-v3.jpg"
    ],
    "catImg": "img/cat/iqplate.jpg",
-   "catSrc": "img/iqplate-main.jpg"
+   "catSrc": "img/iqplate-main.jpg",
+   "code": "SB-008"
   },
   {
    "id": "malwiya",
@@ -394,7 +413,8 @@
     "img/malwiya-office.jpg"
    ],
    "catImg": "img/cat/malwiya.jpg",
-   "catSrc": "img/malwiya-home.jpg"
+   "catSrc": "img/malwiya-home.jpg",
+   "code": "SB-009"
   },
   {
    "id": "pmxcba47c",
@@ -432,7 +452,8 @@
    "catImg": "img/cat/pmxcba47c.jpg",
    "catSrc": "img/u-mxcc0d4jaue6.jpg",
    "size": "7 سم مسكّرة · 25 سم مفتوحة",
-   "size_en": "7 cm closed · 25 cm open"
+   "size_en": "7 cm closed · 25 cm open",
+   "code": "SB-010"
   },
   {
    "id": "cuneiform-name",
@@ -477,7 +498,8 @@
    "catImg": "img/cat/cuneiform-name.jpg",
    "catSrc": "img/cuneiform20-white-black.jpg",
    "size": "20 × 10 سم (لوحة الباب وحامل المكتب)",
-   "size_en": "20 × 10 cm (door plate and desk stand)"
+   "size_en": "20 × 10 cm (door plate and desk stand)",
+   "code": "SB-011"
   },
   {
    "id": "brain-keychain",
@@ -513,7 +535,8 @@
    "catImg": "img/cat/brain-keychain.jpg",
    "catSrc": "img/brain-1.jpg",
    "size": "5.4 × 3.7 سم",
-   "size_en": "5.4 × 3.7 cm"
+   "size_en": "5.4 × 3.7 cm",
+   "code": "SB-012"
   },
   {
    "id": "gta-hanger",
@@ -540,7 +563,8 @@
    "desc_en": "Hang this sign on your door and nobody will bother you while you play. Perfect for a gaming room and a great gift for friends.",
    "tag_en": "Best seller",
    "catImg": "img/cat/gta-hanger.jpg",
-   "catSrc": "img/p6.jpg"
+   "catSrc": "img/p6.jpg",
+   "code": "SB-065"
   },
   {
    "id": "gta-logo",
@@ -561,7 +585,8 @@
    "name_en": "GTA VI Logo Model",
    "desc_en": "A model of the game's logo in its signature colours. Hang it up or stand it on a shelf or desk.",
    "catImg": "img/cat/gta-logo.jpg",
-   "catSrc": "img/p5.jpg"
+   "catSrc": "img/p5.jpg",
+   "code": "SB-066"
   },
   {
    "id": "brembo",
@@ -586,7 +611,8 @@
    "added": 1700000000002,
    "name_en": "Brembo Caliper Pen Holder",
    "desc_en": "A pen holder shaped like a Brembo brake caliper. It keeps your pens tidy and dresses up your desk.",
-   "tag_en": "For car lovers"
+   "tag_en": "For car lovers",
+   "code": "SB-067"
   },
   {
    "id": "engine-key",
@@ -613,7 +639,8 @@
    "name_en": "Check Engine Light Keychain",
    "desc_en": "A keychain shaped like the check engine light. The perfect gift for the friend whose car is always broken down.",
    "catImg": "img/cat/engine-key.jpg",
-   "catSrc": "img/p9.jpg"
+   "catSrc": "img/p9.jpg",
+   "code": "SB-013"
   },
   {
    "id": "bmw-clock",
@@ -636,7 +663,8 @@
    "catImg": "img/cat/bmw-clock.jpg",
    "catSrc": "img/p12.jpg",
    "size": "قطر 24.4 سم",
-   "size_en": "24.4 cm diameter"
+   "size_en": "24.4 cm diameter",
+   "code": "SB-014"
   },
   {
    "id": "ford-caliper",
@@ -660,7 +688,8 @@
    "inStock": true,
    "added": 1700000000005,
    "name_en": "Ford-Themed Caliper Pen Holder",
-   "desc_en": "A caliper pen holder with the Ford logo, printed and assembled piece by piece. We can change the logo to match your car."
+   "desc_en": "A caliper pen holder with the Ford logo, printed and assembled piece by piece. We can change the logo to match your car.",
+   "code": "SB-068"
   },
   {
    "id": "mc-clock",
@@ -679,7 +708,8 @@
    "inStock": true,
    "added": 1700000000006,
    "name_en": "Minecraft Wall Clock",
-   "desc_en": "A clock featuring the Creeper from Minecraft. A gift kids and gamers will love."
+   "desc_en": "A clock featuring the Creeper from Minecraft. A gift kids and gamers will love.",
+   "code": "SB-069"
   },
   {
    "id": "engine-sign",
@@ -705,7 +735,8 @@
    "name_en": "Check Engine Light Model",
    "desc_en": "The famous Check Engine light as a décor piece. Send it to your friend who practically lives at the mechanic's 😄",
    "catImg": "img/cat/engine-sign.jpg",
-   "catSrc": "img/p7.jpg"
+   "catSrc": "img/p7.jpg",
+   "code": "SB-015"
   },
   {
    "id": "cars-shelf",
@@ -731,7 +762,8 @@
    "name_en": "Miniature Car Display Shelf",
    "desc_en": "A wall shelf that neatly displays your Hot Wheels and miniature car collection.",
    "catImg": "img/cat/cars-shelf.jpg",
-   "catSrc": "img/p11.jpg"
+   "catSrc": "img/p11.jpg",
+   "code": "SB-070"
   },
   {
    "id": "st-clock",
@@ -754,7 +786,8 @@
    "catImg": "img/cat/st-clock.jpg",
    "catSrc": "img/p14.jpg",
    "size": "قطر 24 سم",
-   "size_en": "24 cm diameter"
+   "size_en": "24 cm diameter",
+   "code": "SB-016"
   },
   {
    "id": "mc-pens",
@@ -780,7 +813,8 @@
    "customLabel_en": "",
    "options_en": [],
    "catImg": "img/cat/mc-pens.jpg",
-   "catSrc": "img/p13.jpg"
+   "catSrc": "img/p13.jpg",
+   "code": "SB-071"
   },
   {
    "id": "mario-brush",
@@ -806,7 +840,12 @@
    "options_en": [
     "3 brushes",
     "4 brushes"
-   ]
+   ],
+   "code": "SB-072",
+   "optCodes": {
+    "٣ فرش": "SB-072-A",
+    "٤ فرش": "SB-072-B"
+   }
   },
   {
    "id": "heart-stand",
@@ -833,7 +872,8 @@
    "name_en": "Heart Phone Stand",
    "desc_en": "A heart-shaped phone stand. A sweet gift that's also practical on a desk.",
    "catImg": "img/cat/heart-stand.jpg",
-   "catSrc": "img/p16.jpg"
+   "catSrc": "img/p16.jpg",
+   "code": "SB-017"
   },
   {
    "id": "dr-plate",
@@ -860,7 +900,8 @@
    "desc_en": "A name plate for a clinic, an office or a bedroom door, with the name, font and colours you want.",
    "customLabel_en": "Name to put on the plate",
    "catImg": "img/cat/dr-plate.jpg",
-   "catSrc": "img/p25.jpg"
+   "catSrc": "img/p25.jpg",
+   "code": "SB-018"
   },
   {
    "id": "tooth-pens",
@@ -889,7 +930,8 @@
    "customLabel_en": "",
    "options_en": [],
    "catImg": "img/cat/tooth-pens.jpg",
-   "catSrc": "img/p26.jpg"
+   "catSrc": "img/p26.jpg",
+   "code": "SB-019"
   },
   {
    "id": "octopus",
@@ -914,7 +956,8 @@
    "inStock": true,
    "added": 1700000000016,
    "name_en": "Flexible Stress-Relief Octopus",
-   "desc_en": "An octopus with moving legs, printed in one piece. It flexes smoothly and helps you relax."
+   "desc_en": "An octopus with moving legs, printed in one piece. It flexes smoothly and helps you relax.",
+   "code": "SB-073"
   },
   {
    "id": "stress-ball",
@@ -946,7 +989,8 @@
    "name_en": "Stress Ball",
    "desc_en": "A flexible ball you can squeeze and shape in your hand. Available in all colours.",
    "catImg": "img/cat/stress-ball.jpg",
-   "catSrc": "img/p17.jpg"
+   "catSrc": "img/p17.jpg",
+   "code": "SB-074"
   },
   {
    "id": "spinner",
@@ -978,7 +1022,8 @@
    "name_en": "Anti-Boredom Spinner Toy",
    "desc_en": "Beat boredom with this spinning toy. Available in all colours.",
    "catImg": "img/cat/spinner.jpg",
-   "catSrc": "img/p19.jpg"
+   "catSrc": "img/p19.jpg",
+   "code": "SB-020"
   },
   {
    "id": "uno-box",
@@ -1001,7 +1046,8 @@
    "inStock": true,
    "added": 1700000000019,
    "name_en": "UNO Card Box",
-   "desc_en": "A tightly closing box that keeps your UNO cards safe from damage and loss."
+   "desc_en": "A tightly closing box that keeps your UNO cards safe from damage and loss.",
+   "code": "SB-075"
   },
   {
    "id": "keychains",
@@ -1030,7 +1076,8 @@
    "customLabel_en": "",
    "options_en": [],
    "catImg": "img/cat/keychains.jpg",
-   "catSrc": "img/p24.jpg"
+   "catSrc": "img/p24.jpg",
+   "code": "SB-021"
   },
   {
    "id": "bismillah-art",
@@ -1055,7 +1102,8 @@
    "size": "قطر 20 سم · سمك 5 ملم",
    "size_en": "20 cm diameter · 5 mm thick",
    "catImg": "img/cat/bismillah-art.jpg",
-   "catSrc": "img/n-bismillah-art.jpg"
+   "catSrc": "img/n-bismillah-art.jpg",
+   "code": "SB-022"
   },
   {
    "id": "zen-garden",
@@ -1084,7 +1132,8 @@
    "size": "الصينية 18 × 12 سم · ارتفاع 2.4 سم",
    "size_en": "Tray 18 × 12 cm · 2.4 cm high",
    "catImg": "img/cat/zen-garden.jpg",
-   "catSrc": "img/n-zen-garden.jpg"
+   "catSrc": "img/n-zen-garden.jpg",
+   "code": "SB-076"
   },
   {
    "id": "distillation-column",
@@ -1111,7 +1160,8 @@
    "catImg": "img/cat/distillation-column.jpg",
    "catSrc": "img/n-distillation-column.jpg",
    "prep": "3 إلى 4 أيام",
-   "prep_en": "3–4 days"
+   "prep_en": "3–4 days",
+   "code": "SB-023"
   },
   {
    "id": "drill-string-model",
@@ -1155,7 +1205,12 @@
    "optLabel": "القياس",
    "optLabel_en": "Size",
    "prep": "5 إلى 7 أيام",
-   "prep_en": "5–7 days"
+   "prep_en": "5–7 days",
+   "code": "SB-077",
+   "optCodes": {
+    "طقم 3-1/2 إنج (طول 80 سم)": "SB-077-A",
+    "طقم 6 إنج (طول 125 سم)": "SB-077-B"
+   }
   },
   {
    "id": "floating-laptop-stand",
@@ -1187,7 +1242,8 @@
    "catImg": "img/cat/floating-laptop-stand.jpg",
    "catSrc": "img/n-floating-laptop-stand.jpg",
    "prep": "2 إلى 3 أيام",
-   "prep_en": "2–3 days"
+   "prep_en": "2–3 days",
+   "code": "SB-078"
   },
   {
    "id": "google-review-sign",
@@ -1214,7 +1270,8 @@
    "catImg": "img/cat/google-review-sign.jpg",
    "catSrc": "img/n-google-review-sign.jpg",
    "prep": "2 إلى 3 أيام",
-   "prep_en": "2–3 days"
+   "prep_en": "2–3 days",
+   "code": "SB-079"
   },
   {
    "id": "nfc-business-stand",
@@ -1241,7 +1298,8 @@
    "catImg": "img/cat/nfc-business-stand.jpg",
    "catSrc": "img/n-nfc-business-stand.jpg",
    "prep": "2 إلى 3 أيام",
-   "prep_en": "2–3 days"
+   "prep_en": "2–3 days",
+   "code": "SB-080"
   },
   {
    "id": "hypnotic-top",
@@ -1266,7 +1324,8 @@
    "size": "قطر 7.6 سم",
    "size_en": "7.6 cm diameter",
    "catImg": "img/cat/hypnotic-top.jpg",
-   "catSrc": "img/n-hypnotic-top.jpg"
+   "catSrc": "img/n-hypnotic-top.jpg",
+   "code": "SB-081"
   },
   {
    "id": "khatam-dates-bowl",
@@ -1296,7 +1355,8 @@
    "size": "عرض 17 سم · عمق 4 سم",
    "size_en": "17 cm wide · 4 cm deep",
    "catImg": "img/cat/khatam-dates-bowl.jpg",
-   "catSrc": "img/n-khatam-dates-bowl.jpg"
+   "catSrc": "img/n-khatam-dates-bowl.jpg",
+   "code": "SB-082"
   },
   {
    "id": "khatam-vase",
@@ -1327,7 +1387,8 @@
    "size": "ارتفاع 17 سم · عرض 10 سم",
    "size_en": "17 cm tall · 10 cm wide",
    "catImg": "img/cat/khatam-vase.jpg",
-   "catSrc": "img/n-khatam-vase.jpg"
+   "catSrc": "img/n-khatam-vase.jpg",
+   "code": "SB-083"
   },
   {
    "id": "moon-lamp",
@@ -1365,7 +1426,12 @@
     "بدون ضوء": 20000
    },
    "optLabel": "الإضاءة",
-   "optLabel_en": "Light"
+   "optLabel_en": "Light",
+   "code": "SB-084",
+   "optCodes": {
+    "مع ضوء LED": "SB-084-A",
+    "بدون ضوء": "SB-084-B"
+   }
   },
   {
    "id": "phone-amplifier",
@@ -1395,7 +1461,8 @@
    "size": "18 × 6 سم · ارتفاع 5 سم",
    "size_en": "18 × 6 cm · 5 cm high",
    "catImg": "img/cat/phone-amplifier.jpg",
-   "catSrc": "img/n-phone-amplifier.jpg"
+   "catSrc": "img/n-phone-amplifier.jpg",
+   "code": "SB-024"
   },
   {
    "id": "ramadan-fanous",
@@ -1433,7 +1500,12 @@
     "بدون شمعة": 15000
    },
    "optLabel": "الإضاءة",
-   "optLabel_en": "Light"
+   "optLabel_en": "Light",
+   "code": "SB-025",
+   "optCodes": {
+    "مع شمعة LED": "SB-025-A",
+    "بدون شمعة": "SB-025-B"
+   }
   },
   {
    "id": "name-phone-stand",
@@ -1464,7 +1536,8 @@
    "size": "7.6 × 8.8 سم · ارتفاع 8.9 سم",
    "size_en": "7.6 × 8.8 cm · 8.9 cm high",
    "catImg": "img/cat/name-phone-stand.jpg",
-   "catSrc": "img/n-name-phone-stand.jpg"
+   "catSrc": "img/n-name-phone-stand.jpg",
+   "code": "SB-085"
   },
   {
    "id": "skyline-bookends",
@@ -1493,7 +1566,8 @@
    "size": "كل واحدة 11.8 × 14 سم",
    "size_en": "Each 11.8 × 14 cm",
    "catImg": "img/cat/skyline-bookends.jpg",
-   "catSrc": "img/n-skyline-bookends.jpg"
+   "catSrc": "img/n-skyline-bookends.jpg",
+   "code": "SB-026"
   },
   {
    "id": "topo-mountain-dish",
@@ -1518,7 +1592,8 @@
    "size": "13 × 9.7 سم · ارتفاع 3 سم",
    "size_en": "13 × 9.7 cm · 3 cm high",
    "catImg": "img/cat/topo-mountain-dish.jpg",
-   "catSrc": "img/n-topo-mountain-dish.jpg"
+   "catSrc": "img/n-topo-mountain-dish.jpg",
+   "code": "SB-086"
   },
   {
    "id": "tree-of-life-stand",
@@ -1543,7 +1618,8 @@
    "size": "الصحن 11.8 سم · ارتفاع الشجرة 16 سم",
    "size_en": "Dish 11.8 cm · tree 16 cm tall",
    "catImg": "img/cat/tree-of-life-stand.jpg",
-   "catSrc": "img/n-tree-of-life-stand.jpg"
+   "catSrc": "img/n-tree-of-life-stand.jpg",
+   "code": "SB-087"
   },
   {
    "id": "ziggurat-ur",
@@ -1571,7 +1647,8 @@
    "size": "14.4 × 16.2 سم · ارتفاع 6.8 سم",
    "size_en": "14.4 × 16.2 cm · 6.8 cm high",
    "catImg": "img/cat/ziggurat-ur.jpg",
-   "catSrc": "img/n-ziggurat-ur.jpg"
+   "catSrc": "img/n-ziggurat-ur.jpg",
+   "code": "SB-088"
   },
   {
    "id": "owl-wall-clock",
@@ -1596,7 +1673,8 @@
    "size": "قطر 23 سم",
    "size_en": "23 cm diameter",
    "catImg": "img/cat/owl-wall-clock.jpg",
-   "catSrc": "img/n-owl-wall-clock.jpg"
+   "catSrc": "img/n-owl-wall-clock.jpg",
+   "code": "SB-089"
   },
   {
    "id": "owl-cube-clock",
@@ -1621,7 +1699,8 @@
    "size": "11 × 11 سم · عمق 9 سم",
    "size_en": "11 × 11 cm · 9 cm deep",
    "catImg": "img/cat/owl-cube-clock.jpg",
-   "catSrc": "img/n-owl-cube-clock.jpg"
+   "catSrc": "img/n-owl-cube-clock.jpg",
+   "code": "SB-090"
   },
   {
    "id": "spiral-cone-fidget",
@@ -1657,7 +1736,8 @@
    "size": "8 × 8 سم · ارتفاع 8.3 سم",
    "size_en": "8 × 8 cm · 8.3 cm high",
    "catImg": "img/cat/spiral-cone-fidget.jpg",
-   "catSrc": "img/n-spiral-cone-fidget.jpg"
+   "catSrc": "img/n-spiral-cone-fidget.jpg",
+   "code": "SB-027"
   },
   {
    "id": "infinity-cube",
@@ -1667,7 +1747,7 @@
    "oldPrice": 0,
    "img": "img/n-infinity-cube.jpg",
    "tag": "",
-   "desc": "مكعب يفتح وينطبق بلا نهاية بيد وحدة. لعبة ممتازة للتركيز وتفريغ التوتر بالشغل والدراسة.\n\nالتصميم الأصلي: waveman على MakerWorld – رخصة ملكية عامة (CC0).",
+   "desc": "مكعب يفتح وينطبق بلا نهاية بيد وحدة. لعبة ممتازة للتركيز وتفريغ التوتر بالشغل والدراسة.\n\n📏 القياس: 8.3 × 4.1 × 2 سم (مفتوح)\n\nالتصميم الأصلي: waveman على MakerWorld – رخصة ملكية عامة (CC0).",
    "colors": [
     "أسود",
     "أبيض",
@@ -1687,14 +1767,15 @@
    "inStock": true,
    "added": 1796940769904,
    "name_en": "Infinity Cube Fidget",
-   "desc_en": "A cube that folds and unfolds endlessly with one hand. Great for focus and stress relief at work or while studying.\n\nOriginal design: waveman on MakerWorld – public domain (CC0) licence.",
+   "desc_en": "A cube that folds and unfolds endlessly with one hand. Great for focus and stress relief at work or while studying.\n\n📏 Size: 8.3 × 4.1 × 2 cm (open)\n\nOriginal design: waveman on MakerWorld – public domain (CC0) licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "8.3 × 4.1 × 2 سم (مفتوح)",
+   "size_en": "8.3 × 4.1 × 2 cm (open)",
    "catImg": "img/cat/infinity-cube.jpg",
    "catSrc": "img/n-infinity-cube.jpg",
-   "source": "https://makerworld.com/en/models/21188"
+   "source": "https://makerworld.com/en/models/21188",
+   "code": "SB-028"
   },
   {
    "id": "articulated-butterfly",
@@ -1730,7 +1811,8 @@
    "size": "عرض 14 سم",
    "size_en": "14 cm wide",
    "catImg": "img/cat/articulated-butterfly.jpg",
-   "catSrc": "img/n-articulated-butterfly.jpg"
+   "catSrc": "img/n-articulated-butterfly.jpg",
+   "code": "SB-091"
   },
   {
    "id": "flexi-excavator",
@@ -1766,7 +1848,8 @@
    "size": "6 × 5 سم",
    "size_en": "6 × 5 cm",
    "catImg": "img/cat/flexi-excavator.jpg",
-   "catSrc": "img/n-flexi-excavator.jpg"
+   "catSrc": "img/n-flexi-excavator.jpg",
+   "code": "SB-092"
   },
   {
    "id": "flexi-rex-heart",
@@ -1797,7 +1880,8 @@
    "size": "10 × 7 سم",
    "size_en": "10 × 7 cm",
    "catImg": "img/cat/flexi-rex-heart.jpg",
-   "catSrc": "img/n-flexi-rex-heart.jpg"
+   "catSrc": "img/n-flexi-rex-heart.jpg",
+   "code": "SB-093"
   },
   {
    "id": "heart-keychain",
@@ -1828,7 +1912,8 @@
    "size": "4 × 3.4 سم",
    "size_en": "4 × 3.4 cm",
    "catImg": "img/cat/heart-keychain.jpg",
-   "catSrc": "img/n-heart-keychain.jpg"
+   "catSrc": "img/n-heart-keychain.jpg",
+   "code": "SB-094"
   },
   {
    "id": "tooth-keychain",
@@ -1857,7 +1942,8 @@
    "size": "2.3 × 1.7 سم",
    "size_en": "2.3 × 1.7 cm",
    "catImg": "img/cat/tooth-keychain.jpg",
-   "catSrc": "img/n-tooth-keychain.jpg"
+   "catSrc": "img/n-tooth-keychain.jpg",
+   "code": "SB-029"
   },
   {
    "id": "cat-bookmark",
@@ -1887,7 +1973,8 @@
    "size": "2.5 × 2.5 سم",
    "size_en": "2.5 × 2.5 cm",
    "catImg": "img/cat/cat-bookmark.jpg",
-   "catSrc": "img/n-cat-bookmark.jpg"
+   "catSrc": "img/n-cat-bookmark.jpg",
+   "code": "SB-095"
   },
   {
    "id": "tetrahex-vase",
@@ -1918,7 +2005,8 @@
    "size": "ارتفاع 24 سم · قطر 19.5 سم",
    "size_en": "24 cm tall · 19.5 cm diameter",
    "catImg": "img/cat/tetrahex-vase.jpg",
-   "catSrc": "img/n-tetrahex-vase.jpg"
+   "catSrc": "img/n-tetrahex-vase.jpg",
+   "code": "SB-096"
   },
   {
    "id": "tree-tealight",
@@ -1948,7 +2036,8 @@
    "size": "ارتفاع 19.5 سم · قطر 14 سم",
    "size_en": "19.5 cm tall · 14 cm diameter",
    "catImg": "img/cat/tree-tealight.jpg",
-   "catSrc": "img/n-tree-tealight.jpg"
+   "catSrc": "img/n-tree-tealight.jpg",
+   "code": "SB-030"
   },
   {
    "id": "anatomical-heart-vase",
@@ -1977,7 +2066,8 @@
    "size": "17 × 13 سم · ارتفاع 15 سم",
    "size_en": "17 × 13 cm · 15 cm high",
    "catImg": "img/cat/anatomical-heart-vase.jpg",
-   "catSrc": "img/n-anatomical-heart-vase.jpg"
+   "catSrc": "img/n-anatomical-heart-vase.jpg",
+   "code": "SB-031"
   },
   {
    "id": "morf-worm",
@@ -1987,7 +2077,7 @@
    "oldPrice": 0,
    "img": "img/n-morf-worm.jpg",
    "tag": "",
-   "desc": "لعبة شبكية مرنة تتمدد وتنكمش وتتلوى بين إيديك، ومن تدفعها تنقلب على نفسها بحركة غريبة ومريحة. ممتازة لتفريغ التوتر وللأطفال.\n\nالتصميم الأصلي: AmandaM على MakerWorld – رخصة ملكية عامة (CC0).",
+   "desc": "لعبة شبكية مرنة تتمدد وتنكمش وتتلوى بين إيديك، ومن تدفعها تنقلب على نفسها بحركة غريبة ومريحة. ممتازة لتفريغ التوتر وللأطفال.\n\n📏 القياس: قطر 15 سم · سمك 1.5 سم\n\nالتصميم الأصلي: AmandaM على MakerWorld – رخصة ملكية عامة (CC0).",
    "colors": [
     "أسود",
     "أبيض",
@@ -2007,14 +2097,15 @@
    "inStock": true,
    "added": 1796941525079,
    "name_en": "Morf Worm Fidget",
-   "desc_en": "A flexible mesh fidget that stretches, squishes and rolls through itself in your hands with a strange, satisfying motion. Great for stress relief and for kids.\n\nOriginal design: AmandaM on MakerWorld – public domain (CC0) licence.",
+   "desc_en": "A flexible mesh fidget that stretches, squishes and rolls through itself in your hands with a strange, satisfying motion. Great for stress relief and for kids.\n\n📏 Size: 15 cm diameter · 1.5 cm thick\n\nOriginal design: AmandaM on MakerWorld – public domain (CC0) licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "قطر 15 سم · سمك 1.5 سم",
+   "size_en": "15 cm diameter · 1.5 cm thick",
    "catImg": "img/cat/morf-worm.jpg",
    "catSrc": "img/n-morf-worm.jpg",
-   "source": "https://makerworld.com/en/models/420924"
+   "source": "https://makerworld.com/en/models/420924",
+   "code": "SB-032"
   },
   {
    "id": "fidget-star",
@@ -2024,7 +2115,7 @@
    "oldPrice": 0,
    "img": "img/n-fidget-star.jpg",
    "tag": "",
-   "desc": "نجمة من طبقات متداخلة، من تسحبها من النص تطلع بشكل حلزوني ملتوي، وترجع تنطبق مسطحة. لعبة وديكور مكتبي ملفت، وتطلع أحلى بالسيلك متعدد الألوان.\n\n📏 القياس: صغيرة 10 سم · كبيرة 17 سم (العرض)\n\nالتصميم الأصلي: BeninManc على MakerWorld – رخصة CC BY 4.0.",
+   "desc": "نجمة من طبقات متداخلة، من تسحبها من النص تطلع بشكل حلزوني ملتوي، وترجع تنطبق مسطحة. لعبة وديكور مكتبي ملفت، وتطلع أحلى بالسيلك متعدد الألوان.\n\n📏 القياس: صغيرة 10 سم · كبيرة 16 سم (العرض)\n\nالتصميم الأصلي: BeninManc على MakerWorld – رخصة CC BY 4.0.",
    "colors": [
     "أسود",
     "أبيض",
@@ -2039,7 +2130,7 @@
    ],
    "options": [
     "صغيرة (10 سم)",
-    "كبيرة (17 سم)"
+    "كبيرة (16 سم)"
    ],
    "customLabel": "",
    "featured": false,
@@ -2047,11 +2138,11 @@
    "inStock": true,
    "added": 1796941524079,
    "name_en": "Spiral Fidget Star",
-   "desc_en": "A star made of nested layers — pull it from the centre and it rises into a twisting spiral, then folds back flat. A fun toy and an eye-catching desk piece, especially in multi-colour silk.\n\n📏 Size: Small 10 cm · Large 17 cm across\n\nOriginal design: BeninManc on MakerWorld – CC BY 4.0 licence.",
+   "desc_en": "A star made of nested layers — pull it from the centre and it rises into a twisting spiral, then folds back flat. A fun toy and an eye-catching desk piece, especially in multi-colour silk.\n\n📏 Size: Small 10 cm · Large 16 cm across\n\nOriginal design: BeninManc on MakerWorld – CC BY 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "صغيرة 10 سم · كبيرة 17 سم (العرض)",
-   "size_en": "Small 10 cm · Large 17 cm across",
+   "size": "صغيرة 10 سم · كبيرة 16 سم (العرض)",
+   "size_en": "Small 10 cm · Large 16 cm across",
    "catImg": "img/cat/fidget-star.jpg",
    "catSrc": "img/n-fidget-star.jpg",
    "source": "https://makerworld.com/en/models/3326408",
@@ -2061,10 +2152,15 @@
    ],
    "optPrices": {
     "صغيرة (10 سم)": 2000,
-    "كبيرة (17 سم)": 5000
+    "كبيرة (16 سم)": 5000
    },
    "optLabel": "القياس",
-   "optLabel_en": "Size"
+   "optLabel_en": "Size",
+   "code": "SB-033",
+   "optCodes": {
+    "صغيرة (10 سم)": "SB-033-A",
+    "كبيرة (16 سم)": "SB-033-B"
+   }
   },
   {
    "id": "battery-crate",
@@ -2074,7 +2170,7 @@
    "oldPrice": 0,
    "img": "img/n-battery-crate.jpg",
    "tag": "",
-   "desc": "صندوق صغير بشكل كرتونة قناني يرتب بطاريات AA و AAA، والصناديق تنرصف فوك بعض. شكل حلو ويخلي البطاريات مرتبة بالجرار.\n\nالتصميم الأصلي: JS Ball python على MakerWorld – رخصة ملكية عامة (CC0).",
+   "desc": "صندوق صغير بشكل كرتونة قناني يرتب بطاريات AA و AAA، والصناديق تنرصف فوك بعض. شكل حلو ويخلي البطاريات مرتبة بالجرار.\n\n📏 القياس: 6.8 × 5.4 × 5.2 سم\n\nالتصميم الأصلي: JS Ball python على MakerWorld – رخصة ملكية عامة (CC0).",
    "colors": [
     "أسود",
     "أبيض",
@@ -2090,14 +2186,15 @@
    "inStock": true,
    "added": 1796941523079,
    "name_en": "Battery Crate Organiser (AA & AAA)",
-   "desc_en": "A little crate-style box that keeps AA and AAA batteries tidy, and the crates stack on top of each other. Looks fun and keeps your drawer organised.\n\nOriginal design: JS Ball python on MakerWorld – public domain (CC0) licence.",
+   "desc_en": "A little crate-style box that keeps AA and AAA batteries tidy, and the crates stack on top of each other. Looks fun and keeps your drawer organised.\n\n📏 Size: 6.8 × 5.4 × 5.2 cm\n\nOriginal design: JS Ball python on MakerWorld – public domain (CC0) licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "6.8 × 5.4 × 5.2 سم",
+   "size_en": "6.8 × 5.4 × 5.2 cm",
    "catImg": "img/cat/battery-crate.jpg",
    "catSrc": "img/n-battery-crate.jpg",
-   "source": "https://makerworld.com/en/models/1209640"
+   "source": "https://makerworld.com/en/models/1209640",
+   "code": "SB-034"
   },
   {
    "id": "cute-snakey",
@@ -2107,7 +2204,7 @@
    "oldPrice": 0,
    "img": "img/n-cute-snakey.jpg",
    "tag": "",
-   "desc": "أفعى لطيفة بمفاصل تتحرك وتتلوى، مطبوعة قطعة وحدة. فيدجت حلو وهدية للأطفال، ومتوفرة بثلاث أطوال.\n\nالتصميم الأصلي: Amanda Roos على MakerWorld – رخصة ملكية عامة (CC0).",
+   "desc": "أفعى لطيفة بمفاصل تتحرك وتتلوى، مطبوعة قطعة وحدة. فيدجت حلو وهدية للأطفال، ومتوفرة بثلاث أطوال.\n\n📏 القياس: صغيرة 6 سم · عادية 9 سم · طويلة حوالي 16 سم\n\nالتصميم الأصلي: Amanda Roos على MakerWorld – رخصة ملكية عامة (CC0).",
    "colors": [
     "أسود",
     "أبيض",
@@ -2131,11 +2228,11 @@
    "inStock": true,
    "added": 1796941522079,
    "name_en": "Cute Flexi Snakey",
-   "desc_en": "A cute snake with moving joints that wiggles and coils, printed in one piece. A fun fidget and kids' gift, in three lengths.\n\nOriginal design: Amanda Roos on MakerWorld – public domain (CC0) licence.",
+   "desc_en": "A cute snake with moving joints that wiggles and coils, printed in one piece. A fun fidget and kids' gift, in three lengths.\n\n📏 Size: Mini 6 cm · Normal 9 cm · Long about 16 cm\n\nOriginal design: Amanda Roos on MakerWorld – public domain (CC0) licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "صغيرة 6 سم · عادية 9 سم · طويلة حوالي 16 سم",
+   "size_en": "Mini 6 cm · Normal 9 cm · Long about 16 cm",
    "catImg": "img/cat/cute-snakey.jpg",
    "catSrc": "img/n-cute-snakey.jpg",
    "source": "https://makerworld.com/en/models/1925739",
@@ -2150,7 +2247,13 @@
     "طويلة": 1000
    },
    "optLabel": "الطول",
-   "optLabel_en": "Length"
+   "optLabel_en": "Length",
+   "code": "SB-035",
+   "optCodes": {
+    "صغيرة": "SB-035-A",
+    "عادية": "SB-035-B",
+    "طويلة": "SB-035-C"
+   }
   },
   {
    "id": "longboi-snake",
@@ -2160,7 +2263,7 @@
    "oldPrice": 0,
    "img": "img/n-longboi-snake.jpg",
    "tag": "",
-   "desc": "أفعى متحركة طولها حوالي 3 متر! مئات المفاصل تتلوى وتتحرك، تنلف على الرقبة أو الكنبة أو تنحط بغرفة الأطفال. هدية مضحكة وملفتة.\n\n📏 القياس: طول حوالي 3 متر\n\nالتصميم الأصلي: bsjavik على MakerWorld – رخصة CC BY 4.0.",
+   "desc": "أفعى متحركة طولها حوالي 3 متر! مئات المفاصل تتلوى وتتحرك، تنلف على الرقبة أو الكنبة أو تنحط بغرفة الأطفال. هدية مضحكة وملفتة.\n\n📏 القياس: طول حوالي 3 متر · عرض 2.4 سم\n\nالتصميم الأصلي: bsjavik على MakerWorld – رخصة CC BY 4.0.",
    "colors": [
     "أسود",
     "أبيض",
@@ -2180,14 +2283,15 @@
    "inStock": true,
    "added": 1796941521079,
    "name_en": "Longboi Articulated Snake – 3 m",
-   "desc_en": "An articulated snake about 3 metres long! Hundreds of joints that wiggle and coil — wrap it round your neck, the sofa or a kids' room. A funny, attention-grabbing gift.\n\n📏 Size: About 3 m long\n\nOriginal design: bsjavik on MakerWorld – CC BY 4.0 licence.",
+   "desc_en": "An articulated snake about 3 metres long! Hundreds of joints that wiggle and coil — wrap it round your neck, the sofa or a kids' room. A funny, attention-grabbing gift.\n\n📏 Size: About 3 m long · 2.4 cm wide\n\nOriginal design: bsjavik on MakerWorld – CC BY 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "طول حوالي 3 متر",
-   "size_en": "About 3 m long",
+   "size": "طول حوالي 3 متر · عرض 2.4 سم",
+   "size_en": "About 3 m long · 2.4 cm wide",
    "catImg": "img/cat/longboi-snake.jpg",
    "catSrc": "img/n-longboi-snake.jpg",
-   "source": "https://makerworld.com/en/models/477964"
+   "source": "https://makerworld.com/en/models/477964",
+   "code": "SB-036"
   },
   {
    "id": "pringles-tray",
@@ -2197,7 +2301,7 @@
    "oldPrice": 0,
    "img": "img/n-pringles-tray.jpg",
    "tag": "",
-   "desc": "صينية تحط بيها رقائق برنگلز من العلبة حتى تاكلها بسهولة بدون ما تدخل إيدك، ويا غطاء بالشعار. هدية مضحكة لمحبي البرنگلز وللسهرات.\n\nالتصميم الأصلي: Keralots على MakerWorld – رخصة CC BY 4.0.",
+   "desc": "صينية تحط بيها رقائق برنگلز من العلبة حتى تاكلها بسهولة بدون ما تدخل إيدك، ويا غطاء بالشعار. هدية مضحكة لمحبي البرنگلز وللسهرات.\n\n📏 القياس: 22.7 × 8.2 × 8.2 سم\n\nالتصميم الأصلي: Keralots على MakerWorld – رخصة CC BY 4.0.",
    "colors": [],
    "options": [],
    "customLabel": "",
@@ -2206,24 +2310,25 @@
    "inStock": true,
    "added": 1796941520079,
    "name_en": "Pringles Tray & Lid",
-   "desc_en": "A tray you slide your Pringles onto so you can eat them easily without digging into the can, with a logo lid. A funny gift for Pringles fans and movie nights.\n\nOriginal design: Keralots on MakerWorld – CC BY 4.0 licence.",
+   "desc_en": "A tray you slide your Pringles onto so you can eat them easily without digging into the can, with a logo lid. A funny gift for Pringles fans and movie nights.\n\n📏 Size: 22.7 × 8.2 × 8.2 cm\n\nOriginal design: Keralots on MakerWorld – CC BY 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "22.7 × 8.2 × 8.2 سم",
+   "size_en": "22.7 × 8.2 × 8.2 cm",
    "catImg": "img/cat/pringles-tray.jpg",
    "catSrc": "img/n-pringles-tray.jpg",
-   "source": "https://makerworld.com/en/models/1783345"
+   "source": "https://makerworld.com/en/models/1783345",
+   "code": "SB-037"
   },
   {
    "id": "christmas-tray",
    "name": "صينية حلويات الكريسمس",
-   "cat": "هدايا ومناسبات",
+   "cat": "الكريسمس ورأس السنة",
    "price": 9000,
    "oldPrice": 0,
    "img": "img/n-christmas-tray.jpg",
    "tag": "الكريسمس",
-   "desc": "صحن حلويات وشوكولاتة بشكل قرية شتوية: أشجار، بيت، هدايا وعصا حلوى. ديكور حلو لطاولة الكريسمس ورأس السنة وتقديم الضيافة.\n\nالتصميم الأصلي: astavr على MakerWorld – رخصة ملكية عامة (CC0).",
+   "desc": "صحن حلويات وشوكولاتة بشكل قرية شتوية: أشجار، بيت، هدايا وعصا حلوى. ديكور حلو لطاولة الكريسمس ورأس السنة وتقديم الضيافة.\n\n📏 القياس: 20.6 × 9.8 سم · ارتفاع 9.4 سم\n\nالتصميم الأصلي: astavr على MakerWorld – رخصة ملكية عامة (CC0).",
    "colors": [
     "أبيض",
     "أحمر",
@@ -2236,14 +2341,15 @@
    "inStock": true,
    "added": 1796941519079,
    "name_en": "Christmas Candy Tray",
-   "desc_en": "A candy and chocolate dish shaped like a winter village: trees, a house, gifts and a candy cane. Lovely decor for the Christmas and New Year table.\n\nOriginal design: astavr on MakerWorld – public domain (CC0) licence.",
+   "desc_en": "A candy and chocolate dish shaped like a winter village: trees, a house, gifts and a candy cane. Lovely decor for the Christmas and New Year table.\n\n📏 Size: 20.6 × 9.8 cm · 9.4 cm high\n\nOriginal design: astavr on MakerWorld – public domain (CC0) licence.",
    "tag_en": "Christmas",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "20.6 × 9.8 سم · ارتفاع 9.4 سم",
+   "size_en": "20.6 × 9.8 cm · 9.4 cm high",
    "catImg": "img/cat/christmas-tray.jpg",
    "catSrc": "img/n-christmas-tray.jpg",
-   "source": "https://makerworld.com/en/models/3537527"
+   "source": "https://makerworld.com/en/models/3537527",
+   "code": "SB-038"
   },
   {
    "id": "display-stand-3",
@@ -2253,7 +2359,7 @@
    "oldPrice": 0,
    "img": "img/n-display-stand-3.jpg",
    "tag": "",
-   "desc": "ستاند مدرّج بثلاث رفوف لعرض المجسمات، العطور، الإكسسوارات أو منتجات المحل. يتفكك ويتركب بسهولة.\n\n📏 القياس: طول 20 سم · ارتفاع 18.5 سم\n\nالتصميم الأصلي: elden.designs على MakerWorld – رخصة CC BY 4.0.",
+   "desc": "ستاند مدرّج بثلاث رفوف لعرض المجسمات، العطور، الإكسسوارات أو منتجات المحل. يتفكك ويتركب بسهولة.\n\n📏 القياس: 20 × 15 سم · ارتفاع 18.6 سم\n\nالتصميم الأصلي: elden.designs على MakerWorld – رخصة CC BY 4.0.",
    "colors": [
     "أسود",
     "أبيض",
@@ -2266,14 +2372,15 @@
    "inStock": true,
    "added": 1796941518079,
    "name_en": "3-Shelf Display Stand",
-   "desc_en": "A tiered 3-shelf stand for displaying figures, perfumes, accessories or shop products. Easy to take apart and assemble.\n\n📏 Size: 20 cm long · 18.5 cm high\n\nOriginal design: elden.designs on MakerWorld – CC BY 4.0 licence.",
+   "desc_en": "A tiered 3-shelf stand for displaying figures, perfumes, accessories or shop products. Easy to take apart and assemble.\n\n📏 Size: 20 × 15 cm · 18.6 cm high\n\nOriginal design: elden.designs on MakerWorld – CC BY 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "طول 20 سم · ارتفاع 18.5 سم",
-   "size_en": "20 cm long · 18.5 cm high",
+   "size": "20 × 15 سم · ارتفاع 18.6 سم",
+   "size_en": "20 × 15 cm · 18.6 cm high",
    "catImg": "img/cat/display-stand-3.jpg",
    "catSrc": "img/n-display-stand-3.jpg",
-   "source": "https://makerworld.com/en/models/763709"
+   "source": "https://makerworld.com/en/models/763709",
+   "code": "SB-039"
   },
   {
    "id": "weight-plate-keychain",
@@ -2283,7 +2390,7 @@
    "oldPrice": 0,
    "img": "img/n-weight-plate-keychain.jpg",
    "tag": "",
-   "desc": "ميدالية بشكل صحن أوزان مكتوب عليها «Do you even lift bro?» من الجهتين. هدية حلوة لرواد الجيم والمدربين.\n\nالتصميم الأصلي: Rusty Tractor على MakerWorld – رخصة CC BY-ND 4.0.",
+   "desc": "ميدالية بشكل صحن أوزان مكتوب عليها «Do you even lift bro?» من الجهتين. هدية حلوة لرواد الجيم والمدربين.\n\n📏 القياس: قطر 4.6 سم · سمك 3 ملم\n\nالتصميم الأصلي: Rusty Tractor على MakerWorld – رخصة CC BY-ND 4.0.",
    "colors": [
     "أزرق",
     "أحمر",
@@ -2298,14 +2405,15 @@
    "inStock": true,
    "added": 1796941517079,
    "name_en": "Gym Weight Plate Keychain",
-   "desc_en": "A weight-plate keychain reading 'Do you even lift bro?' on both sides. A great gift for gym-goers and coaches.\n\nOriginal design: Rusty Tractor on MakerWorld – CC BY-ND 4.0 licence.",
+   "desc_en": "A weight-plate keychain reading 'Do you even lift bro?' on both sides. A great gift for gym-goers and coaches.\n\n📏 Size: 4.6 cm diameter · 3 mm thick\n\nOriginal design: Rusty Tractor on MakerWorld – CC BY-ND 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "قطر 4.6 سم · سمك 3 ملم",
+   "size_en": "4.6 cm diameter · 3 mm thick",
    "catImg": "img/cat/weight-plate-keychain.jpg",
    "catSrc": "img/n-weight-plate-keychain.jpg",
-   "source": "https://makerworld.com/en/models/1061353"
+   "source": "https://makerworld.com/en/models/1061353",
+   "code": "SB-040"
   },
   {
    "id": "tic-tac-toe",
@@ -2315,7 +2423,7 @@
    "oldPrice": 0,
    "img": "img/n-tic-tac-toe.jpg",
    "tag": "",
-   "desc": "لعبة إكس أو بعلبة صغيرة بيها مكان للقطع وغطاء، تاخذها وياك بالسفرات والكعدات. لعبة حلوة للأطفال والعائلة.\n\nالتصميم الأصلي: Celestin على MakerWorld – رخصة CC BY 4.0.",
+   "desc": "لعبة إكس أو بعلبة صغيرة بيها مكان للقطع وغطاء، تاخذها وياك بالسفرات والكعدات. لعبة حلوة للأطفال والعائلة.\n\n📏 القياس: 10 × 10 × 2 سم\n\nالتصميم الأصلي: Celestin على MakerWorld – رخصة CC BY 4.0.",
    "colors": [],
    "options": [],
    "customLabel": "",
@@ -2324,14 +2432,15 @@
    "inStock": true,
    "added": 1796941516079,
    "name_en": "Travel Tic-Tac-Toe",
-   "desc_en": "Tic-tac-toe in a small box with storage for the pieces and a cover — take it on trips and outings. Fun for kids and the family.\n\nOriginal design: Celestin on MakerWorld – CC BY 4.0 licence.",
+   "desc_en": "Tic-tac-toe in a small box with storage for the pieces and a cover — take it on trips and outings. Fun for kids and the family.\n\n📏 Size: 10 × 10 × 2 cm\n\nOriginal design: Celestin on MakerWorld – CC BY 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "10 × 10 × 2 سم",
+   "size_en": "10 × 10 × 2 cm",
    "catImg": "img/cat/tic-tac-toe.jpg",
    "catSrc": "img/n-tic-tac-toe.jpg",
-   "source": "https://makerworld.com/en/models/228020"
+   "source": "https://makerworld.com/en/models/228020",
+   "code": "SB-041"
   },
   {
    "id": "switch-question-block",
@@ -2341,7 +2450,7 @@
    "oldPrice": 0,
    "img": "img/n-switch-question-block.jpg",
    "tag": "",
-   "desc": "علبة بشكل مكعب السؤال الأصفر من ألعاب ماريو، تشيل أشرطة ألعاب نينتندو سويتش مرتبة وبيها غطاء. هدية حلوة لمحبي الألعاب.\n\nالتصميم الأصلي: SF3DPrints على MakerWorld – رخصة CC BY 4.0.",
+   "desc": "علبة بشكل مكعب السؤال الأصفر من ألعاب ماريو، تشيل أشرطة ألعاب نينتندو سويتش مرتبة وبيها غطاء. هدية حلوة لمحبي الألعاب.\n\n📏 القياس: 6 × 6 × 6 سم\n\nالتصميم الأصلي: SF3DPrints على MakerWorld – رخصة CC BY 4.0.",
    "colors": [],
    "options": [],
    "customLabel": "",
@@ -2350,14 +2459,15 @@
    "inStock": true,
    "added": 1796941515079,
    "name_en": "Question Block Nintendo Switch Game Case",
-   "desc_en": "A box shaped like the yellow question block from the Mario games that keeps your Nintendo Switch game cards organised, with a lid. A great gift for gamers.\n\nOriginal design: SF3DPrints on MakerWorld – CC BY 4.0 licence.",
+   "desc_en": "A box shaped like the yellow question block from the Mario games that keeps your Nintendo Switch game cards organised, with a lid. A great gift for gamers.\n\n📏 Size: 6 × 6 × 6 cm\n\nOriginal design: SF3DPrints on MakerWorld – CC BY 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "6 × 6 × 6 سم",
+   "size_en": "6 × 6 × 6 cm",
    "catImg": "img/cat/switch-question-block.jpg",
    "catSrc": "img/n-switch-question-block.jpg",
-   "source": "https://makerworld.com/en/models/229811"
+   "source": "https://makerworld.com/en/models/229811",
+   "code": "SB-042"
   },
   {
    "id": "keyboard-clicker",
@@ -2367,7 +2477,7 @@
    "oldPrice": 0,
    "img": "img/n-keyboard-clicker.jpg",
    "tag": "",
-   "desc": "ميدالية بأزرار كيبورد تطقطق مثل الكيبورد الميكانيكي، فيدجت ممتع بالجيب. تكدر تطلب حروف اسمك على الأزرار.\n\nالتصميم الأصلي: Hartman 3D Printing على MakerWorld – رخصة CC BY-SA 4.0.",
+   "desc": "ميدالية بأزرار كيبورد تطقطق مثل الكيبورد الميكانيكي، فيدجت ممتع بالجيب. تكدر تطلب حروف اسمك على الأزرار.\n\n📏 القياس: زر واحد 2.4 × 2.4 سم · زرين 4.5 × 2.4 سم · 3 أزرار 6.7 × 2.4 سم (الارتفاع 1.8 سم)\n\nالتصميم الأصلي: Hartman 3D Printing على MakerWorld – رخصة CC BY-SA 4.0.",
    "colors": [
     "أسود",
     "أبيض",
@@ -2391,11 +2501,11 @@
    "inStock": true,
    "added": 1796941514079,
    "name_en": "Keyboard Clicker Keychain",
-   "desc_en": "A keychain with keyboard keys that click like a mechanical keyboard — a fun pocket fidget. You can order your initials on the keys.\n\nOriginal design: Hartman 3D Printing on MakerWorld – CC BY-SA 4.0 licence.",
+   "desc_en": "A keychain with keyboard keys that click like a mechanical keyboard — a fun pocket fidget. You can order your initials on the keys.\n\n📏 Size: 1 key 2.4 × 2.4 cm · 2 keys 4.5 × 2.4 cm · 3 keys 6.7 × 2.4 cm (1.8 cm high)\n\nOriginal design: Hartman 3D Printing on MakerWorld – CC BY-SA 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "Letters on keys (optional)",
-   "size": "",
-   "size_en": "",
+   "size": "زر واحد 2.4 × 2.4 سم · زرين 4.5 × 2.4 سم · 3 أزرار 6.7 × 2.4 سم (الارتفاع 1.8 سم)",
+   "size_en": "1 key 2.4 × 2.4 cm · 2 keys 4.5 × 2.4 cm · 3 keys 6.7 × 2.4 cm (1.8 cm high)",
    "catImg": "img/cat/keyboard-clicker.jpg",
    "catSrc": "img/n-keyboard-clicker.jpg",
    "source": "https://makerworld.com/en/models/2671909",
@@ -2410,7 +2520,13 @@
     "3 أزرار": 8000
    },
    "optLabel": "عدد الأزرار",
-   "optLabel_en": "Keys"
+   "optLabel_en": "Keys",
+   "code": "SB-043",
+   "optCodes": {
+    "زر واحد": "SB-043-A",
+    "زرين": "SB-043-B",
+    "3 أزرار": "SB-043-C"
+   }
   },
   {
    "id": "owl-glasses-holder",
@@ -2420,7 +2536,7 @@
    "oldPrice": 0,
    "img": "img/n-owl-glasses-holder.jpg",
    "tag": "",
-   "desc": "بومة لطيفة تلبس نظاراتك وتحفظها من الخدوش والضياع. للمكتب أو جنب السرير، وهدية حلوة.\n\nالتصميم الأصلي: YB Concept على MakerWorld – رخصة CC BY-SA 4.0.",
+   "desc": "بومة لطيفة تلبس نظاراتك وتحفظها من الخدوش والضياع. للمكتب أو جنب السرير، وهدية حلوة.\n\n📏 القياس: 8 × 7.2 سم · ارتفاع 8.5 سم\n\nالتصميم الأصلي: YB Concept على MakerWorld – رخصة CC BY-SA 4.0.",
    "colors": [
     "أزرق",
     "أخضر",
@@ -2435,14 +2551,15 @@
    "inStock": true,
    "added": 1796941513079,
    "name_en": "Owl Glasses Holder",
-   "desc_en": "A cute owl that wears your glasses and keeps them safe from scratches and getting lost. For the desk or bedside, and a sweet gift.\n\nOriginal design: YB Concept on MakerWorld – CC BY-SA 4.0 licence.",
+   "desc_en": "A cute owl that wears your glasses and keeps them safe from scratches and getting lost. For the desk or bedside, and a sweet gift.\n\n📏 Size: 8 × 7.2 cm · 8.5 cm high\n\nOriginal design: YB Concept on MakerWorld – CC BY-SA 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "8 × 7.2 سم · ارتفاع 8.5 سم",
+   "size_en": "8 × 7.2 cm · 8.5 cm high",
    "catImg": "img/cat/owl-glasses-holder.jpg",
    "catSrc": "img/n-owl-glasses-holder.jpg",
-   "source": "https://makerworld.com/en/models/580423"
+   "source": "https://makerworld.com/en/models/580423",
+   "code": "SB-044"
   },
   {
    "id": "ps5-game-holder",
@@ -2452,7 +2569,7 @@
    "oldPrice": 0,
    "img": "img/n-ps5-game-holder.jpg",
    "tag": "",
-   "desc": "حامل يرتب علب ألعاب بلايستيشن 5 بشكل مائل وأنيق جنب الجهاز، ويسهل تطلع اللعبة اللي تريدها.\n\nالتصميم الأصلي: Asgar3D على MakerWorld – رخصة ملكية عامة (CC0).",
+   "desc": "حامل يرتب علب ألعاب بلايستيشن 5 بشكل مائل وأنيق جنب الجهاز، ويسهل تطلع اللعبة اللي تريدها.\n\n📏 القياس: 18 × 16.6 × 2.5 سم\n\nالتصميم الأصلي: Asgar3D على MakerWorld – رخصة ملكية عامة (CC0).",
    "colors": [
     "أبيض",
     "أسود"
@@ -2464,14 +2581,15 @@
    "inStock": true,
    "added": 1796941512079,
    "name_en": "PS5 Game Case Holder",
-   "desc_en": "A holder that keeps your PlayStation 5 game cases neatly angled next to the console, so you can grab the game you want easily.\n\nOriginal design: Asgar3D on MakerWorld – public domain (CC0) licence.",
+   "desc_en": "A holder that keeps your PlayStation 5 game cases neatly angled next to the console, so you can grab the game you want easily.\n\n📏 Size: 18 × 16.6 × 2.5 cm\n\nOriginal design: Asgar3D on MakerWorld – public domain (CC0) licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "18 × 16.6 × 2.5 سم",
+   "size_en": "18 × 16.6 × 2.5 cm",
    "catImg": "img/cat/ps5-game-holder.jpg",
    "catSrc": "img/n-ps5-game-holder.jpg",
-   "source": "https://makerworld.com/en/models/128692"
+   "source": "https://makerworld.com/en/models/128692",
+   "code": "SB-045"
   },
   {
    "id": "trash-bag-holder",
@@ -2481,7 +2599,7 @@
    "oldPrice": 0,
    "img": "img/n-trash-bag-holder.jpg",
    "tag": "",
-   "desc": "حامل يتركب داخل كبت المطبخ أو تحت المغسلة، وتسحب الكيس واحد واحد بسهولة. يرتب المطبخ ويخلي الأكياس جاهزة دائماً.\n\n📏 القياس: صغير Ø5.5 × 14 سم · عادي Ø6 × 16 سم · كبير Ø8 × 20 سم\n\nالتصميم الأصلي: Valdis Torms على MakerWorld – رخصة CC BY-ND 4.0.",
+   "desc": "حامل يتركب داخل كبت المطبخ أو تحت المغسلة، وتسحب الكيس واحد واحد بسهولة. يرتب المطبخ ويخلي الأكياس جاهزة دائماً.\n\n📏 القياس: صغير Ø6 × 14 سم · عادي Ø6.6 × 16 سم · كبير Ø8.6 × 20 سم\n\nالتصميم الأصلي: Valdis Torms على MakerWorld – رخصة CC BY-ND 4.0.",
    "colors": [
     "أبيض",
     "سماوي",
@@ -2489,9 +2607,9 @@
     "أخضر"
    ],
    "options": [
-    "صغير (Ø5.5 × 14 سم)",
-    "عادي (Ø6 × 16 سم)",
-    "كبير (Ø8 × 20 سم)"
+    "صغير (Ø6 × 14 سم)",
+    "عادي (Ø6.6 × 16 سم)",
+    "كبير (Ø8.6 × 20 سم)"
    ],
    "customLabel": "",
    "featured": false,
@@ -2499,25 +2617,31 @@
    "inStock": true,
    "added": 1796941511079,
    "name_en": "Trash Bag Roll Holder",
-   "desc_en": "A holder that mounts inside a kitchen cabinet or under the sink, so you pull bags out one at a time. Keeps the kitchen tidy and bags always ready.\n\n📏 Size: Small Ø5.5 × 14 cm · Standard Ø6 × 16 cm · Large Ø8 × 20 cm\n\nOriginal design: Valdis Torms on MakerWorld – CC BY-ND 4.0 licence.",
+   "desc_en": "A holder that mounts inside a kitchen cabinet or under the sink, so you pull bags out one at a time. Keeps the kitchen tidy and bags always ready.\n\n📏 Size: Small Ø6 × 14 cm · Standard Ø6.6 × 16 cm · Large Ø8.6 × 20 cm\n\nOriginal design: Valdis Torms on MakerWorld – CC BY-ND 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "صغير Ø5.5 × 14 سم · عادي Ø6 × 16 سم · كبير Ø8 × 20 سم",
-   "size_en": "Small Ø5.5 × 14 cm · Standard Ø6 × 16 cm · Large Ø8 × 20 cm",
+   "size": "صغير Ø6 × 14 سم · عادي Ø6.6 × 16 سم · كبير Ø8.6 × 20 سم",
+   "size_en": "Small Ø6 × 14 cm · Standard Ø6.6 × 16 cm · Large Ø8.6 × 20 cm",
    "catImg": "img/cat/trash-bag-holder.jpg",
    "catSrc": "img/n-trash-bag-holder.jpg",
    "source": "https://makerworld.com/en/models/1760383",
    "options_en": [
-    "Small (Ø5.5 × 14 cm)",
-    "Standard (Ø6 × 16 cm)",
-    "Large (Ø8 × 20 cm)"
+    "Small (Ø6 × 14 cm)",
+    "Standard (Ø6.6 × 16 cm)",
+    "Large (Ø8.6 × 20 cm)"
    ],
    "optLabel": "القياس",
    "optLabel_en": "Size",
    "optPrices": {
-    "صغير (Ø5.5 × 14 سم)": 8000,
-    "عادي (Ø6 × 16 سم)": 10000,
-    "كبير (Ø8 × 20 سم)": 16000
+    "صغير (Ø6 × 14 سم)": 8000,
+    "عادي (Ø6.6 × 16 سم)": 10000,
+    "كبير (Ø8.6 × 20 سم)": 16000
+   },
+   "code": "SB-046",
+   "optCodes": {
+    "صغير (Ø6 × 14 سم)": "SB-046-A",
+    "عادي (Ø6.6 × 16 سم)": "SB-046-B",
+    "كبير (Ø8.6 × 20 سم)": "SB-046-C"
    }
   },
   {
@@ -2528,7 +2652,7 @@
    "oldPrice": 0,
    "img": "img/n-brush-holder.jpg",
    "tag": "",
-   "desc": "حامل بفتحات كثيرة يرتب فرش الرسم والأقلام وأدوات المكياج بشكل عمودي. للرسامين والطلاب ولطاولة المكياج.\n\nالتصميم الأصلي: inkyalan على MakerWorld – رخصة CC BY 4.0.",
+   "desc": "حامل بفتحات كثيرة يرتب فرش الرسم والأقلام وأدوات المكياج بشكل عمودي. للرسامين والطلاب ولطاولة المكياج.\n\n📏 القياس: 16 × 8.8 × 8 سم\n\nالتصميم الأصلي: inkyalan على MakerWorld – رخصة CC BY 4.0.",
    "colors": [
     "أسود",
     "أبيض",
@@ -2542,14 +2666,15 @@
    "inStock": true,
    "added": 1796941510079,
    "name_en": "Paint Brush & Pen Holder",
-   "desc_en": "A holder with many slots that keeps paint brushes, pens and makeup tools upright. For artists, students and vanity tables.\n\nOriginal design: inkyalan on MakerWorld – CC BY 4.0 licence.",
+   "desc_en": "A holder with many slots that keeps paint brushes, pens and makeup tools upright. For artists, students and vanity tables.\n\n📏 Size: 16 × 8.8 × 8 cm\n\nOriginal design: inkyalan on MakerWorld – CC BY 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "16 × 8.8 × 8 سم",
+   "size_en": "16 × 8.8 × 8 cm",
    "catImg": "img/cat/brush-holder.jpg",
    "catSrc": "img/n-brush-holder.jpg",
-   "source": "https://makerworld.com/en/models/80288"
+   "source": "https://makerworld.com/en/models/80288",
+   "code": "SB-047"
   },
   {
    "id": "tissue-brick",
@@ -2582,7 +2707,8 @@
    "size_en": "22 × 12 cm · 7 cm high",
    "catImg": "img/cat/tissue-brick.jpg",
    "catSrc": "img/n-tissue-brick.jpg",
-   "source": "https://makerworld.com/en/models/166418"
+   "source": "https://makerworld.com/en/models/166418",
+   "code": "SB-048"
   },
   {
    "id": "shipping-container-box",
@@ -2592,7 +2718,7 @@
    "oldPrice": 0,
    "img": "img/n-shipping-container-box.jpg",
    "tag": "",
-   "desc": "علبة بشكل حاوية شحن بغطاء ينزلق، لترتيب الأغراض الصغيرة على المكتب. هدية مميزة لموظفي الموانئ والشحن والنقل.\n\nالتصميم الأصلي: jindouyun على MakerWorld – رخصة CC BY-SA 4.0.",
+   "desc": "علبة بشكل حاوية شحن بغطاء ينزلق، لترتيب الأغراض الصغيرة على المكتب. هدية مميزة لموظفي الموانئ والشحن والنقل.\n\n📏 القياس: 18 × 7.6 × 8.7 سم\n\nالتصميم الأصلي: jindouyun على MakerWorld – رخصة CC BY-SA 4.0.",
    "colors": [
     "برتقالي",
     "أزرق",
@@ -2607,14 +2733,15 @@
    "inStock": true,
    "added": 1796941508079,
    "name_en": "Shipping Container Box",
-   "desc_en": "A storage box shaped like a shipping container with a sliding lid, for small desk items. A special gift for port, shipping and logistics people.\n\nOriginal design: jindouyun on MakerWorld – CC BY-SA 4.0 licence.",
+   "desc_en": "A storage box shaped like a shipping container with a sliding lid, for small desk items. A special gift for port, shipping and logistics people.\n\n📏 Size: 18 × 7.6 × 8.7 cm\n\nOriginal design: jindouyun on MakerWorld – CC BY-SA 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "18 × 7.6 × 8.7 سم",
+   "size_en": "18 × 7.6 × 8.7 cm",
    "catImg": "img/cat/shipping-container-box.jpg",
    "catSrc": "img/n-shipping-container-box.jpg",
-   "source": "https://makerworld.com/en/models/13091"
+   "source": "https://makerworld.com/en/models/13091",
+   "code": "SB-049"
   },
   {
    "id": "helmet-keychain",
@@ -2624,7 +2751,7 @@
    "oldPrice": 0,
    "img": "img/n-helmet-keychain.jpg",
    "tag": "",
-   "desc": "ميدالية بشكل خوذة السلامة. هدية حلوة للمهندسين، عمال النفط والإنشاءات، وتوزيعات للشركات.\n\nالتصميم الأصلي: Leonardo على MakerWorld – رخصة CC BY 4.0.",
+   "desc": "ميدالية بشكل خوذة السلامة. هدية حلوة للمهندسين، عمال النفط والإنشاءات، وتوزيعات للشركات.\n\n📏 القياس: 4 × 3.1 × 1.9 سم\n\nالتصميم الأصلي: Leonardo على MakerWorld – رخصة CC BY 4.0.",
    "colors": [
     "أصفر",
     "أبيض",
@@ -2640,14 +2767,15 @@
    "inStock": true,
    "added": 1796941507079,
    "name_en": "Hard Hat Keychain",
-   "desc_en": "A safety hard-hat keychain. A nice gift for engineers, oil and construction workers, and company giveaways.\n\nOriginal design: Leonardo on MakerWorld – CC BY 4.0 licence.",
+   "desc_en": "A safety hard-hat keychain. A nice gift for engineers, oil and construction workers, and company giveaways.\n\n📏 Size: 4 × 3.1 × 1.9 cm\n\nOriginal design: Leonardo on MakerWorld – CC BY 4.0 licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "4 × 3.1 × 1.9 سم",
+   "size_en": "4 × 3.1 × 1.9 cm",
    "catImg": "img/cat/helmet-keychain.jpg",
    "catSrc": "img/n-helmet-keychain.jpg",
-   "source": "https://makerworld.com/en/models/2511205"
+   "source": "https://makerworld.com/en/models/2511205",
+   "code": "SB-050"
   },
   {
    "id": "traffic-cone",
@@ -2657,7 +2785,7 @@
    "oldPrice": 0,
    "img": "img/n-traffic-cone.jpg",
    "tag": "",
-   "desc": "مخروط مرور صغير برتقالي وأبيض، لألعاب سيارات الأطفال، وديكور مكتبي مضحك أو هدية لمحبي السيارات.\n\nالتصميم الأصلي: TomTom82 على MakerWorld – رخصة ملكية عامة (CC0).",
+   "desc": "مخروط مرور صغير برتقالي وأبيض، لألعاب سيارات الأطفال، وديكور مكتبي مضحك أو هدية لمحبي السيارات.\n\n📏 القياس: 4 × 4 × 5 سم\n\nالتصميم الأصلي: TomTom82 على MakerWorld – رخصة ملكية عامة (CC0).",
    "colors": [],
    "options": [],
    "customLabel": "",
@@ -2666,14 +2794,446 @@
    "inStock": true,
    "added": 1796941506079,
    "name_en": "Mini Traffic Cone",
-   "desc_en": "A small orange-and-white traffic cone, for kids' toy car play, funny desk decor or a gift for car lovers.\n\nOriginal design: TomTom82 on MakerWorld – public domain (CC0) licence.",
+   "desc_en": "A small orange-and-white traffic cone, for kids' toy car play, funny desk decor or a gift for car lovers.\n\n📏 Size: 4 × 4 × 5 cm\n\nOriginal design: TomTom82 on MakerWorld – public domain (CC0) licence.",
    "tag_en": "",
    "customLabel_en": "",
-   "size": "",
-   "size_en": "",
+   "size": "4 × 4 × 5 سم",
+   "size_en": "4 × 4 × 5 cm",
    "catImg": "img/cat/traffic-cone.jpg",
    "catSrc": "img/n-traffic-cone.jpg",
-   "source": "https://makerworld.com/en/models/72219"
+   "source": "https://makerworld.com/en/models/72219",
+   "code": "SB-051"
+  },
+  {
+   "id": "xmas-tree-ribbed",
+   "name": "شجرة كريسمس صغيرة مضلعة",
+   "cat": "الكريسمس ورأس السنة",
+   "price": 1000,
+   "oldPrice": 0,
+   "img": "img/n-xmas-tree-ribbed.jpg",
+   "tag": "",
+   "desc": "شجرة كريسمس صغيرة بطبقات مضلعة ونجمة فوك. زينة حلوة للمكتب والرفوف وطاولة رأس السنة، وتنفع توزيعات للمناسبات.\n\n📏 القياس: ارتفاع 4.7 سم · قطر 3.7 سم\n\nالتصميم الأصلي: zie-lu على Creality Cloud – رخصة CC BY 4.0.",
+   "colors": [
+    "أخضر",
+    "أبيض",
+    "بيجي",
+    "أحمر"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943782552,
+   "name_en": "Mini Ribbed Christmas Tree",
+   "desc_en": "A small Christmas tree with ribbed tiers and a star on top. Lovely decor for desks, shelves and the New Year table, and nice as party favours.\n\n📏 Size: 4.7 cm tall · 3.7 cm wide\n\nOriginal design: zie-lu on Creality Cloud – CC BY 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "ارتفاع 4.7 سم · قطر 3.7 سم",
+   "size_en": "4.7 cm tall · 3.7 cm wide",
+   "catImg": "img/cat/xmas-tree-ribbed.jpg",
+   "catSrc": "img/n-xmas-tree-ribbed.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/christmas-tree-holiday-decoration",
+   "code": "SB-052"
+  },
+  {
+   "id": "knitted-reindeer",
+   "name": "غزال الشتاء بملمس محبوك",
+   "cat": "الكريسمس ورأس السنة",
+   "price": 3000,
+   "oldPrice": 0,
+   "img": "img/n-knitted-reindeer.jpg",
+   "tag": "",
+   "desc": "مجسم غزال عصري بملمس يشبه الصوف المحبوك. ديكور شتوي أنيق للرف أو الطاولة بموسم الكريسمس ورأس السنة.\n\n📏 القياس: ارتفاع 12 سم · 7.9 × 7.6 سم\n\nالتصميم الأصلي: SeregaTiT على Creality Cloud – رخصة CC BY-SA 4.0.",
+   "colors": [
+    "أبيض",
+    "بيجي",
+    "أحمر",
+    "جوزي"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943781552,
+   "name_en": "Knitted-Texture Reindeer",
+   "desc_en": "A modern reindeer figure with a knitted-wool texture. Elegant winter decor for a shelf or table at Christmas and New Year.\n\n📏 Size: 12 cm tall · 7.9 × 7.6 cm\n\nOriginal design: SeregaTiT on Creality Cloud – CC BY-SA 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "ارتفاع 12 سم · 7.9 × 7.6 سم",
+   "size_en": "12 cm tall · 7.9 × 7.6 cm",
+   "catImg": "img/cat/knitted-reindeer.jpg",
+   "catSrc": "img/n-knitted-reindeer.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/deer-modern-decor-knitted-smooth-02",
+   "code": "SB-053"
+  },
+  {
+   "id": "stackable-box",
+   "name": "صندوق تنظيم يتركب فوك بعض",
+   "cat": "المكتب والمنزل",
+   "price": 9000,
+   "oldPrice": 0,
+   "img": "img/n-stackable-box.jpg",
+   "tag": "",
+   "desc": "صندوق تنظيم بفتحة أمامية، تكدر ترصف أكثر من واحد فوك بعض حتى تسوي رفوف صغيرة للمكتب أو المطبخ أو الورشة.\n\n📏 القياس: 12 × 8 سم · ارتفاع 6 سم\n\nالتصميم الأصلي: Jimothy9797 على Creality Cloud – رخصة CC BY-SA 4.0.",
+   "colors": [
+    "أسود",
+    "أبيض",
+    "أزرق",
+    "أخضر",
+    "وردي"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943780552,
+   "name_en": "Stackable Storage Bin",
+   "desc_en": "A storage bin with an open front — stack several to build small shelves for the desk, kitchen or workshop.\n\n📏 Size: 12 × 8 cm · 6 cm high\n\nOriginal design: Jimothy9797 on Creality Cloud – CC BY-SA 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "12 × 8 سم · ارتفاع 6 سم",
+   "size_en": "12 × 8 cm · 6 cm high",
+   "catImg": "img/cat/stackable-box.jpg",
+   "catSrc": "img/n-stackable-box.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/3d-print-stackable-boxes",
+   "code": "SB-054"
+  },
+  {
+   "id": "fidget-ring",
+   "name": "خاتم فيدجت دوّار",
+   "cat": "الألعاب",
+   "price": 1000,
+   "oldPrice": 0,
+   "img": "img/n-fidget-ring.jpg",
+   "tag": "",
+   "desc": "فيدجت صغير بحلقتين تدوران وتطقطق بين أصابعك. ينحط بالجيب ويساعد على التركيز وتفريغ التوتر.\n\n📏 القياس: 4.6 × 2.2 × 1.1 سم\n\nالتصميم الأصلي: Mr koulis على Creality Cloud – رخصة CC BY 4.0.",
+   "colors": [
+    "أسود",
+    "أبيض",
+    "أحمر",
+    "أزرق",
+    "سماوي",
+    "برتقالي",
+    "أخضر",
+    "أصفر",
+    "وردي",
+    "بنفسجي"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943779552,
+   "name_en": "Spinning Fidget Ring",
+   "desc_en": "A small fidget with two rings that spin and click between your fingers. Pocket-sized and great for focus and stress relief.\n\n📏 Size: 4.6 × 2.2 × 1.1 cm\n\nOriginal design: Mr koulis on Creality Cloud – CC BY 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "4.6 × 2.2 × 1.1 سم",
+   "size_en": "4.6 × 2.2 × 1.1 cm",
+   "catImg": "img/cat/fidget-ring.jpg",
+   "catSrc": "img/n-fidget-ring.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/fidget-toy-3d-printing",
+   "code": "SB-055"
+  },
+  {
+   "id": "round-gift-box",
+   "name": "علبة هدية دائرية بفيونكة",
+   "cat": "الكريسمس ورأس السنة",
+   "price": 2000,
+   "oldPrice": 0,
+   "img": "img/n-round-gift-box.jpg",
+   "tag": "",
+   "desc": "علبة هدية دائرية بغطاء وفيونكة تنفتل وتنربط بالغطاء. تنفع لتغليف الهدايا الصغيرة والحلويات، أو ديكور للكريسمس. متوفرة بثلاث قياسات.\n\n📏 القياس: صغيرة Ø5 × 4 سم · وسط Ø8 × 5 سم · كبيرة Ø12 × 6 سم\n\nالتصميم الأصلي: Jerryie على Creality Cloud – رخصة CC BY 4.0.",
+   "colors": [
+    "أحمر",
+    "أخضر",
+    "أبيض",
+    "أصفر"
+   ],
+   "options": [
+    "صغيرة (Ø5 سم)",
+    "وسط (Ø8 سم)",
+    "كبيرة (Ø12 سم)"
+   ],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943778552,
+   "name_en": "Round Gift Box with Bow",
+   "desc_en": "A round gift box with a lid and a bow that screws onto it. Perfect for wrapping small gifts and sweets, or as Christmas decor. Three sizes.\n\n📏 Size: Small Ø5 × 4 cm · Medium Ø8 × 5 cm · Large Ø12 × 6 cm\n\nOriginal design: Jerryie on Creality Cloud – CC BY 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "صغيرة Ø5 × 4 سم · وسط Ø8 × 5 سم · كبيرة Ø12 × 6 سم",
+   "size_en": "Small Ø5 × 4 cm · Medium Ø8 × 5 cm · Large Ø12 × 6 cm",
+   "catImg": "img/cat/round-gift-box.jpg",
+   "catSrc": "img/n-round-gift-box.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/christmas-round-gift-box",
+   "optPrices": {
+    "صغيرة (Ø5 سم)": 2000,
+    "وسط (Ø8 سم)": 3000,
+    "كبيرة (Ø12 سم)": 6000
+   },
+   "options_en": [
+    "Small (Ø5 cm)",
+    "Medium (Ø8 cm)",
+    "Large (Ø12 cm)"
+   ],
+   "optLabel": "القياس",
+   "optLabel_en": "Size",
+   "code": "SB-056",
+   "optCodes": {
+    "صغيرة (Ø5 سم)": "SB-056-A",
+    "وسط (Ø8 سم)": "SB-056-B",
+    "كبيرة (Ø12 سم)": "SB-056-C"
+   }
+  },
+  {
+   "id": "xmas-tree-wavy",
+   "name": "شجرة كريسمس أنيقة بأغصان متموجة",
+   "cat": "الكريسمس ورأس السنة",
+   "price": 5000,
+   "oldPrice": 0,
+   "img": "img/n-xmas-tree-wavy.jpg",
+   "tag": "",
+   "desc": "شجرة كريسمس بأغصان متموجة بلون عاجي، جذع خشبي اللون ونجمة خضرة فوك. ديكور راقي لطاولة رأس السنة أو المدخل.\n\n📏 القياس: ارتفاع 12 سم · قطر 7.3 سم\n\nالتصميم الأصلي: Forja_3D على Creality Cloud – رخصة ملكية عامة (CC0).",
+   "colors": [],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943777552,
+   "name_en": "Elegant Wavy-Branch Christmas Tree",
+   "desc_en": "A Christmas tree with wavy ivory branches, a wood-tone trunk and a green star on top. Classy decor for the New Year table or entrance.\n\n📏 Size: 12 cm tall · 7.3 cm wide\n\nOriginal design: Forja_3D on Creality Cloud – public domain (CC0) licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "ارتفاع 12 سم · قطر 7.3 سم",
+   "size_en": "12 cm tall · 7.3 cm wide",
+   "catImg": "img/cat/xmas-tree-wavy.jpg",
+   "catSrc": "img/n-xmas-tree-wavy.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/elegant-christmas-tree-with-wavy-branches",
+   "code": "SB-057"
+  },
+  {
+   "id": "dumbbell-keychain",
+   "name": "ميدالية دمبل الجيم",
+   "cat": "هدايا ومناسبات",
+   "price": 3000,
+   "oldPrice": 0,
+   "img": "img/n-dumbbell-keychain.jpg",
+   "tag": "",
+   "desc": "ميدالية بشكل دمبل حديد مكتوب على أوزانه رقم. هدية حلوة لرواد الجيم والمدربين.\n\n📏 القياس: طول حوالي 6 سم · 2.8 × 2.4 سم\n\nالتصميم الأصلي: Saimon28 على Creality Cloud – رخصة ملكية عامة (CC0).",
+   "colors": [
+    "وردي",
+    "أسود",
+    "أزرق",
+    "أحمر",
+    "أبيض"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943776552,
+   "name_en": "Gym Dumbbell Keychain",
+   "desc_en": "A hex-dumbbell keychain with the weight number on each end. A great gift for gym-goers and coaches.\n\n📏 Size: About 6 cm long · 2.8 × 2.4 cm\n\nOriginal design: Saimon28 on Creality Cloud – public domain (CC0) licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "طول حوالي 6 سم · 2.8 × 2.4 سم",
+   "size_en": "About 6 cm long · 2.8 × 2.4 cm",
+   "catImg": "img/cat/dumbbell-keychain.jpg",
+   "catSrc": "img/n-dumbbell-keychain.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/keychain-dumbbell",
+   "code": "SB-058"
+  },
+  {
+   "id": "xmas-tree-star",
+   "name": "شجرة كريسمس بنجمة صفرة",
+   "cat": "الكريسمس ورأس السنة",
+   "price": 3000,
+   "oldPrice": 0,
+   "img": "img/n-xmas-tree-star.jpg",
+   "tag": "",
+   "desc": "شجرة كريسمس خضرة بطبقات متموجة ومضلعة ونجمة صفرة كبيرة فوك. زينة مرحة للبيت والمكتب بموسم الأعياد.\n\n📏 القياس: ارتفاع 9 سم · قطر 6.6 سم\n\nالتصميم الأصلي: Forja_3D على Creality Cloud – رخصة ملكية عامة (CC0).",
+   "colors": [],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943775552,
+   "name_en": "Christmas Tree with Yellow Star",
+   "desc_en": "A green Christmas tree with wavy ribbed tiers and a big yellow star on top. Cheerful holiday decor for home and office.\n\n📏 Size: 9 cm tall · 6.6 cm wide\n\nOriginal design: Forja_3D on Creality Cloud – public domain (CC0) licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "ارتفاع 9 سم · قطر 6.6 سم",
+   "size_en": "9 cm tall · 6.6 cm wide",
+   "catImg": "img/cat/xmas-tree-star.jpg",
+   "catSrc": "img/n-xmas-tree-star.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/3dprinted-xmas-tree",
+   "code": "SB-059"
+  },
+  {
+   "id": "dewalt-battery-holder",
+   "name": "حامل حائط لبطارية DeWalt 18V/20V",
+   "cat": "المكتب والمنزل",
+   "price": 4000,
+   "oldPrice": 0,
+   "img": "img/n-dewalt-battery-holder.jpg",
+   "tag": "",
+   "desc": "حامل يتركب على الحايط أو داخل صندوق العدة ويثبت بطارية DeWalt XR (18V/20V) بمكانها. يرتب الورشة أو الكراج.\n\n📏 القياس: 9.3 × 6.5 × 2 سم\n\nالتصميم الأصلي: EmilSunnerberg على Creality Cloud – رخصة CC BY-SA 4.0.",
+   "colors": [
+    "أسود",
+    "أصفر"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943774552,
+   "name_en": "DeWalt 18V/20V XR Battery Wall Mount",
+   "desc_en": "A holder that screws to the wall or inside a toolbox and keeps a DeWalt XR battery (18V/20V) in place. Keeps the workshop or garage tidy.\n\n📏 Size: 9.3 × 6.5 × 2 cm\n\nOriginal design: EmilSunnerberg on Creality Cloud – CC BY-SA 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "9.3 × 6.5 × 2 سم",
+   "size_en": "9.3 × 6.5 × 2 cm",
+   "catImg": "img/cat/dewalt-battery-holder.jpg",
+   "catSrc": "img/n-dewalt-battery-holder.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/dewalt-battery-holder-compact-wall-mount-20v-18v-xr",
+   "code": "SB-060"
+  },
+  {
+   "id": "woven-heart-box",
+   "name": "علبة قلب محبوكة بوردة",
+   "cat": "هدايا ومناسبات",
+   "price": 2000,
+   "oldPrice": 0,
+   "img": "img/n-woven-heart-box.jpg",
+   "tag": "",
+   "desc": "علبة صغيرة بشكل قلب بملمس محبوك وعليها وردة. تنفع لتقديم خاتم أو حلق أو هدية صغيرة بعيد الحب والمناسبات.\n\n📏 القياس: 6 × 5.4 سم تقريباً · ارتفاع 4.5 سم\n\nالتصميم الأصلي: Ceque على Creality Cloud – رخصة ملكية عامة (CC0).",
+   "colors": [
+    "وردي",
+    "أحمر",
+    "أبيض",
+    "بنفسجي"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943773552,
+   "name_en": "Woven Heart Box with Rose",
+   "desc_en": "A small heart-shaped box with a knitted texture and a rose on top. Perfect for presenting a ring, earrings or a small gift on Valentine's Day and special occasions.\n\n📏 Size: About 6 × 5.4 cm · 4.5 cm high\n\nOriginal design: Ceque on Creality Cloud – public domain (CC0) licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "6 × 5.4 سم تقريباً · ارتفاع 4.5 سم",
+   "size_en": "About 6 × 5.4 cm · 4.5 cm high",
+   "catImg": "img/cat/woven-heart-box.jpg",
+   "catSrc": "img/n-woven-heart-box.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/woven-heart-box",
+   "code": "SB-061"
+  },
+  {
+   "id": "travel-toothbrush-holder",
+   "name": "حافظة فرشاة أسنان للسفر",
+   "cat": "المكتب والمنزل",
+   "price": 10000,
+   "oldPrice": 0,
+   "img": "img/n-travel-toothbrush-holder.jpg",
+   "tag": "",
+   "desc": "علبة مضلعة بغطاء يصير كوب، تشيل فرشاة الأسنان والمعجون وغسول الفم بالسفر أو بالحمام. هدية حلوة لعيادات الأسنان.\n\n📏 القياس: Ø6 × 13.8 سم (الكوب 8 سم)\n\nالتصميم الأصلي: AnsusAJAQ على Creality Cloud – رخصة CC BY 4.0.",
+   "colors": [
+    "أبيض",
+    "أزرق",
+    "وردي",
+    "أسود"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943772552,
+   "name_en": "Travel Toothbrush Holder",
+   "desc_en": "A ribbed case whose lid doubles as a cup — holds a toothbrush, toothpaste and mouthwash for travel or the bathroom. A nice gift idea for dental clinics.\n\n📏 Size: Ø6 × 13.8 cm (cup 8 cm)\n\nOriginal design: AnsusAJAQ on Creality Cloud – CC BY 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "Ø6 × 13.8 سم (الكوب 8 سم)",
+   "size_en": "Ø6 × 13.8 cm (cup 8 cm)",
+   "catImg": "img/cat/travel-toothbrush-holder.jpg",
+   "catSrc": "img/n-travel-toothbrush-holder.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/personalized-dental-stand",
+   "code": "SB-062"
+  },
+  {
+   "id": "snowflake-tealight",
+   "name": "حامل شمعة ندفة الثلج",
+   "cat": "الكريسمس ورأس السنة",
+   "price": 4000,
+   "oldPrice": 0,
+   "img": "img/n-snowflake-tealight.jpg",
+   "tag": "",
+   "desc": "حامل شمعة بشكل ندفة ثلج بنقوش مفرغة. تحط بيه شمعة LED وتطلع زينة شتوية دافئة للطاولة. يشتغل بشمعة LED فقط (مو شمعة نار).\n\n📏 القياس: 13 × 11.5 سم · ارتفاع 1.6 سم\n\nالتصميم الأصلي: Tomhis18 على Creality Cloud – رخصة CC BY 4.0.",
+   "colors": [
+    "أبيض",
+    "أزرق",
+    "سماوي",
+    "أصفر"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943771552,
+   "name_en": "Snowflake Tealight Holder",
+   "desc_en": "A snowflake-shaped tealight holder with open scroll work. Add an LED tea light for warm winter table decor. Use an LED tea light only (not a real candle).\n\n📏 Size: 13 × 11.5 cm · 1.6 cm high\n\nOriginal design: Tomhis18 on Creality Cloud – CC BY 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "13 × 11.5 سم · ارتفاع 1.6 سم",
+   "size_en": "13 × 11.5 cm · 1.6 cm high",
+   "catImg": "img/cat/snowflake-tealight.jpg",
+   "catSrc": "img/n-snowflake-tealight.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/snowflake-tealight-holder-christmas-candle-decoration",
+   "code": "SB-063"
+  },
+  {
+   "id": "xbox-controller-stand",
+   "name": "ستاند يد إكس بوكس",
+   "cat": "الألعاب",
+   "price": 4000,
+   "oldPrice": 0,
+   "img": "img/n-xbox-controller-stand.jpg",
+   "tag": "",
+   "desc": "ستاند يحمل يد الإكس بوكس بشكل مرتب على الطاولة جنب الشاشة. هدية حلوة لمحبي الألعاب.\n\n📏 القياس: 18.6 × 9.3 × 4.5 سم\n\nالتصميم الأصلي: i7 على Creality Cloud – رخصة CC BY-SA 4.0.",
+   "colors": [
+    "أبيض",
+    "أسود"
+   ],
+   "options": [],
+   "customLabel": "",
+   "featured": false,
+   "hidden": false,
+   "inStock": true,
+   "added": 1796943770552,
+   "name_en": "Xbox Controller Stand",
+   "desc_en": "A stand that holds your Xbox controller neatly on the desk next to the screen. A great gift for gamers.\n\n📏 Size: 18.6 × 9.3 × 4.5 cm\n\nOriginal design: i7 on Creality Cloud – CC BY-SA 4.0 licence.",
+   "tag_en": "",
+   "customLabel_en": "",
+   "size": "18.6 × 9.3 × 4.5 سم",
+   "size_en": "18.6 × 9.3 × 4.5 cm",
+   "catImg": "img/cat/xbox-controller-stand.jpg",
+   "catSrc": "img/n-xbox-controller-stand.jpg",
+   "source": "https://www.crealitycloud.com/model-detail/3d-printed-xbox-holder",
+   "code": "SB-064"
   }
  ],
  "faq": [
@@ -2713,7 +3273,8 @@
    "مجسمات تعليمية": "Educational Models",
    "ماينكرافت Minecraft": "Minecraft style",
    "ديكور وإضاءة": "Decor & Lighting",
-   "للمحلات والأعمال": "For Businesses"
+   "للمحلات والأعمال": "For Businesses",
+   "الكريسمس ورأس السنة": "Christmas & New Year"
   },
   "colors": {
    "أسود": "Black",

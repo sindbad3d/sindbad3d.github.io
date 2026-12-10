@@ -867,8 +867,9 @@ function renderDrawer(){
     sm.innerHTML=`<button class="btn g" id="newOrder">${lastOrder?"رجوع للمتجر":"تم الإرسال، أفرغ السلة"}</button>`;
   }
 }
+const cOf=(p,l)=>((p.optCodes||{})[l.opt]||p.code||"");
 function orderText(){
-  const lines=(lastOrder?["رقم الطلب: "+lastOrder]:[]).concat(cart.map(l=>{const p=byId(l.id);const info=lineInfo(l);return `• ${p.name} ×${l.qty}${info?" ("+info+")":""} = ${money(lp(l)*l.qty)}`}));
+  const lines=(lastOrder?["رقم الطلب: "+lastOrder]:[]).concat(cart.map(l=>{const p=byId(l.id);const info=lineInfo(l);return `• ${p.name}${cOf(p,l)?" ["+cOf(p,l)+"]":""} ×${l.qty}${info?" ("+info+")":""} = ${money(lp(l)*l.qty)}`}));
   return `طلب جديد من متجر سندباد ثري دي\n\n${lines.join("\n")}\n\nالمجموع: ${money(sub())}${totDisc()?`\n${discLabel()}: −${money(totDisc())}`:""}\nالتوصيل: ${fee()?money(fee()):"مجاني"}\nالإجمالي: ${money(sub()+fee()-totDisc())}\n\nالاسم: ${form.name}\nالهاتف: ${form.phone}\nالمحافظة: ${gov()}\nالعنوان: ${form.addr}${form.note?"\nملاحظات: "+form.note:""}`;
 }
 function readForm(){form={name:$("#f_name").value.trim(),phone:$("#f_phone").value.trim(),gov:$("#f_gov").value,addr:$("#f_addr").value.trim(),note:$("#f_note").value.trim()};save()}
@@ -951,7 +952,7 @@ let pics=[];
 
 async function submitOrder(){
   if(sending)return;sending=true;const b=$("#confirm");if(b){b.disabled=true;b.textContent="جاري الإرسال…"}
-  const items=cart.map(l=>{const p=byId(l.id);return {name:p.name,qty:l.qty,price:lp(l),info:lineInfo(l)}});
+  const items=cart.map(l=>{const p=byId(l.id);return {name:p.name+(cOf(p,l)?" ["+cOf(p,l)+"]":""),code:cOf(p,l),qty:l.qty,price:lp(l),info:lineInfo(l)}});
   try{const r=await api({action:"order",order:{kind:"shop",name:form.name,phone:form.phone,gov:gov(),addr:form.addr,note:(form.note?form.note+"\n":"")+(useCode()?`🏷️ كود الخصم: ${promo.code} (−${totDisc().toLocaleString("en")})`:""),items,sub:sub(),fee:fee(),disc:totDisc(),total:sub()+fee()-totDisc()}});if(r&&!r.ok&&CODE_ERR[r.error]){promo=null;promoMsg=CODE_ERR[r.error]+" — شيله أو جرّب كود ثاني";sending=false;renderSum();toast(CODE_ERR[r.error],4000);return}
   lastOrder=r&&r.ok?r.id:null;if(lastOrder){disc={pct:+r.pct||0,phone:+r.pct?normPh(form.phone):""};ev("order",cart.map(l=>l.id).join(",")+"|"+(sub()+fee()-totDisc()));promo=null;promoMsg=""}}catch(e){lastOrder=null}
   sending=false;step="done";renderDrawer();
