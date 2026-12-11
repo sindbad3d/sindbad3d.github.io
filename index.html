@@ -194,6 +194,11 @@ body.admin #pview{display:none!important}
 .seg button[aria-pressed=true]{border:2px solid var(--sea);font-weight:600}
 .czprice{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:12px 16px}
 .czprice .price{font-size:24px}
+.ozb{gap:14px}.ozf{border:1px solid var(--line);border-radius:14px;padding:10px 14px 12px;margin:0;display:grid;gap:10px;min-width:0}.ozf legend{font-weight:700;padding:0 6px}
+.ozh{display:block;margin-bottom:6px}.ozr{display:grid;gap:4px}.ozr>span{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ozr b{font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.ozr input[type=number]{width:68px;height:34px;padding:0 6px;text-align:center;direction:ltr}
+.ozr input[type=range]{width:100%;accent-color:var(--sea);height:28px;padding:0;border:0;background:none}
+.ozg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ozs{display:grid;gap:6px;justify-items:start}.ozs>span{font-size:14px}
 .czread{font-size:14px;color:var(--mute)}.czread b{color:var(--ink)}
 .mbody{padding:22px;display:grid;gap:12px;align-content:start}
 .mbody .x{position:absolute;top:12px;left:12px}
@@ -481,6 +486,7 @@ body.admin .toast{bottom:90px}
 
 <script src="cuneiform.js?v=7"></script>
 <script src="plate.js?v=2"></script>
+<script src="organizer.js?v=1"></script>
 <script>
 
 const $=s=>document.querySelector(s);
@@ -577,7 +583,7 @@ const cardHTML=p=>`<article class="card${p.inStock?"":" out"}">
 const modal=$("#modal"),shade=$("#shade"),drawer=$("#drawer");
 let sel={};
 function openProduct(id){
-  const p=byId(id);if(!p)return;ev(p.special==="cuneiform"?"cz_open":"view",id);$("#mbox").classList.remove("cz");cz=null;if(p.special==="cuneiform"&&window.Cune){openCune(p);return}if(p.special==="iqplate"&&window.Plate){openPlate(p);return}const cols=pCols(p);
+  const p=byId(id);if(!p)return;ev(p.special==="cuneiform"?"cz_open":"view",id);$("#mbox").classList.remove("cz");cz=null;if(p.special==="cuneiform"&&window.Cune){openCune(p);return}if(p.special==="iqplate"&&window.Plate){openPlate(p);return}if(p.special==="organizer"&&window.Org){openOrg(p);return}const cols=pCols(p);
   sel={id,color:cols[0]||"",opt:minOpt(p),qty:1,text:""};
   const pics=(Array.isArray(p.gallery)&&p.gallery.length?p.gallery.map(u=>previews[u]||imgOk(u)):[src(p)]);
   const media=pics.length>1?`<div class="gal"><div class="gtrack" id="gtrack">${pics.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.name)} - صورة ${i+1}" data-gidx="${i}"${i?' loading="lazy"':""}>`).join("")}</div><span class="gcnt" id="gcnt">1 / ${pics.length}</span><button class="gnav gprev" data-g="-1" aria-label="الصورة السابقة">‹</button><button class="gnav gnext" data-g="1" aria-label="الصورة التالية">›</button><div class="gthumbs">${pics.map((u,i)=>`<button data-gi="${i}" aria-label="صورة ${i+1}" aria-current="${!i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div></div>`:`<img src="${esc(pics[0])}" alt="${esc(p.name)}">`;
@@ -620,7 +626,7 @@ function renderPV(id){
    <h1>${esc(p.name)}</h1>
    <span id="m_price">${priceHTML(p,hasOP(p)?sel.opt:null,26)}</span>
    <p>${esc(p.desc)}</p>${specsHTML(p)}
-   ${cune||p.special==="iqplate"?`<button class="btn p" data-cune="${esc(p.id)}">${cune?"صمّم لوحتك وشوفها قبل الطلب":"اكتب رقم سيارتك وشوف ميداليتك"}</button>`:`
+   ${cune||p.special==="iqplate"||p.special==="organizer"?`<button class="btn p" data-cune="${esc(p.id)}">${cune?"صمّم لوحتك وشوفها قبل الطلب":p.special==="organizer"?"صمّم منظّمك واختار القياسات":"اكتب رقم سيارتك وشوف ميداليتك"}</button>`:`
    ${cols.length?`<div><b style="display:block;margin-bottom:6px">اللون</b><div class="swatches">${cols.map(c=>`<button class="sw" data-color="${esc(c)}" aria-pressed="${c===sel.color}"><i style="background:${swBg(p,c)}"></i>${esc(c)}</button>`).join("")}</div></div>`:`<p class="note" style="margin:0">الألوان حسب الصورة، وتكدر تطلب تعديل بالملاحظات.</p>`}
    ${optHTML(p)}
    ${p.customLabel?`<label>${esc(p.customLabel)}<input id="m_text" maxlength="40"></label>`:""}
@@ -780,6 +786,11 @@ function pzClick(t){
 document.addEventListener("input",e=>{if(!pz)return;const t=e.target;if(t.id==="pz_num"){const v=t.value.replace(/\D/g,"").slice(0,5);if(v!==t.value)t.value=v;pz.prm.num=v;pzRebuild()}});
 document.addEventListener("change",e=>{if(!pz)return;const t=e.target;if(t.id==="pz_gov"){pz.prm.gov=t.value;pzRebuild(true)}else if(t.id==="pz_let"){pz.prm.letter=t.value;pzRebuild(true)}});
 window.addEventListener("resize",()=>{if(pz)pzDraw()});
+/* ===== parametric organizer customiser (organizer.js) ===== */
+function openOrg(p){
+  const cs=(p.colors||[]).filter(c=>D.colors[c]);Org.open(p,{colors:cs.length?Object.fromEntries(cs.map(c=>[c,D.colors[c]])):D.colors,hex,money,show:()=>{modal.classList.add("on");shade.classList.add("on")},
+    add:(o,lab)=>{ev("org_add",lab);addToCart(o);closeAll()}});
+}
 async function cuneThumb(){
   const p=D.products.find(x=>x.special==="cuneiform"&&x.img==="img/cuneiform.jpg");if(!p||!window.Cune)return;
   const prm={...Cune.defaults,text:"محمد",under:"None"};await Cune.fonts(prm);
@@ -795,7 +806,7 @@ function addToCart(o){ev("add",o.id);
   if(ex)ex.qty+=o.qty;else cart.push({key,id:o.id,color:o.color,opt:o.opt,text:o.text,qty:o.qty,price:o.price,thumb:o.thumb,info:o.info});
   save();renderCount();toast("انضاف للسلة ✓");
 }
-function closeAll(){cz=null;pz=null;modal.classList.remove("on");drawer.classList.remove("on");shade.classList.remove("on")}
+function closeAll(){cz=null;pz=null;if(window.Org)Org.close();modal.classList.remove("on");drawer.classList.remove("on");shade.classList.remove("on")}
 const live=()=>cart.filter(l=>{const p=byId(l.id);return p&&!p.hidden&&p.inStock});
 const lp=l=>l.price!=null?+l.price:oPrice(byId(l.id),l.opt);
 const sub=()=>live().reduce((s,l)=>s+lp(l)*l.qty,0);
@@ -844,7 +855,7 @@ function renderDrawer(){
   const totals=totalsHTML();
   if(step==="cart"){
     $("#dTitle").textContent="سلة التسوق";
-    body.innerHTML=cart.map((l,i)=>{const p=byId(l.id);return `<div class="line"><img src="${esc(l.thumb&&/^data:image\/jpeg;base64,/.test(l.thumb)?l.thumb:src(p))}" alt=""><div><b>${esc(p.name)}</b><small>${esc(lineInfo(l))}</small><div class="qty"><button data-q="${i}" data-d="1" aria-label="زيادة">+</button><span>${l.qty}</span><button data-q="${i}" data-d="-1" aria-label="نقصان">−</button><button class="rm" data-rm="${i}">حذف</button></div></div><span class="price">${money(lp(l)*l.qty)}</span></div>`}).join("");
+    body.innerHTML=cart.map((l,i)=>{const p=byId(l.id);return `<div class="line"><img src="${esc(l.thumb&&/^data:image\/jpeg;base64,/.test(l.thumb)?l.thumb:src(p))}" alt=""><div><b>${esc(p.name)}</b><small>${esc(lineInfo(l).replace(/\s*·\s*ORG1:[\w-]+/,""))}</small><div class="qty"><button data-q="${i}" data-d="1" aria-label="زيادة">+</button><span>${l.qty}</span><button data-q="${i}" data-d="-1" aria-label="نقصان">−</button><button class="rm" data-rm="${i}">حذف</button></div></div><span class="price">${money(lp(l)*l.qty)}</span></div>`}).join("");
     sm.innerHTML=totals+`<button class="btn p" id="toCheckout">إتمام الطلب</button>`;
   }else if(step==="form"){
     $("#dTitle").textContent="معلومات التوصيل";
@@ -891,7 +902,7 @@ async function checkToken(){if(!token){isOwner=false;return false}try{const r=aw
 const dirty=()=>JSON.stringify(D)!==JSON.stringify(saved)||Object.keys(blobs).length>0;
 
 /* the owner's admin page lives in admin.js (+ receipt.js) and only loads on #admin, so shoppers don't download it */
-const ADMIN_V="9";let adminP=null;
+const ADMIN_V="10";let adminP=null;
 const loadJS=u=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
 const loadAdmin=()=>adminP||(adminP=Promise.all([loadJS("admin.js?v="+ADMIN_V),window.Rcpt?0:loadJS("receipt.js?v=7").catch(()=>0)]).catch(e=>{adminP=null;throw e}));
 function showAdmin(){const v=$("#adminView");if(typeof renderAdmin!=="function"&&v)v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;
@@ -1135,7 +1146,7 @@ const UI={
 "النوع":"Type","الحرف":"Letter","الرقم":"Number","نوع اللوحة":"Plate type","خصوصي":"Private","أجرة":"Taxi","حمل":"Truck","حكومي":"Government","زراعي":"Agricultural","اسحب حتى تدوّر الميدالية":"Drag to rotate the keychain","اكتب رقم سيارتك وشوف ميداليتك":"Type your car number and see your keychain","اكتب رقم السيارة أولاً":"Enter the car number first","زيادة":"Increase","نقصان":"Decrease","أضف للسلة":"Add to cart",
 "نفدت الكمية حالياً. راسلنا بالدايركت حتى نبلغك أول ما يتوفر.":"Sold out for now. Message us on Instagram and we'll let you know as soon as it's back.",
 "هذا المنتج مو متوفر حالياً.":"This product isn't available right now.","تصفّح كل المنتجات":"Browse all products","المسار":"Breadcrumb","المتجر":"Store",
-"صمّم لوحتك وشوفها قبل الطلب":"Design your plate and preview it before ordering","شارك المنتج ويا صديق أو زبون":"Share this product with a friend",
+"صمّم لوحتك وشوفها قبل الطلب":"Design your plate and preview it before ordering","صمّم منظّمك واختار القياسات":"Design your organizer and pick the sizes","شارك المنتج ويا صديق أو زبون":"Share this product with a friend",
 "نسخ الرابط":"Copy link","مشاركة…":"Share…","ممكن يعجبك أيضاً":"You might also like",
 "رجل 𒁹":"Man 𒁹","امرأة 𒊩":"Woman 𒊩","بدون علامة":"No sign","حامل مكتب (20×10 سم)":"Desk stand (20×10 cm)","لوحة باب / جدارية (20×10 سم)":"Door / wall plate (20×10 cm)",
 "صغير":"Small","وسط":"Medium","كبير":"Large","نعم":"Yes","لا":"No",

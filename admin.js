@@ -68,6 +68,16 @@ async function plDownload(line,btn){
   catch(e){toast("ما كدرت أجهز الملف")}
   btn.disabled=false;btn.textContent=old;
 }
+/* parametric organizer orders (organizer.js): one print-file button per organizer line */
+const orLines=t=>window.Org?String(t||"").split("\n").filter(l=>Org.fromLine(l)):[];
+function orBtns(t){const c=orLines(t);return c.length?`<div class="inl" style="margin-top:8px">${c.map(x=>{const o=Org.fromLine(x);return `<button class="btn c" data-a="orFile" data-code="${esc(Org.toCode(o))}">⬇ ملف طباعة المنظّم ${esc(o.w+"×"+o.d+"×"+o.h+" · "+o.rows+"×"+o.cols)}</button>`}).join("")}</div>`:""}
+async function orDownload(code,btn){
+  const o=window.Org&&Org.fromCode(code);if(!o){toast("هذا مو سطر منظّم");return}
+  const old=btn.textContent;btn.disabled=true;btn.textContent="جاري التجهيز…";
+  try{const f=await Org.files(o,D.colors);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f.data],{type:"application/zip"}));a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast("نزل الملف: "+f.name)}
+  catch(e){toast("ما كدرت أجهز الملف")}
+  btn.disabled=false;btn.textContent=old;
+}
 const isCustom=o=>o.kind==="تصميم خاص";
 const dig=v=>+String(v??"").replace(/\D/g,"")||0;
 function oeParse(o){const L=String(o.items||"").split("\n"),m=(L[0]||"").match(/^•\s*(.+?)\s*×(\d+)\s*$/);
@@ -141,7 +151,7 @@ function oDetail(o){const n=oNext(o),id=esc(o.id);
    <div class="ogrid"><a class="btn g" href="tel:${esc(o.phone)}" dir="ltr">📞 ${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener">💬 محادثة واتساب</a></div></section>
   <section class="osec"><h3>📦 الطلب</h3><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>
    ${oTot(o)?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:""}
-   ${czBtns(o.items)}${plBtns(o.items)}${isCustom(o)?`<button class="btn g" data-a="oeOpen" data-id="${id}" style="margin-top:8px">✏️ تعديل التفاصيل والسعر</button>`:""}</section>
+   ${czBtns(o.items)}${plBtns(o.items)}${orBtns(o.items)}${isCustom(o)?`<button class="btn g" data-a="oeOpen" data-id="${id}" style="margin-top:8px">✏️ تعديل التفاصيل والسعر</button>`:""}</section>
   <section class="osec"><h3>🧾 الوصل</h3><div class="ogrid"><button class="btn g" data-a="rcpt" data-id="${id}">🖨️ طباعة الوصل</button>${pdfBtns(o)}</div></section>
   <section class="osec"><h3>📝 ملاحظة إلك</h3><textarea data-in="${id}" rows="2" placeholder="تشوفها انت بس">${esc(o.internal||"")}</textarea><button class="btn g" data-a="saveNote" data-id="${id}" style="justify-self:start">حفظ الملاحظة</button></section>
   <details class="osec"><summary>⚙️ خيارات ثانية</summary>
@@ -255,6 +265,7 @@ function productForm(p){
   <div class="row3"><label>السعر (د.ع)<input id="e_price" type="number" min="0" step="250" value="${+p.price||0}"></label><label>السعر قبل الخصم (اختياري)<input id="e_old" type="number" min="0" step="250" value="${+p.oldPrice||""}"></label><label>القسم<select id="e_cat">${D.cats.map(c=>`<option${c===p.cat?" selected":""}>${esc(c)}</option>`).join("")}<option value="__new">+ قسم جديد…</option></select></label></div>
   <div class="row3" id="e_newcat" hidden style="align-items:end"><label>اسم القسم الجديد<input id="e_newcat_ar" placeholder="مثلاً: توزيعات ومناسبات"></label><label>الاسم بالإنكليزي (اختياري)<input id="e_newcat_en" dir="ltr" placeholder="e.g. Giveaways"></label><p class="note" style="margin:0">القسم ينضاف للمتجر وياه المنتج لما تضغط «تم» وبعدين «حفظ ونشر».</p></div>
   ${p.special==="cuneiform"?`<div class="row3"><label>سعر لوحة الباب / الجدارية (د.ع)<input id="e_lpP" type="number" min="0" step="250" value="${+(p.layoutPrices||{}).Plaque||0}"></label><label>سعر حامل المكتب (د.ع)<input id="e_lpD" type="number" min="0" step="250" value="${+(p.layoutPrices||{})["Desk stand"]||0}"></label><p class="note" style="margin:0;align-self:center">سعر ثابت لكل شكل. إذا تخليه 0 ينحسب السعر بالوزن.</p></div><div class="row3"><label>سعر الغرام (د.ع)<input id="e_pg" type="number" min="0" step="10" value="${+p.perGram||250}"></label><label>نسبة الحشوة % (لحساب الوزن)<input id="e_inf" type="number" min="5" max="100" step="5" value="${+p.infill||15}"></label><p class="note" style="margin:0;align-self:center">سعر اللوحة = الوزن التقريبي × سعر الغرام، ويتقرب لأقرب 250 د.ع. «السعر» فوك يظهر بالمتجر كـ «يبدأ من».</p></div>`:""}
+  ${p.special==="organizer"?`<div class="row3"><label>سعر الغرام للمنظّم (د.ع)<input id="e_opg" type="number" min="0" step="5" value="${+p.perGram||70}"></label><p class="note" style="margin:0;align-self:center;grid-column:span 2">سعر المنظّم = الوزن التقريبي × سعر الغرام، مقرّب لأقرب 250 للأعلى. «السعر» فوق هو أقل سعر. الألوان المؤشرة تحت هي اللي تطلع للزبون (إذا ما أشرت شي تطلع كل الألوان).</p></div>`:""}
   <label>الوصف<textarea id="e_desc">${esc(p.desc)}</textarea></label>
   <div class="row2"><label>القياس (اختياري)<input id="e_size" value="${esc(p.size)}" placeholder="مثلاً 20 × 10 سم"></label><label>مدة التجهيز (فارغ = ${esc(S().prep||"الافتراضية")})<input id="e_prep" value="${esc(p.prep)}" placeholder="${esc(S().prep||"مثلاً 1 إلى 2 يوم")}"></label></div>
   <div><b style="display:block;margin-bottom:6px">الألوان المتوفرة <span class="note">(إذا ما اخترت شي، يكتب «الألوان حسب الصورة»)</span></b><div class="checks">${Object.keys(D.colors).map(c=>`<label class="ck"><input type="checkbox" class="e_col" value="${esc(c)}"${(p.colors||[]).includes(c)?" checked":""}><i style="background:${hex(D.colors[c])}"></i>${esc(c)}</label>`).join("")}</div></div>
@@ -317,6 +328,7 @@ function applyProd(){
    if(Object.keys(oo).length)draft.optOld=oo;else delete draft.optOld}
   draft.img=pics[0]||"img/mark.png";if(pics.length>1)draft.gallery=pics.slice();else delete draft.gallery;
   if(draft.special==="cuneiform"){draft.layoutPrices={"Plaque":Math.max(0,+$("#e_lpP").value||0),"Desk stand":Math.max(0,+$("#e_lpD").value||0)};draft.perGram=Math.max(0,+$("#e_pg").value||250);draft.infill=Math.min(100,Math.max(5,+$("#e_inf").value||15))}
+  if(draft.special==="organizer")draft.perGram=Math.max(0,+$("#e_opg").value||70);
   const i=D.products.findIndex(p=>p.id===draft.id);if(i>=0)D.products[i]=draft;else D.products.unshift(draft);
   editId=null;markDirty();renderAdmin();toast("تم. اضغط «حفظ ونشر» حتى تظهر للزبائن");
 }
@@ -470,6 +482,7 @@ function adminAction(a,t){
     toast("انزل الوصل. اسحب الملف لمحادثة الزبون أو أرفقه من 📎",6000);return}
   if(a==="czFile"){czDownload(t.dataset.code,t);return}
   if(a==="plFile"){plDownload(t.dataset.code,t);return}
+  if(a==="orFile"){orDownload(t.dataset.code,t);return}
   if(a==="czPaste"){const v=$("#czCode").value.trim();if(!v){toast("الصق سطر اللوحة من الطلب أولاً");return}czDownload(v,t);return}
   if(a==="picMain"){const [x]=pics.splice(i,1);pics.unshift(x);renderPics();return}
   if(a==="picL"){if(i<pics.length-1)[pics[i],pics[i+1]]=[pics[i+1],pics[i]];renderPics();return}
