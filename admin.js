@@ -7,10 +7,10 @@ function renderAdmin(){
   const v=$("#adminView");
   if(!D){v.innerHTML=`<div class="denied"><p>جاري التحميل…</p></div>`;return}
   if(!isOwner){v.innerHTML=`<div class="denied"><h1 style="font-size:30px">دخول صاحب المتجر</h1><p class="note">هاي الصفحة لصاحب المتجر فقط. الصق مفتاح الدخول (GitHub token) حتى تكدر تعدّل المتجر. المفتاح ينحفظ بهذا المتصفح بس.</p><form class="form" id="loginForm" style="text-align:start;margin-top:16px"><label>مفتاح الدخول<input id="tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…"></label><div class="err" id="tokErr" hidden></div><button class="btn p" type="submit">دخول</button></form><p><a class="btn g" href="#top" style="margin-top:12px">ارجع للمتجر</a></p></div>`;return}
-  const T=[["orders","الطلبات"],["codes","أكواد الخصم"],["visits","الزوار"],["notify","الإشعارات"],["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
+  const T=[["orders","الطلبات"],["money","الحسابات"],["codes","أكواد الخصم"],["visits","الزوار"],["notify","الإشعارات"],["products","المنتجات"],["cats","الأقسام والألوان"],["fees","التوصيل"],["settings","إعدادات المتجر"],["faq","الأسئلة"],["backup","نسخة احتياطية"]];
   v.innerHTML=`<div class="adm"><div class="admtop"><div><h1>لوحة إدارة المتجر</h1><p class="note" style="margin:4px 0 0">تشوفها انت بس. التعديلات تظهر للزبائن خلال دقيقة بعد «حفظ ونشر».</p></div><div class="inl"><a class="btn g" href="#top">عرض المتجر</a><button class="btn g" data-a="logout">تسجيل خروج</button></div></div>
    <div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join("")}</div><div id="tabBody"></div></div>`;
-  ({orders:tOrders,codes:tCodes,visits:tVisits,notify:tNotify,products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
+  ({orders:tOrders,money:tMoney,codes:tCodes,visits:tVisits,notify:tNotify,products:tProducts,cats:tCats,fees:tFees,settings:tSettings,faq:tFaq,backup:tBackup})[tab]();
 }
 function tProducts(){
   const b=$("#tabBody");const p=editId&&(editId==="new"?null:byId(editId));
@@ -627,3 +627,109 @@ document.addEventListener("click",e=>{const t=e.target;
   if(t.closest&&t.closest('[data-a="reloadVisits"]')){e.stopPropagation();vData[vDays]=null;vErr="";tVisits();loadVisits(true)}},true);
 (()=>{if(document.getElementById("o2css"))return;const st=document.createElement("style");st.id="o2css";
 st.textContent=`.oedit2 .osec{padding:12px}.o2list{display:grid;gap:10px}.o2it{border:1px dashed var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;background:var(--soft,rgba(0,0,0,.02))}.o2h{display:flex;justify-content:space-between;align-items:center}.oedit2 select[data-o2add]{flex:1;min-width:0;height:44px}.oedit2 input[disabled]{opacity:.8;font-weight:600}`;document.head.appendChild(st)})();
+/* ===== Accounts (الحسابات): sales, delivery, discounts and key numbers — computed from the orders sheet =====
+   courier rates are kept on this device only (data.json is public). */
+const ACK="sb3d-acc";let acc={};try{acc=JSON.parse(localStorage.getItem(ACK)||"{}")}catch(x){}
+const accSave=()=>{try{localStorage.setItem(ACK,JSON.stringify(acc))}catch(x){}};
+let mPer="month",mBasis="sold",mSet=false;
+const M_SOLD=["مؤكد","قيد الطباعة","تم الشحن","تم التسليم"];
+/* order date → Date (sheet dates may come as ISO, "yyyy-mm-dd hh:mm" or "dd/mm/yyyy, hh:mm") */
+function oDate(o){if(o._dt!==undefined)return o._dt;let s=String(o.date||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),d=null,m;
+  if((m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T,]+(\d{1,2}):(\d{2}))?/)))d=new Date(+m[1],m[2]-1,+m[3],+(m[4]||12),+(m[5]||0));
+  else if((m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})(?:[ ,]+(\d{1,2}):(\d{2})\s*(AM|PM|ص|م)?)?/i))){let h=+(m[4]||12);if(/PM|م/i.test(m[6]||"")&&h<12)h+=12;if(/AM|ص/i.test(m[6]||"")&&h===12)h=0;d=new Date(+m[3]<100?2000+ +m[3]:+m[3],m[2]-1,+m[1],h,+(m[5]||0))}
+  else if(s&&!isNaN(Date.parse(s)))d=new Date(s);
+  if(d&&isNaN(d))d=null;return o._dt=d}
+function mRange(){const n=new Date(),y=n.getFullYear(),mo=n.getMonth(),day=new Date(y,mo,n.getDate());
+  return ({today:[day,null,"اليوم"],week:[new Date(day-6*864e5),null,"آخر 7 أيام"],month:[new Date(y,mo,1),null,"هذا الشهر"],last:[new Date(y,mo-1,1),new Date(y,mo,1),"الشهر الماضي"],d90:[new Date(day-89*864e5),null,"آخر 3 أشهر"],year:[new Date(y,0,1),null,"هذه السنة"],all:[null,null,"من البداية"]})[mPer]}
+function mPrev(){const [a,b]=mRange();if(!a||mPer==="all")return null;const end=a,len=(b||new Date())-a;
+  if(mPer==="month"||mPer==="last"){const s=new Date(a.getFullYear(),a.getMonth()-1,1);return [s,mPer==="month"?new Date(s.getFullYear(),s.getMonth(),new Date().getDate()+1):end]}
+  return [new Date(a-len),end]}
+const inR=(o,a,b)=>{const d=oDate(o);if(!a&&!b)return true;return !!d&&(!a||d>=a)&&(!b||d<b)};
+const isBg=g=>/بغداد/.test(g||"");
+/* what the courier takes for this order: owner's own rates if set, otherwise the delivery fee (or the normal fee when delivery was free) */
+function courier(o){const cb=+acc.bg||0,cg=+acc.gov||0;if(cb||cg){const v=isBg(o.gov)?cb:cg;if(v)return v}
+  const f=dig(o.fee);return f||(+D.fees[o.gov]||0)}
+function mCalc(list){const r={n:0,sub:0,fee:0,disc:0,tot:0,cour:0,items:0,custom:0,prods:{},govs:{},cust:{}};
+  list.forEach(o=>{const p=o2Parse(o),sub=dig(o.sub)||Math.max(0,oTot(o)-p.fee+p.disc),tot=oTot(o);
+    r.n++;r.sub+=sub;r.fee+=p.fee;r.disc+=p.disc;r.tot+=tot;r.cour+=courier(o);if(isCustom(o))r.custom++;
+    p.items.forEach(it=>{const k=it.name.replace(/\s*\[[^\]]*\]\s*/g," ").trim()||"بدون اسم";const x=r.prods[k]||(r.prods[k]={q:0,v:0});x.q+=it.qty;x.v+=it.line;r.items+=it.qty});
+    if(isCustom(o)&&!p.items.length){const x=r.prods["تصميم خاص"]||(r.prods["تصميم خاص"]={q:0,v:0});x.q+=+o.qty||1;x.v+=sub}
+    const g=o.gov||"غير محدد",gx=r.govs[g]||(r.govs[g]={n:0,v:0});gx.n++;gx.v+=tot;
+    const ph=waNum(o.phone)||o.name,c=r.cust[ph]||(r.cust[ph]={name:o.name,n:0,v:0});c.n++;c.v+=tot});
+  r.net=r.tot-r.cour;r.goods=r.sub-r.disc;r.avg=r.n?Math.round(r.tot/r.n):0;return r}
+function mDelta(now,prev){if(prev==null)return "";if(!prev)return now?`<small class="mup">جديد</small>`:"";const p=Math.round((now-prev)/prev*100);
+  return p?`<small class="${p>0?"mup":"mdn"}">${p>0?"▲":"▼"} ${Math.abs(p)}%</small>`:`<small class="note">= نفس الفترة السابقة</small>`}
+function tMoney(){const b=$("#tabBody");if(!b)return;
+  if(!orders){b.innerHTML=`<div class="empty">${ordErr?esc(ordErr)+` <br><button class="btn g" data-m="reload" style="margin-top:10px">حاول مرة ثانية</button>`:"جاري تحميل الطلبات…"}</div>`;if(!ordErr)loadOrders().then(()=>{if(tab==="money")tMoney()});return}
+  const [a,bb,lbl]=mRange(),pv=mPrev(),basis=mBasis==="done"?["تم التسليم"]:M_SOLD;
+  const inP=orders.filter(o=>inR(o,a,bb)),sold=inP.filter(o=>basis.includes(o.status)),R=mCalc(sold);
+  const P=pv?mCalc(orders.filter(o=>basis.includes(o.status)&&inR(o,pv[0],pv[1]))):null;
+  const cnt=s=>inP.filter(o=>s.includes(o.status));
+  const done=mCalc(cnt(["تم التسليم"])),road=mCalc(cnt(["مؤكد","قيد الطباعة","تم الشحن"])),fresh=cnt(["جديد"]),canc=cnt(["ملغي"]);
+  const noDate=orders.filter(o=>!oDate(o)).length;
+  /* returning customers: had an order before this one (any time) */
+  const firstOf={};orders.filter(o=>M_SOLD.includes(o.status)).forEach(o=>{const k=waNum(o.phone)||o.name,d=oDate(o)||new Date(0);if(!firstOf[k]||d<firstOf[k])firstOf[k]=d});
+  let ret=0,nw=0;Object.keys(R.cust).forEach(k=>{const f=firstOf[k];if(f&&a&&f<a)ret++;else if(sold.filter(o=>(waNum(o.phone)||o.name)===k).length>1)ret++;else nw++});
+  /* chart: per day for short ranges, per month for long */
+  const ds=sold.map(oDate).filter(Boolean),start=a||(ds.length?new Date(Math.min(...ds)):new Date()),end=bb?new Date(bb-1):new Date();
+  const byMonth=(end-start)/864e5>45,bins=[];
+  if(byMonth){for(let d=new Date(start.getFullYear(),start.getMonth(),1);d<=end;d=new Date(d.getFullYear(),d.getMonth()+1,1))bins.push({k:d.getFullYear()+"-"+(d.getMonth()+1),l:(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2),v:0,n:0})}
+  else{for(let d=new Date(start.getFullYear(),start.getMonth(),start.getDate());d<=end;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))bins.push({k:d.toDateString(),l:d.getDate()+"/"+(d.getMonth()+1),v:0,n:0})}
+  sold.forEach(o=>{const d=oDate(o);if(!d)return;const k=byMonth?d.getFullYear()+"-"+(d.getMonth()+1):new Date(d.getFullYear(),d.getMonth(),d.getDate()).toDateString(),x=bins.find(z=>z.k===k);if(x){x.v+=oTot(o);x.n++}});
+  const wd=[0,0,0,0,0,0,0];sold.forEach(o=>{const d=oDate(o);if(d)wd[d.getDay()]+=oTot(o)});
+  const prods=Object.entries(R.prods).sort((x,y)=>y[1].v-x[1].v||y[1].q-x[1].q),govs=Object.entries(R.govs).sort((x,y)=>y[1].v-x[1].v),cust=Object.values(R.cust).sort((x,y)=>y.v-x.v).slice(0,10);
+  const allN=inP.length,cRate=allN?Math.round(canc.length/allN*100):0,delProfit=R.fee-R.cour;
+  const chips=`<div class="inl" style="margin-bottom:10px">${[["today","اليوم"],["week","7 أيام"],["month","هذا الشهر"],["last","الشهر الماضي"],["d90","3 أشهر"],["year","السنة"],["all","الكل"]].map(([k,l])=>`<button class="chip" data-mper="${k}" aria-pressed="${k===mPer}">${l}</button>`).join("")}<button class="btn g" data-m="reload" style="height:42px" aria-label="تحديث">↻</button></div>
+   <div class="inl" style="margin-bottom:14px"><span class="note">تنحسب:</span><button class="chip" data-mbasis="sold" aria-pressed="${mBasis==="sold"}">كل الطلبات المؤكدة</button><button class="chip" data-mbasis="done" aria-pressed="${mBasis==="done"}">الواصلة للزبون بس</button></div>`;
+  const kpi=(v,l,d)=>`<div><b>${v}</b><span>${l}</span>${d||""}</div>`;
+  b.innerHTML=chips+`
+  <div class="ed mhero"><span class="note">${esc(lbl)} · ${nf(R.n)} طلب ${mBasis==="done"?"واصل":"مؤكد"}</span>
+   <div class="mbig">${money(R.tot)}</div><span>مجموع اللي دفعوه الزبائن ${mDelta(R.tot,P&&P.tot)}</span>
+   <div class="mflow">
+    <div><span>💰 مبيعات المنتجات</span><b>${money(R.sub)}</b></div>
+    ${R.disc?`<div><span>🏷️ خصومات</span><b class="mdn">− ${money(R.disc)}</b></div>`:""}
+    <div><span>🚚 توصيل استلمته من الزبائن</span><b>+ ${money(R.fee)}</b></div>
+    <div><span>🛵 دفعته للمندوب</span><b class="mdn">− ${money(R.cour)}</b></div>
+    <div class="mnet"><span>✅ الصافي إلك</span><b>${money(R.net)}</b></div>
+   </div>
+   ${delProfit<0?`<p class="note" style="margin:8px 0 0">التوصيل كلّفك ${money(-delProfit)} من جيبك (طلبات بتوصيل مجاني أو أجرة أقل من المندوب).</p>`:delProfit>0?`<p class="note" style="margin:8px 0 0">ربحت ${money(delProfit)} من فرق أجرة التوصيل.</p>`:""}</div>
+  <div class="vkpi mk" style="margin-top:12px">
+   ${kpi(nf(R.n),"عدد الطلبات",mDelta(R.n,P&&P.n))}
+   ${kpi(money(R.avg),"متوسط الطلب",mDelta(R.avg,P&&P.avg))}
+   ${kpi(nf(R.items),"قطعة مبيوعة")}
+   ${kpi(nf(Object.keys(R.cust).length),"زبون",`<small class="note">${nf(nw)} جديد · ${nf(ret)} راجع</small>`)}
+  </div>
+  <div class="vkpi mk" style="margin-top:10px">
+   ${kpi(money(done.tot),"وصلت واستلمت فلوسها",`<small class="note">${nf(done.n)} طلب</small>`)}
+   ${kpi(money(road.tot),"فلوس بعدها بالطريق",`<small class="note">${nf(road.n)} طلب (مؤكد/طباعة/شحن)</small>`)}
+   ${kpi(nf(fresh.length),"طلب جديد ما متأكد",fresh.length?`<small class="note">${money(fresh.reduce((s,o)=>s+oTot(o),0))}</small>`:"")}
+   ${kpi(cRate+"%","نسبة الإلغاء",`<small class="note">${nf(canc.length)} ملغي من ${nf(allN)}</small>`)}
+  </div>
+  ${bins.length>1?`<div class="ed vchart" style="margin-top:12px"><h3>المبيعات ${byMonth?"كل شهر":"كل يوم"}</h3>${vBars(bins.map(x=>x.v),i=>bins[i].l,(i,v)=>bins[i].l+" — "+money(v)+" · "+nf(bins[i].n)+" طلب",Math.max(1,Math.ceil(bins.length/8)),1)}</div>`:""}
+  <div class="ed"><h3 style="font-size:17px">🏆 أكثر المنتجات بيعاً</h3>${vList(prods.slice(0,10).map(([k,x])=>[k,x.v,`د.ع · ${nf(x.q)} قطعة`]))}
+   ${prods.length>10?`<details><summary class="note" style="cursor:pointer">كل المنتجات (${nf(prods.length)})</summary>${vList(prods.slice(10).map(([k,x])=>[k,x.v,`د.ع · ${nf(x.q)} قطعة`]))}</details>`:""}
+   <p class="note" style="margin:0">الأرقام بالدينار قبل الخصم والتوصيل.${R.custom?` منها ${nf(R.custom)} طلب تصميم خاص.`:""}</p></div>
+  <div class="ed"><h3 style="font-size:17px">📍 المبيعات حسب المحافظة</h3>${vList(govs.map(([k,x])=>[k,x.v,`د.ع · ${nf(x.n)} طلب`]))}</div>
+  ${sold.some(oDate)&&mPer!=="today"?`<div class="ed vchart"><h3>أي يوم تبيع بيه أكثر</h3>${vBars([6,0,1,2,3,4,5].map(i=>wd[i]),i=>WD[[6,0,1,2,3,4,5][i]].replace("ال",""),(i,v)=>WD[[6,0,1,2,3,4,5][i]]+" — "+money(v),1,1)}</div>`:""}
+  <div class="ed"><h3 style="font-size:17px">⭐ أحسن الزبائن</h3>${cust.length?`<div class="vlist">${cust.map(c=>`<div class="vrow"><span>${esc(c.name||"بدون اسم")}</span><b>${money(c.v)} <small>· ${nf(c.n)} طلب</small></b></div>`).join("")}</div>`:`<p class="note" style="margin:0">ماكو بيانات بعد</p>`}</div>
+  <details class="ed" ${mSet?"open":""}><summary style="cursor:pointer;font-weight:600">🛵 أجرة المندوب (شكد تدفع إنت)</summary>
+   <p class="note" style="margin:8px 0">إذا ما كتبت شي، تنحسب أجرة المندوب نفس أجرة التوصيل اللي دفعها الزبون، وبالطلبات المجانية نفس سعر توصيل المحافظة. تنحفظ بهذا الجهاز بس.</p>
+   <div class="row3"><label>بغداد<input id="m_bg" type="number" min="0" step="250" value="${+acc.bg||""}" placeholder="مثلاً 4000"></label><label>باقي المحافظات<input id="m_gov" type="number" min="0" step="250" value="${+acc.gov||""}" placeholder="مثلاً 5000"></label><div style="align-self:end"><button class="btn p" data-m="saveCour">حفظ</button></div></div></details>
+  <div class="inl" style="margin-top:6px"><button class="btn g" data-m="csv">⬇ تنزيل كشف ${esc(lbl)} (Excel)</button></div>
+  ${noDate?`<p class="note">${nf(noDate)} طلب بدون تاريخ واضح، تنحسب بس بـ «الكل».</p>`:""}`;
+}
+function mCsv(){const [a,bb,lbl]=mRange(),basis=mBasis==="done"?["تم التسليم"]:M_SOLD,list=orders.filter(o=>inR(o,a,bb)&&basis.includes(o.status));
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`,rows=[["رقم الطلب","التاريخ","الحالة","الزبون","الهاتف","المحافظة","المنتجات","مبلغ المنتجات","الخصم","التوصيل من الزبون","الإجمالي","أجرة المندوب","الصافي"]];
+  list.forEach(o=>{const p=o2Parse(o),sub=dig(o.sub)||Math.max(0,oTot(o)-p.fee+p.disc);rows.push([o.id,o.date,o.status,o.name,o.phone,o.gov,String(o.items||"").replace(/\n/g," | "),sub,p.disc,p.fee,oTot(o),courier(o),oTot(o)-courier(o)])});
+  const R=mCalc(list);rows.push([]);rows.push(["المجموع","","","","","","",R.sub,R.disc,R.fee,R.tot,R.cour,R.net]);
+  const blob=new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(blob),l=document.createElement("a");
+  l.href=u;l.download="sindbad3d-حسابات-"+lbl.replace(/\s+/g,"-")+".csv";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest||tab!=="money")return;
+  const p=t.closest("[data-mper]");if(p){mPer=p.dataset.mper;tMoney();return}
+  const s=t.closest("[data-mbasis]");if(s){mBasis=s.dataset.mbasis;tMoney();return}
+  const m=t.closest("[data-m]");if(!m)return;const k=m.dataset.m;
+  if(k==="reload"){orders=null;ordErr="";tMoney()}
+  if(k==="saveCour"){acc.bg=Math.max(0,+$("#m_bg").value||0);acc.gov=Math.max(0,+$("#m_gov").value||0);accSave();mSet=true;tMoney();toast("انحفظت أجرة المندوب ✓")}
+  if(k==="csv")mCsv()},true);
+(()=>{if(document.getElementById("mcss"))return;const st=document.createElement("style");st.id="mcss";
+st.textContent=`.mhero{display:grid;gap:4px}.mbig{font:700 38px/1.15 "Readex Pro",sans-serif;color:var(--ink)}.mflow{display:grid;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.mflow div{display:flex;justify-content:space-between;gap:10px;font-size:15px}.mflow b{font-weight:700;white-space:nowrap}.mflow .mnet{border-top:1px dashed var(--line);padding-top:8px;font-size:17px}.mflow .mnet b{color:#16803c;font-size:20px}.mup{color:#16803c;font-weight:600}.mdn{color:#c0283b}.mk small{display:block;font-size:12px;margin-top:2px}.mk b{font-size:22px}@media(max-width:620px){.mbig{font-size:30px}.mk b{font-size:18px}}`;document.head.appendChild(st)})();
