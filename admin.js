@@ -111,6 +111,70 @@ function oeSave(id,btn){const box=document.querySelector(`[data-oe="${CSS.escape
       oEdit=null;oOpen=id;tOrders();toast("انحفظ الطلب ✓ — هسه دوس «راسل الزبون» حتى يوصله السعر",5000)}
     else bad(r.error==="unknown"?"خادم الطلبات يحتاج تحديث صغير حتى يقبل التعديل (الخطوات بالمحادثة ويه Claude).":r.error==="auth"?"المفتاح ما عنده صلاحية":r.error==="invalid"?"تأكد من الاسم ورقم الهاتف":"ما انحفظ، حاول مرة ثانية")})
    .catch(()=>{btn.disabled=false;btn.textContent="حفظ الطلب";bad("ما كدرت أوصل لخادم الطلبات")})}
+/* ===== Edit any store order: customer, items (qty / price / details), delivery, discount ===== */
+function o2Parse(o){const items=[],att=[];
+  String(o.items||"").split("\n").forEach(raw=>{const l=raw.trim();if(!l)return;if(l.startsWith("📎")){att.push(l);return}
+    const m=l.match(/^[•\-*·]\s*(.+?)\s*[×x]\s*(\d+)(.*)$/);
+    if(m){let rest=m[3]||"",line=0;const pm=rest.match(/=\s*([\d,٬.٠-٩]+)\s*(?:د\.?\s*ع\.?|IQD)?\s*$/);
+      if(pm){line=dig(pm[1]);rest=rest.slice(0,pm.index)}
+      rest=rest.trim();items.push({name:m[1].trim(),qty:+m[2]||1,price:0,line,inl:!!rest,det:rest?[rest]:[]})}
+    else if(items.length)items[items.length-1].det.push(l);
+    else items.push({name:l.replace(/^[•\-*·]\s*/,""),qty:1,price:0,line:0,inl:false,det:[]})});
+  const sub=dig(o.sub);if(items.length===1&&!items[0].line)items[0].line=sub;
+  items.forEach(it=>{it.price=it.qty?Math.round(it.line/it.qty):0;it.det=it.det.join("\n")});
+  const fee=dig(o.fee),disc=Math.max(0,sub+fee-oTot(o));
+  return {items,att,fee,disc,name:o.name||"",phone:o.phone||"",gov:D.fees[o.gov]!=null?o.gov:(o.gov||Object.keys(D.fees)[0]),addr:o.addr||""}}
+function o2Item(it,i){return `<div class="o2it" data-i="${i}" data-inl="${it.inl?1:""}">
+   <div class="o2h"><b>قطعة ${i+1}</b><button class="btn g" data-a="o2Del" style="color:#c0283b;height:34px;padding:0 12px">حذف</button></div>
+   <label>اسم المنتج<input data-g="name" value="${esc(it.name)}" maxlength="160"></label>
+   <div class="row3"><label>الكمية<input data-g="qty" type="number" min="1" step="1" value="${it.qty}"></label><label>سعر القطعة (د.ع)<input data-g="price" type="number" min="0" step="250" value="${it.price||""}"></label><label>المجموع<input data-g="sum" value="${money(it.price*it.qty)}" disabled></label></div>
+   <label>التفاصيل (لون، حجم، اسم…)<textarea data-g="det" rows="2" maxlength="1000">${esc(it.det)}</textarea></label></div>`}
+function o2Form(o){const e=o2Parse(o),id=esc(o.id);
+  return `<div class="oedit2 ed" data-o2="${id}" style="margin:0"><h3 style="margin:0;font-size:18px">✏️ تعديل الطلب</h3>
+   <section class="osec" style="margin:0"><h3>👤 الزبون</h3>
+    <div class="row3"><label>الاسم<input data-f="name" value="${esc(e.name)}" maxlength="80"></label><label>الهاتف<input data-f="phone" value="${esc(e.phone)}" dir="ltr" inputmode="tel"></label><label>المحافظة<select data-f="gov">${[...new Set([e.gov,...Object.keys(D.fees)])].map(g=>`<option${g===e.gov?" selected":""}>${esc(g)}</option>`).join("")}</select></label></div>
+    <label>العنوان<input data-f="addr" value="${esc(e.addr)}" maxlength="200"></label></section>
+   <section class="osec" style="margin:0"><h3>📦 القطع</h3><div class="o2list">${e.items.map(o2Item).join("")}</div>
+    <div class="inl"><select data-o2add aria-label="إضافة منتج"><option value="">+ ضيف منتج من المتجر…</option>${D.products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)}</option>`).join("")}</select><button class="btn g" data-a="o2Add">+ قطعة فارغة</button></div>
+    ${e.att.length?`<p class="note" style="margin:0">📎 الصور المرفقة تبقى ويه الطلب.</p>`:""}</section>
+   <div class="row3"><label>التوصيل (د.ع)<input data-f="fee" type="number" min="0" step="250" value="${e.fee}"></label><label>الخصم (د.ع)<input data-f="disc" type="number" min="0" step="250" value="${e.disc||0}"></label></div>
+   <div class="ototal" data-o2tot></div>
+   <div class="err" data-o2err hidden></div>
+   <div class="inl"><button class="btn p" data-a="o2Save" data-id="${id}">حفظ التعديل</button><button class="btn g" data-a="oeCancel">إلغاء</button></div>
+   <p class="note" style="margin:0">بعد الحفظ دوس «راسل الزبون» إذا تريد يوصله الطلب المعدّل.</p></div>`}
+function o2Read(box){const g=k=>box.querySelector(`[data-f="${k}"]`).value;
+  const items=[...box.querySelectorAll(".o2it")].map(r=>{const v=k=>r.querySelector(`[data-g="${k}"]`).value;
+    return {name:v("name").trim(),qty:Math.max(1,Math.round(+v("qty")||1)),price:Math.max(0,Math.round(+v("price")||0)),det:v("det").trim(),inl:!!r.dataset.inl}});
+  const sub=items.reduce((a,x)=>a+x.price*x.qty,0),fee=Math.max(0,Math.round(+g("fee")||0)),disc=Math.min(sub+fee,Math.max(0,Math.round(+g("disc")||0)));
+  return {items,sub,fee,disc,total:sub+fee-disc,name:g("name").trim(),phone:g("phone").trim(),gov:g("gov"),addr:g("addr").trim()}}
+function o2Calc(box){const e=o2Read(box);
+  box.querySelectorAll(".o2it").forEach((r,i)=>{const it=e.items[i];r.querySelector('[data-g="sum"]').value=money(it.price*it.qty);r.querySelector(".o2h b").textContent="قطعة "+(i+1)});
+  box.querySelector("[data-o2tot]").innerHTML=`المجموع ${money(e.sub)} + التوصيل ${e.fee?money(e.fee):"مجاني"}${e.disc?" − الخصم "+money(e.disc):""} = <b>الإجمالي ${money(e.total)}</b>`}
+function o2Text(e,att){const f=n=>n.toLocaleString("en");
+  return e.items.map(it=>{const d=it.det?it.det.split("\n").map(s=>s.trim()).filter(Boolean):[],first=it.inl&&d.length?" "+d.shift():"";
+    return [`• ${it.name} ×${it.qty}${first} = ${f(it.price*it.qty)} د.ع`,...d].join("\n")}).concat(att).join("\n")}
+function o2Save(id,btn){const box=document.querySelector(`[data-o2="${CSS.escape(id)}"]`),o=orders.find(x=>x.id===id);if(!box||!o)return;
+  const e=o2Read(box),er=box.querySelector("[data-o2err]"),bad=m=>{er.textContent=m;er.hidden=false;er.scrollIntoView({block:"center"})};er.hidden=true;
+  if(!e.name)return bad("اكتب اسم الزبون");
+  if(!/^[0-9+\s-]{8,20}$/.test(e.phone))return bad("رقم الهاتف مو صحيح");
+  if(!e.items.length)return bad("لازم يبقى بالطلب قطعة وحدة على الأقل");
+  const nb=e.items.findIndex(x=>!x.name);if(nb>=0)return bad("اكتب اسم القطعة "+(nb+1));
+  const items=o2Text(e,o2Parse(o).att),f=n=>n.toLocaleString("en");
+  const ch={name:e.name,phone:e.phone,gov:e.gov,addr:e.addr,items,sub:e.sub,fee:e.fee,disc:e.disc,total:e.total};
+  btn.disabled=true;btn.textContent="جاري الحفظ…";
+  api({action:"edit",token,id,order:ch}).then(r=>{btn.disabled=false;btn.textContent="حفظ التعديل";
+    if(r.ok){Object.assign(o,{name:e.name,phone:e.phone,gov:e.gov,addr:e.addr,items,sub:f(e.sub),fee:f(e.fee),total:f(e.total)});delete pdfs[id];
+      oEdit=null;oOpen=id;tOrders();toast("انحفظ التعديل ✓",4000)}
+    else bad(r.error==="unknown"?"خادم الطلبات بعده ما يقبل تعديل هذا النوع من الطلبات.":r.error==="auth"?"المفتاح ما عنده صلاحية":r.error==="invalid"?"تأكد من الاسم ورقم الهاتف":"ما انحفظ، حاول مرة ثانية ("+esc(r.error||"")+")")})
+   .catch(()=>{btn.disabled=false;btn.textContent="حفظ التعديل";bad("ما كدرت أوصل لخادم الطلبات")})}
+document.addEventListener("input",ev=>{const t=ev.target,box=t.closest&&t.closest(".oedit2");if(!box)return;
+  if(t.dataset.f==="fee")box.dataset.feeSet="1";
+  if(t.dataset.f==="gov"&&!box.dataset.feeSet){const e=o2Read(box);box.querySelector('[data-f="fee"]').value=oeFee(e.gov,e.sub)}
+  o2Calc(box)});
+document.addEventListener("change",ev=>{const t=ev.target;if(!t.matches||!t.matches("[data-o2add]")||!t.value)return;
+  const box=t.closest(".oedit2"),p=byId(t.value);t.value="";if(!box||!p)return;
+  const L=box.querySelector(".o2list");L.insertAdjacentHTML("beforeend",o2Item({name:p.name+(p.code?" ["+p.code+"]":""),qty:1,price:+p.price||0,det:"",inl:false},L.children.length));o2Calc(box);
+  L.lastElementChild.scrollIntoView({block:"center"})});
 /* ===== Orders: simple list → tap an order → one big "next step" button ===== */
 let oOpen=null,oTab="new",oListY=0;
 const OTABS=[["new","جديدة",["جديد"]],["work","بالشغل",["مؤكد","قيد الطباعة"]],["road","بالطريق",["تم الشحن"]],["done","خلصت",["تم التسليم","ملغي"]],["all","الكل",STAT]];
@@ -145,13 +209,13 @@ function oDetail(o){const n=oNext(o),id=esc(o.id);
   return `<div class="odet">
   <div class="otop"><button class="btn g oback" data-a="oBack">→ رجوع للطلبات</button><span><b dir="ltr">${id}</b> ${stPill(o.status)}</span></div>
   ${n?`<div class="obig"><button class="btn onext big" data-a="oNext" data-id="${id}">${n.label}</button><small>${n.hint}</small></div>`:`<div class="obig"><small>${o.status==="ملغي"?"هذا الطلب ملغي.":"هذا الطلب خلص ووصل للزبون 🎉"}</small></div>`}
-  ${oEdit===o.id?oeForm(o):`
+  ${oEdit===o.id?(isCustom(o)?oeForm(o):o2Form(o)):`
   <section class="osec"><h3>👤 الزبون</h3><b style="font-size:18px">${esc(o.name)}</b>
    ${o.gov?`<div>${esc(o.gov)} - ${esc(o.addr)}</div>`:""}${o.note?`<p class="note" style="margin:0">ملاحظة الزبون: ${esc(o.note)}</p>`:""}
    <div class="ogrid"><a class="btn g" href="tel:${esc(o.phone)}" dir="ltr">📞 ${esc(o.phone)}</a><a class="btn g" href="https://wa.me/${waNum(o.phone)}" target="_blank" rel="noopener">💬 محادثة واتساب</a></div></section>
   <section class="osec"><h3>📦 الطلب</h3><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>
    ${oTot(o)?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:""}
-   ${czBtns(o.items)}${plBtns(o.items)}${orBtns(o.items)}${isCustom(o)?`<button class="btn g" data-a="oeOpen" data-id="${id}" style="margin-top:8px">✏️ تعديل التفاصيل والسعر</button>`:""}</section>
+   ${czBtns(o.items)}${plBtns(o.items)}${orBtns(o.items)}<button class="btn g" data-a="oeOpen" data-id="${id}" style="margin-top:8px">✏️ ${isCustom(o)?"تعديل التفاصيل والسعر":"تعديل الطلب"}</button></section>
   <section class="osec"><h3>🧾 الوصل</h3><div class="ogrid"><button class="btn g" data-a="rcpt" data-id="${id}">🖨️ طباعة الوصل</button>${pdfBtns(o)}</div></section>
   <section class="osec"><h3>📝 ملاحظة إلك</h3><textarea data-in="${id}" rows="2" placeholder="تشوفها انت بس">${esc(o.internal||"")}</textarea><button class="btn g" data-a="saveNote" data-id="${id}" style="justify-self:start">حفظ الملاحظة</button></section>
   <details class="osec"><summary>⚙️ خيارات ثانية</summary>
@@ -460,7 +524,10 @@ function adminAction(a,t){
     window.open("https://wa.me/"+num+"?text="+encodeURIComponent(waFill(waTpl(st),o)),"_blank","noopener");
     waMark(id,st);if(waAsk===id)waAsk=null;tOrders();return}
   if(a==="waReset"){const st=t.dataset.st;if(S().waTpl)delete S().waTpl[st];markDirty();tNotify();return}
-  if(a==="oeOpen"){oEdit=id;tOrders();document.querySelector(`[data-oe="${CSS.escape(id)}"]`)?.scrollIntoView({block:"center"});return}
+  if(a==="oeOpen"){oEdit=id;tOrders();document.querySelector(`[data-oe="${CSS.escape(id)}"],[data-o2="${CSS.escape(id)}"]`)?.scrollIntoView({block:"start"});const b2=document.querySelector(`[data-o2="${CSS.escape(id)}"]`);if(b2)o2Calc(b2);return}
+  if(a==="o2Save"){o2Save(id,t);return}
+  if(a==="o2Del"){const box=t.closest(".oedit2");t.closest(".o2it").remove();o2Calc(box);return}
+  if(a==="o2Add"){const box=t.closest(".oedit2"),L=box.querySelector(".o2list");L.insertAdjacentHTML("beforeend",o2Item({name:"",qty:1,price:0,det:"",inl:false},L.children.length));o2Calc(box);L.lastElementChild.querySelector("input").focus();return}
   if(a==="oeCancel"){oEdit=null;tOrders();return}
   if(a==="oeSave"){oeSave(id,t);return}
   if(a==="rcpt"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;
@@ -558,3 +625,5 @@ document.addEventListener("click",e=>{const t=e.target;
   const bar=t.closest&&t.closest("[data-vtip]");if(bar){const c=bar.closest(".vchart");c.querySelectorAll("[aria-pressed]").forEach(x=>x.removeAttribute("aria-pressed"));bar.setAttribute("aria-pressed","true");c.querySelector(".vcap").textContent=bar.dataset.vtip;return}
   const ch=t.closest&&t.closest("[data-vdays]");if(ch){vDays=+ch.dataset.vdays;vErr="";tVisits();return}
   if(t.closest&&t.closest('[data-a="reloadVisits"]')){e.stopPropagation();vData[vDays]=null;vErr="";tVisits();loadVisits(true)}},true);
+(()=>{if(document.getElementById("o2css"))return;const st=document.createElement("style");st.id="o2css";
+st.textContent=`.oedit2 .osec{padding:12px}.o2list{display:grid;gap:10px}.o2it{border:1px dashed var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;background:var(--soft,rgba(0,0,0,.02))}.o2h{display:flex;justify-content:space-between;align-items:center}.oedit2 select[data-o2add]{flex:1;min-width:0;height:44px}.oedit2 input[disabled]{opacity:.8;font-weight:600}`;document.head.appendChild(st)})();
