@@ -3278,8 +3278,8 @@
   {
    "added": 1797166462858,
    "cat": "الساعات",
-   "catImg": "img/cat/creeper-clock.jpg",
-   "catSrc": "img/creeper-clock-1.jpg",
+   "catImg": "img/cat/creeper-clock-v2.jpg",
+   "catSrc": "img/creeper-clock-v2-1.jpg",
    "code": "SB-098",
    "colors": [],
    "customLabel": "",
@@ -3288,13 +3288,13 @@
    "desc_en": "A round Minecraft-style wall clock with the Creeper face in black and green, raised white pixel-font numbers 12, 3, 6 and 9 and tick marks for the other hours. Black hour and minute hands and a red second hand, with a silent clock mechanism.\n\nPrinted in PLA in three colours as one piece, and comes in the same colours as the photos.\n\n📏 Size: 25 cm diameter, 5 mm thick",
    "featured": true,
    "gallery": [
-    "img/creeper-clock-1.jpg",
-    "img/creeper-clock-2.jpg",
-    "img/creeper-clock-3.jpg"
+    "img/creeper-clock-v2-1.jpg",
+    "img/creeper-clock-v2-2.jpg",
+    "img/creeper-clock-v2-3.jpg"
    ],
    "hidden": false,
    "id": "creeper-clock",
-   "img": "img/creeper-clock-1.jpg",
+   "img": "img/creeper-clock-v2-1.jpg",
    "inStock": true,
    "name": "ساعة حائط كريبر ماينكرافت",
    "name_en": "Minecraft Creeper Wall Clock",
