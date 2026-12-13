@@ -216,8 +216,9 @@ function oDetail(o){const n=oNext(o),id=esc(o.id);
   <section class="osec"><h3>📦 الطلب</h3><pre class="oitems">${esc(o.items).replace(/https:\/\/drive\.google\.com\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">📷 صورة</a>`)}</pre>
    ${oTot(o)?`<div class="ototal">الإجمالي: <b>${esc(o.total)} د.ع</b> <small class="note">(توصيل ${esc(o.fee)})</small></div>`:""}
    ${czBtns(o.items)}${plBtns(o.items)}${orBtns(o.items)}<button class="btn g" data-a="oeOpen" data-id="${id}" style="margin-top:8px">✏️ ${isCustom(o)?"تعديل التفاصيل والسعر":"تعديل الطلب"}</button></section>
+  ${M_SOLD.includes(o.status)?wBox(o):""}
   <section class="osec"><h3>🧾 الوصل</h3><div class="ogrid"><button class="btn g" data-a="rcpt" data-id="${id}">🖨️ طباعة الوصل</button>${pdfBtns(o)}</div></section>
-  <section class="osec"><h3>📝 ملاحظة إلك</h3><textarea data-in="${id}" rows="2" placeholder="تشوفها انت بس">${esc(o.internal||"")}</textarea><button class="btn g" data-a="saveNote" data-id="${id}" style="justify-self:start">حفظ الملاحظة</button></section>
+  <section class="osec"><h3>📝 ملاحظة إلك</h3><textarea data-in="${id}" rows="2" placeholder="تشوفها انت بس">${esc(noteOf(o))}</textarea><button class="btn g" data-a="saveNote" data-id="${id}" style="justify-self:start">حفظ الملاحظة</button></section>
   <details class="osec"><summary>⚙️ خيارات ثانية</summary>
    <label>تغيير الحالة يدوياً<select data-st="${id}">${STAT.map(s=>`<option${s===o.status?" selected":""}>${s}</option>`).join("")}</select></label>
    ${waBox(o)}
@@ -513,7 +514,7 @@ function adminAction(a,t){
     newCodes=[];tCodes();markDirty();return}
   if(a==="oCancel"){const o=orders&&orders.find(x=>x.id===id);if(!o)return;if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="متأكد؟ دوس مرة ثانية للإلغاء";return}waOpen(o,"ملغي");setStatus(o,"ملغي");return}
   if(a==="goNotify"){tab="notify";renderAdmin();return}
-  if(a==="saveNote"){const id2=t.dataset.id,v=document.querySelector(`[data-in="${CSS.escape(id2)}"]`).value;t.disabled=true;api({action:"update",token,id:id2,internal:v}).then(r=>{t.disabled=false;if(r.ok){const o=orders.find(x=>x.id===id2);if(o)o.internal=v;toast("انحفظت الملاحظة ✓")}else toast("ما انحفظت، حاول مرة ثانية")}).catch(()=>{t.disabled=false;toast("ما انحفظت، حاول مرة ثانية")});return}
+  if(a==="saveNote"){const id2=t.dataset.id,o0=orders.find(x=>x.id===id2),v=withG(document.querySelector(`[data-in="${CSS.escape(id2)}"]`).value,o0?gramsOf(o0):0);t.disabled=true;api({action:"update",token,id:id2,internal:v}).then(r=>{t.disabled=false;if(r.ok){const o=orders.find(x=>x.id===id2);if(o)o.internal=v;toast("انحفظت الملاحظة ✓")}else toast("ما انحفظت، حاول مرة ثانية")}).catch(()=>{t.disabled=false;toast("ما انحفظت، حاول مرة ثانية")});return}
   if(a==="tgSave"||a==="tgTest"||a==="tgOff"){const er=$("#tgErr");er.hidden=true;t.disabled=true;
     api(a==="tgSave"?{action:"tgSave",token,tgToken:$("#tgTok").value.trim()}:{action:a,token}).then(r=>{t.disabled=false;
       if(a==="tgSave"){if(r.ok){tgOn=true;toast("انربطت الإشعارات ✓ شوف التلكرام");tNotify()}else{er.textContent=r.error==="need_start"?`افتح البوت @${r.bot} بالتلكرام واضغط Start، وبعدها اضغط «ربط» مرة ثانية.`:"مفتاح البوت غير صحيح";er.hidden=false}}
@@ -631,7 +632,24 @@ st.textContent=`.oedit2 .osec{padding:12px}.o2list{display:grid;gap:10px}.o2it{b
    courier rates are kept on this device only (data.json is public). */
 const ACK="sb3d-acc";let acc={};try{acc=JSON.parse(localStorage.getItem(ACK)||"{}")}catch(x){}
 const accSave=()=>{try{localStorage.setItem(ACK,JSON.stringify(acc))}catch(x){}};
-let mPer="month",mBasis="sold",mSet=false;
+let mPer="month",mBasis="sold",mSet=false,mExp=false;
+/* expenses: fixed cost per order (electricity + packaging) and filament by weight. The weight of each order is kept in its private note
+   (in the orders sheet) as a line "⚖️ فلامنت: 120 غ", so it shows on every device. */
+const WRE=/\n?⚖️ ?فلامنت: *(\d+) *غ */;
+const gramsOf=o=>{const m=String(o.internal||"").match(WRE);return m?+m[1]:0};
+const hasG=o=>WRE.test(String(o.internal||""));
+const noteOf=o=>String(o.internal||"").replace(WRE,"").trim();
+const withG=(note,g)=>(String(note||"").replace(WRE,"").trim()+(g>0?"\n⚖️ فلامنت: "+Math.round(g)+" غ":"")).trim();
+const fixC=()=>acc.fix!=null&&acc.fix!==""?+acc.fix:1000,gC=()=>acc.gp!=null&&acc.gp!==""?+acc.gp:25;
+function wBox(o){const id=esc(o.id),g=gramsOf(o);
+  return `<section class="osec"><h3>⚖️ وزن الفلامنت</h3><div class="inl"><input type="number" min="0" step="1" inputmode="numeric" data-w="${id}" value="${g||""}" placeholder="بالغرام" style="max-width:140px"><button class="btn g" data-mw="${id}">حفظ الوزن</button></div>
+   <small class="note">${g?`كلفة الفلامنت ${money(g*gC())} + تغليف وكهرباء ${money(fixC())}`:"اكتب وزن الطلب كله من السلايسر حتى ينحسب بالحسابات"}</small></section>`}
+function wSave(id,btn){const o=orders&&orders.find(x=>x.id===id),inp=document.querySelector(`[data-w="${CSS.escape(id)}"]`);if(!o||!inp)return;
+  const g=Math.max(0,Math.round(+inp.value||0)),v=withG(noteOf(o),g),old=o.internal;btn.disabled=true;
+  api({action:"update",token,id,internal:v}).then(r=>{btn.disabled=false;if(r.ok){o.internal=v;toast(g?"انحفظ الوزن: "+g+" غ ✓":"انمسح الوزن");if(tab==="money")tMoney();else if(tab==="orders")tOrders()}else{o.internal=old;toast("ما انحفظ، حاول مرة ثانية",4000)}})
+   .catch(()=>{btn.disabled=false;toast("ما انحفظ، تأكد من الإنترنت",4000)})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mw]");if(b){e.stopPropagation();wSave(b.dataset.mw,b)}},true);
+document.addEventListener("keydown",e=>{const i=e.target;if(e.key==="Enter"&&i.matches&&i.matches("[data-w]")){e.preventDefault();const b=document.querySelector(`[data-mw="${CSS.escape(i.dataset.w)}"]`);if(b)wSave(i.dataset.w,b)}});
 const M_SOLD=["مؤكد","قيد الطباعة","تم الشحن","تم التسليم"];
 /* order date → Date (sheet dates may come as ISO, "yyyy-mm-dd hh:mm" or "dd/mm/yyyy, hh:mm") */
 function oDate(o){if(o._dt!==undefined)return o._dt;let s=String(o.date||"").trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),d=null,m;
@@ -649,14 +667,14 @@ const isBg=g=>/بغداد/.test(g||"");
 /* what the courier takes for this order: owner's own rates if set, otherwise the delivery fee (or the normal fee when delivery was free) */
 function courier(o){const cb=+acc.bg||0,cg=+acc.gov||0;if(cb||cg){const v=isBg(o.gov)?cb:cg;if(v)return v}
   const f=dig(o.fee);return f||(+D.fees[o.gov]||0)}
-function mCalc(list){const r={n:0,sub:0,fee:0,disc:0,tot:0,cour:0,items:0,custom:0,prods:{},govs:{},cust:{}};
+function mCalc(list){const r={g:0,noW:0,n:0,sub:0,fee:0,disc:0,tot:0,cour:0,items:0,custom:0,prods:{},govs:{},cust:{}};
   list.forEach(o=>{const p=o2Parse(o),sub=dig(o.sub)||Math.max(0,oTot(o)-p.fee+p.disc),tot=oTot(o);
-    r.n++;r.sub+=sub;r.fee+=p.fee;r.disc+=p.disc;r.tot+=tot;r.cour+=courier(o);if(isCustom(o))r.custom++;
+    r.n++;r.sub+=sub;r.fee+=p.fee;r.disc+=p.disc;r.tot+=tot;r.cour+=courier(o);if(isCustom(o))r.custom++;if(hasG(o))r.g+=gramsOf(o);else r.noW++;
     p.items.forEach(it=>{const k=it.name.replace(/\s*\[[^\]]*\]\s*/g," ").trim()||"بدون اسم";const x=r.prods[k]||(r.prods[k]={q:0,v:0});x.q+=it.qty;x.v+=it.line;r.items+=it.qty});
     if(isCustom(o)&&!p.items.length){const x=r.prods["تصميم خاص"]||(r.prods["تصميم خاص"]={q:0,v:0});x.q+=+o.qty||1;x.v+=sub}
     const g=o.gov||"غير محدد",gx=r.govs[g]||(r.govs[g]={n:0,v:0});gx.n++;gx.v+=tot;
     const ph=waNum(o.phone)||o.name,c=r.cust[ph]||(r.cust[ph]={name:o.name,n:0,v:0});c.n++;c.v+=tot});
-  r.net=r.tot-r.cour;r.goods=r.sub-r.disc;r.avg=r.n?Math.round(r.tot/r.n):0;return r}
+  r.net=r.tot-r.cour;r.fixE=r.n*fixC();r.filE=r.g*gC();r.exp=r.fixE+r.filE;r.profit=r.net-r.exp;r.goods=r.sub-r.disc;r.avg=r.n?Math.round(r.tot/r.n):0;return r}
 function mDelta(now,prev){if(prev==null)return "";if(!prev)return now?`<small class="mup">جديد</small>`:"";const p=Math.round((now-prev)/prev*100);
   return p?`<small class="${p>0?"mup":"mdn"}">${p>0?"▲":"▼"} ${Math.abs(p)}%</small>`:`<small class="note">= نفس الفترة السابقة</small>`}
 function tMoney(){const b=$("#tabBody");if(!b)return;
@@ -690,14 +708,18 @@ function tMoney(){const b=$("#tabBody");if(!b)return;
     ${R.disc?`<div><span>🏷️ خصومات</span><b class="mdn">− ${money(R.disc)}</b></div>`:""}
     <div><span>🚚 توصيل استلمته من الزبائن</span><b>+ ${money(R.fee)}</b></div>
     <div><span>🛵 دفعته للمندوب</span><b class="mdn">− ${money(R.cour)}</b></div>
-    <div class="mnet"><span>✅ الصافي إلك</span><b>${money(R.net)}</b></div>
+    <div class="msub"><span>💵 الصافي بعد التوصيل</span><b>${money(R.net)}</b></div>
+    <div><span>📦 تغليف وكهرباء <small class="note">(${nf(R.n)} × ${money(fixC())})</small></span><b class="mdn">− ${money(R.fixE)}</b></div>
+    <div><span>🧵 فلامنت <small class="note">(${nf(R.g)} غ × ${nf(gC())})</small></span><b class="mdn">− ${money(R.filE)}</b></div>
+    <div class="mnet mpro"><span>✅ الربح الحقيقي</span><b class="${R.profit<0?"mdn":""}">${money(R.profit)}</b></div>
    </div>
+   ${R.noW?`<p class="mwarn">⚠️ ${nf(R.noW)} طلب بدون وزن فلامنت، فالربح الحقيقي أقل من هذا. <button class="lnk" data-m="toW">اكتب الأوزان</button></p>`:R.n?`<p class="note" style="margin:8px 0 0">هامش الربح ${R.tot?Math.round(R.profit/R.tot*100):0}% من اللي دفعوه الزبائن · متوسط ربح الطلب ${money(Math.round(R.profit/R.n))}</p>`:""}
    ${delProfit<0?`<p class="note" style="margin:8px 0 0">التوصيل كلّفك ${money(-delProfit)} من جيبك (طلبات بتوصيل مجاني أو أجرة أقل من المندوب).</p>`:delProfit>0?`<p class="note" style="margin:8px 0 0">ربحت ${money(delProfit)} من فرق أجرة التوصيل.</p>`:""}</div>
   <div class="vkpi mk" style="margin-top:12px">
    ${kpi(nf(R.n),"عدد الطلبات",mDelta(R.n,P&&P.n))}
    ${kpi(money(R.avg),"متوسط الطلب",mDelta(R.avg,P&&P.avg))}
-   ${kpi(nf(R.items),"قطعة مبيوعة")}
-   ${kpi(nf(Object.keys(R.cust).length),"زبون",`<small class="note">${nf(nw)} جديد · ${nf(ret)} راجع</small>`)}
+   ${kpi(money(R.profit),"الربح الحقيقي",mDelta(R.profit,P&&P.profit))}
+   ${kpi(nf(R.items),"قطعة مبيوعة",`<small class="note">${nf(Object.keys(R.cust).length)} زبون</small>`)}${kpi(nf(R.g)+" غ","فلامنت مستهلك",R.n&&R.n>R.noW?`<small class="note">معدل ${nf(Math.round(R.g/(R.n-R.noW)))} غ للطلب</small>`:"")}${kpi(nf(Object.keys(R.cust).length),"زبون",`<small class="note">${nf(nw)} جديد · ${nf(ret)} راجع</small>`)}
   </div>
   <div class="vkpi mk" style="margin-top:10px">
    ${kpi(money(done.tot),"وصلت واستلمت فلوسها",`<small class="note">${nf(done.n)} طلب</small>`)}
@@ -712,6 +734,12 @@ function tMoney(){const b=$("#tabBody");if(!b)return;
   <div class="ed"><h3 style="font-size:17px">📍 المبيعات حسب المحافظة</h3>${vList(govs.map(([k,x])=>[k,x.v,`د.ع · ${nf(x.n)} طلب`]))}</div>
   ${sold.some(oDate)&&mPer!=="today"?`<div class="ed vchart"><h3>أي يوم تبيع بيه أكثر</h3>${vBars([6,0,1,2,3,4,5].map(i=>wd[i]),i=>WD[[6,0,1,2,3,4,5][i]].replace("ال",""),(i,v)=>WD[[6,0,1,2,3,4,5][i]]+" — "+money(v),1,1)}</div>`:""}
   <div class="ed"><h3 style="font-size:17px">⭐ أحسن الزبائن</h3>${cust.length?`<div class="vlist">${cust.map(c=>`<div class="vrow"><span>${esc(c.name||"بدون اسم")}</span><b>${money(c.v)} <small>· ${nf(c.n)} طلب</small></b></div>`).join("")}</div>`:`<p class="note" style="margin:0">ماكو بيانات بعد</p>`}</div>
+  <details class="ed" id="mW" ${mExp||R.noW?"open":""}><summary style="cursor:pointer;font-weight:600">⚖️ أوزان الفلامنت للطلبات ${R.noW?`<i class="mbad">${nf(R.noW)} ناقص</i>`:"✓"}</summary>
+   <p class="note" style="margin:8px 0">اكتب وزن كل طلب بالغرام (من السلايسر) واضغط حفظ. الوزن ينحفظ ويه الطلب ويطلع بكل الأجهزة.</p>
+   <div class="mwl">${sold.slice().sort((x,y)=>hasG(x)-hasG(y)).map(o=>`<div class="mwr${hasG(o)?"":" miss"}"><span><b>${esc(o.name||"بدون اسم")}</b><small class="note">${esc(String(o.items||"").split("\n")[0].replace(/^•\s*/,"").replace(/\s*=.*$/,""))}${String(o.items||"").split("\n").filter(l=>/^•/.test(l.trim())).length>1?" …":""} · ${esc(o.date||"")}</small></span><input type="number" min="0" step="1" inputmode="numeric" data-w="${esc(o.id)}" value="${gramsOf(o)||""}" placeholder="غرام"><button class="btn g" data-mw="${esc(o.id)}">حفظ</button></div>`).join("")||`<p class="note">ماكو طلبات بهاي الفترة.</p>`}</div></details>
+  <details class="ed" ${mExp?"open":""}><summary style="cursor:pointer;font-weight:600">💸 أسعار المصاريف</summary>
+   <div class="row3" style="margin-top:8px"><label>تغليف وكهرباء لكل طلب (د.ع)<input id="m_fix" type="number" min="0" step="250" value="${fixC()}"></label><label>سعر غرام الفلامنت (د.ع)<input id="m_gp" type="number" min="0" step="1" value="${gC()}"></label><div style="align-self:end"><button class="btn p" data-m="saveExp">حفظ</button></div></div>
+   <p class="note" style="margin:0">تنحفظ بهذا الجهاز. الافتراضي 1,000 د.ع لكل طلب و 25 د.ع للغرام.</p></details>
   <details class="ed" ${mSet?"open":""}><summary style="cursor:pointer;font-weight:600">🛵 أجرة المندوب (شكد تدفع إنت)</summary>
    <p class="note" style="margin:8px 0">إذا ما كتبت شي، تنحسب أجرة المندوب نفس أجرة التوصيل اللي دفعها الزبون، وبالطلبات المجانية نفس سعر توصيل المحافظة. تنحفظ بهذا الجهاز بس.</p>
    <div class="row3"><label>بغداد<input id="m_bg" type="number" min="0" step="250" value="${+acc.bg||""}" placeholder="مثلاً 4000"></label><label>باقي المحافظات<input id="m_gov" type="number" min="0" step="250" value="${+acc.gov||""}" placeholder="مثلاً 5000"></label><div style="align-self:end"><button class="btn p" data-m="saveCour">حفظ</button></div></div></details>
@@ -719,9 +747,9 @@ function tMoney(){const b=$("#tabBody");if(!b)return;
   ${noDate?`<p class="note">${nf(noDate)} طلب بدون تاريخ واضح، تنحسب بس بـ «الكل».</p>`:""}`;
 }
 function mCsv(){const [a,bb,lbl]=mRange(),basis=mBasis==="done"?["تم التسليم"]:M_SOLD,list=orders.filter(o=>inR(o,a,bb)&&basis.includes(o.status));
-  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`,rows=[["رقم الطلب","التاريخ","الحالة","الزبون","الهاتف","المحافظة","المنتجات","مبلغ المنتجات","الخصم","التوصيل من الزبون","الإجمالي","أجرة المندوب","الصافي"]];
-  list.forEach(o=>{const p=o2Parse(o),sub=dig(o.sub)||Math.max(0,oTot(o)-p.fee+p.disc);rows.push([o.id,o.date,o.status,o.name,o.phone,o.gov,String(o.items||"").replace(/\n/g," | "),sub,p.disc,p.fee,oTot(o),courier(o),oTot(o)-courier(o)])});
-  const R=mCalc(list);rows.push([]);rows.push(["المجموع","","","","","","",R.sub,R.disc,R.fee,R.tot,R.cour,R.net]);
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`,rows=[["رقم الطلب","التاريخ","الحالة","الزبون","الهاتف","المحافظة","المنتجات","مبلغ المنتجات","الخصم","التوصيل من الزبون","الإجمالي","أجرة المندوب","الصافي بعد التوصيل","وزن الفلامنت (غ)","كلفة الفلامنت","تغليف وكهرباء","الربح الحقيقي"]];
+  list.forEach(o=>{const p=o2Parse(o),sub=dig(o.sub)||Math.max(0,oTot(o)-p.fee+p.disc);rows.push([o.id,o.date,o.status,o.name,o.phone,o.gov,String(o.items||"").replace(/\n/g," | "),sub,p.disc,p.fee,oTot(o),courier(o),oTot(o)-courier(o),hasG(o)?gramsOf(o):"",gramsOf(o)*gC(),fixC(),oTot(o)-courier(o)-gramsOf(o)*gC()-fixC()])});
+  const R=mCalc(list);rows.push([]);rows.push(["المجموع","","","","","","",R.sub,R.disc,R.fee,R.tot,R.cour,R.net,R.g,R.filE,R.fixE,R.profit]);
   const blob=new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(blob),l=document.createElement("a");
   l.href=u;l.download="sindbad3d-حسابات-"+lbl.replace(/\s+/g,"-")+".csv";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest||tab!=="money")return;
@@ -730,6 +758,8 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest||tab!=="mon
   const m=t.closest("[data-m]");if(!m)return;const k=m.dataset.m;
   if(k==="reload"){orders=null;ordErr="";tMoney()}
   if(k==="saveCour"){acc.bg=Math.max(0,+$("#m_bg").value||0);acc.gov=Math.max(0,+$("#m_gov").value||0);accSave();mSet=true;tMoney();toast("انحفظت أجرة المندوب ✓")}
+  if(k==="saveExp"){acc.fix=Math.max(0,+$("#m_fix").value||0);acc.gp=Math.max(0,+$("#m_gp").value||0);accSave();mExp=true;tMoney();toast("انحفظت أسعار المصاريف ✓")}
+  if(k==="toW"){const d=$("#mW");if(d){d.open=true;d.scrollIntoView({block:"start",behavior:"smooth"});setTimeout(()=>d.querySelector(".miss input")?.focus(),400)}}
   if(k==="csv")mCsv()},true);
 (()=>{if(document.getElementById("mcss"))return;const st=document.createElement("style");st.id="mcss";
-st.textContent=`.mhero{display:grid;gap:4px}.mbig{font:700 38px/1.15 "Readex Pro",sans-serif;color:var(--ink)}.mflow{display:grid;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.mflow div{display:flex;justify-content:space-between;gap:10px;font-size:15px}.mflow b{font-weight:700;white-space:nowrap}.mflow .mnet{border-top:1px dashed var(--line);padding-top:8px;font-size:17px}.mflow .mnet b{color:#16803c;font-size:20px}.mup{color:#16803c;font-weight:600}.mdn{color:#c0283b}.mk small{display:block;font-size:12px;margin-top:2px}.mk b{font-size:22px}@media(max-width:620px){.mbig{font-size:30px}.mk b{font-size:18px}}`;document.head.appendChild(st)})();
+st.textContent=`.mhero{display:grid;gap:4px}.mbig{font:700 38px/1.15 "Readex Pro",sans-serif;color:var(--ink)}.mflow{display:grid;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.mflow div{display:flex;justify-content:space-between;gap:10px;font-size:15px}.mflow b{font-weight:700;white-space:nowrap}.mflow .mnet{border-top:1px dashed var(--line);padding-top:8px;font-size:17px}.mflow .mnet b{color:#16803c;font-size:20px}.mup{color:#16803c;font-weight:600}.mflow small{font-size:12px}.mflow .msub{border-top:1px dashed var(--line);padding-top:8px;font-weight:600}.mflow .mpro b{font-size:22px}.mwarn{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:rgba(224,123,0,.12);font-size:14px}.lnk{border:0;background:none;color:var(--sea);font-weight:700;text-decoration:underline;padding:0;cursor:pointer;font:inherit}.mbad{font-style:normal;font-size:12px;background:#e07b00;color:#fff;border-radius:10px;padding:1px 8px;margin-inline-start:6px}.mwl{display:grid;gap:8px}.mwr{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.mwr.miss{border-color:#e07b00}.mwr span{display:grid;min-width:0}.mwr span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mwr input{height:40px;padding:0 8px}.mwr .btn{min-height:40px;padding:0 12px}.mdn{color:#c0283b}.mk small{display:block;font-size:12px;margin-top:2px}.mk b{font-size:22px}@media(max-width:620px){.mbig{font-size:30px}.mk b{font-size:18px}}`;document.head.appendChild(st)})();
