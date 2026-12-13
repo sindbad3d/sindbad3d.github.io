@@ -3274,6 +3274,38 @@
    "catSrc": "img/n-xbox-controller-stand.jpg",
    "source": "https://www.crealitycloud.com/model-detail/3d-printed-xbox-holder",
    "code": "SB-064"
+  },
+  {
+   "added": 1797166462858,
+   "cat": "الساعات",
+   "catImg": "img/cat/creeper-clock.jpg",
+   "catSrc": "img/creeper-clock-1.jpg",
+   "code": "SB-098",
+   "colors": [],
+   "customLabel": "",
+   "customLabel_en": "",
+   "desc": "ساعة حائط دائرية بستايل ماينكرافت، عليها وجه الكريبر بالأسود والأخضر، والأرقام 12 و3 و6 و9 بخط بكسلي أبيض بارز مع شرطات لباقي الساعات. عقارب سودة للساعات والدقائق وعقرب أحمر للثواني، مع ماكينة ساعة صامتة.\n\nمطبوعة بخامة PLA بثلاث ألوان قطعة وحدة، وتجي بنفس الألوان اللي بالصورة.\n\n📏 القياس: قطر 25 سم، سمك 5 ملم",
+   "desc_en": "A round Minecraft-style wall clock with the Creeper face in black and green, raised white pixel-font numbers 12, 3, 6 and 9 and tick marks for the other hours. Black hour and minute hands and a red second hand, with a silent clock mechanism.\n\nPrinted in PLA in three colours as one piece, and comes in the same colours as the photos.\n\n📏 Size: 25 cm diameter, 5 mm thick",
+   "featured": true,
+   "gallery": [
+    "img/creeper-clock-1.jpg",
+    "img/creeper-clock-2.jpg",
+    "img/creeper-clock-3.jpg"
+   ],
+   "hidden": false,
+   "id": "creeper-clock",
+   "img": "img/creeper-clock-1.jpg",
+   "inStock": true,
+   "name": "ساعة حائط كريبر ماينكرافت",
+   "name_en": "Minecraft Creeper Wall Clock",
+   "oldPrice": 0,
+   "options": [],
+   "options_en": [],
+   "price": 30000,
+   "size": "قطر 25 سم",
+   "size_en": "25 cm diameter",
+   "tag": "جديد",
+   "tag_en": "New"
   }
  ],
  "faq": [
